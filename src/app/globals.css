@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f6f4f0;
+  --foreground: #171717;
+  /* shadcn/ui-style design tokens (used by components in src/shared/ui) */
+  --muted-foreground: #6b6660;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --border: #e4ded6;
+  --ring: #8a9a7b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Minimal enter animations (the subset of tw-animate-css the shared UI uses). */
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+  }
+}
+@utility animate-in {
+  animation: enter-fade 150ms ease-out both;
+}
+@utility fade-in {
+  animation-name: enter-fade;
+}
+
+/* System menu (room): drop-in buttons, sliding panels, opening ping, travel flash. */
+@keyframes sao-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.82);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes sao-slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+@keyframes sao-slide-left {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+@keyframes sao-ping {
+  from {
+    opacity: 0.9;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+@keyframes sao-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+@keyframes sao-travel-flash {
+  0%,
+  40% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes sao-travel-line {
+  0% {
+    transform: scaleX(0);
+  }
+  45% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1) scaleY(260);
+    opacity: 0;
+  }
+}
+.sao-drop {
+  animation: sao-drop 280ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.sao-slide-right {
+  animation: sao-slide-right 200ms ease-out both;
+}
+.sao-slide-left {
+  animation: sao-slide-left 260ms ease-out 140ms both;
+}
+.sao-ping {
+  animation: sao-ping 560ms ease-out both;
+}
+.sao-pop {
+  animation: sao-pop 170ms ease-out both;
+}
+.sao-travel-flash {
+  animation: sao-travel-flash 760ms ease-in both;
+}
+.sao-travel-line {
+  animation: sao-travel-line 760ms ease-in both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sao-drop,
+  .sao-slide-right,
+  .sao-slide-left,
+  .sao-ping,
+  .sao-pop,
+  .sao-travel-line {
+    animation: none;
+  }
+  .sao-ping,
+  .sao-travel-line {
+    opacity: 0;
+  }
+  .sao-travel-flash {
+    animation-duration: 120ms;
+  }
+}
