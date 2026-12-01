@@ -1,0 +1,112 @@
+"use client";
+
+import { useCallback, useMemo, Suspense } from "react";
+import { FirstPersonController } from "@/modules/player";
+import { SceneCanvas } from "@/shared/three";
+import { roomLayout } from "../config/layout";
+import { FLOOR_BOUNDS, OVERVIEW, OVERVIEW_FOV, PLAYER_SPAWN } from "../config/room";
+import { useMeasuredVersion } from "../lib/bounds";
+import { buildColliders, buildInteractables } from "../lib/colliders";
+import { LayoutCheck } from "./LayoutCheck";
+import { useRoomStore } from "../model/room.store";
+import { AvatarStandIn } from "./AvatarStandIn";
+import { BedCover } from "./BedCover";
+import { WakeUpSequence } from "./WakeUpSequence";
+import { stationOf } from "../lib/station";
+import { CameraRig } from "./CameraRig";
+import { MusicWall } from "./MusicWall";
+import { DeadliftGame } from "./DeadliftGame";
+import { DumbbellGame } from "./DumbbellGame";
+import { RoomCat } from "./RoomCat";
+import { PlacedItem } from "./PlacedItem";
+import { PortfolioBeacon } from "./PortfolioBeacon";
+import { AmbientSound } from "./AmbientSound";
+import { ProjectBooks } from "./ProjectBooks";
+import { RoomEffects } from "./RoomEffects";
+import { SceneWarmUp } from "./SceneWarmUp";
+import { RoomLighting } from "./RoomLighting";
+import { RoomInterior, RoomShell } from "./RoomShell";
+import { ScreenZoom } from "./ScreenZoom";
+import { StationEyeCamera } from "./StationEyeCamera";
+import { WindowSky } from "./WindowSky";
+
+/** The 3D scene. Loaded client-side only (see RoomExperience). */
+export default function RoomCanvas() {
+  const mode = useRoomStore((s) => s.mode);
+  const focus = useRoomStore((s) => s.focus);
+  const hasWalked = useRoomStore((s) => s.hasWalked);
+  const playerSpawn = useRoomStore((s) => s.playerSpawn);
+  const focusedId = useRoomStore((s) => s.focusedId);
+  const focusView = useRoomStore((s) => s.focusView);
+  const entering = useRoomStore((s) => s.entering);
+  // Using an item you walked up to: seen through your avatar's eyes.
+  const eyeStation = useMemo(() => (focusView === "firstPerson" ? stationOf(focusedId) : null), [focusView, focusedId]);
+  // Rebuilt as each item's real shape gets measured.
+  const measuredVersion = useMeasuredVersion();
+  const colliders = useMemo(() => buildColliders(roomLayout), [measuredVersion]); // eslint-disable-line react-hooks/exhaustive-deps
+  const interactables = useMemo(() => buildInteractables(roomLayout), []);
+
+  // Using something while walking around keeps you in first person (seen through your eyes).
+  const handleInteract = useCallback((id: string) => focus(id, "firstPerson"), [focus]);
+
+  return (
+    <SceneCanvas camera={{ position: OVERVIEW.camera, fov: OVERVIEW_FOV, near: 0.02, far: 90 }}>
+      <color attach="background" args={["#ece7df"]} />
+      <fog attach="fog" args={["#ece7df", 26, 48]} />
+      {/*
+        Each part has its own loading boundary: if something loads later (a texture,
+        the avatar), only that part waits — the rest of the room keeps drawing.
+      */}
+      <RoomLighting />
+      <RoomEffects />
+      <Suspense fallback={null}>
+        <RoomShell />
+        <WindowSky />
+        <RoomInterior />
+      </Suspense>
+      {roomLayout.map((item) => (
+        <Suspense key={item.id} fallback={null}>
+          <PlacedItem item={item} />
+        </Suspense>
+      ))}
+      <Suspense fallback={null}>
+        <MusicWall />
+      </Suspense>
+      <Suspense fallback={null}>
+        <RoomCat />
+        <ProjectBooks />
+        <DeadliftGame />
+        <DumbbellGame />
+        <PortfolioBeacon />
+        {process.env.NODE_ENV !== "production" && <LayoutCheck />}
+        <BedCover />
+      </Suspense>
+      <Suspense fallback={null}>
+      {mode === "waking" ? (
+        <WakeUpSequence />
+      ) : mode === "overview" ? (
+        <>
+          {entering ? (
+            <ScreenZoom screen={entering.screen} />
+          ) : eyeStation ? (
+            <StationEyeCamera station={eyeStation} />
+          ) : (
+            <CameraRig animateIn={hasWalked} />
+          )}
+          <AvatarStandIn />
+        </>
+      ) : (
+        <FirstPersonController
+          spawn={playerSpawn ?? PLAYER_SPAWN}
+          bounds={FLOOR_BOUNDS}
+          colliders={colliders}
+          interactables={interactables}
+          onInteract={handleInteract}
+        />
+      )}
+      </Suspense>
+      <SceneWarmUp />
+      <AmbientSound />
+    </SceneCanvas>
+  );
+}
