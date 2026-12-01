@@ -1,0 +1,15 @@
+/**
+ * Public API of the `assets` module — a catalogue of self-contained,
+ * procedurally built 3D objects. Other modules import only from here.
+ */
+export { assetRegistry, assetIds, getAsset, isAssetId, type AssetId } from "./registry";
+export { Asset } from "./ui/Asset";
+export { SIDE_TABLE_HEIGHT } from "./catalog/side-table";
+export { SHELF } from "./catalog/bookshelf";
+export { CAFE_TABLE_HEIGHT } from "./catalog/cafe-table";
+export { MUSIC_TV } from "./catalog/wall-tv";
+export { BED, BedBlanket, type ClothCapsule } from "./catalog/bed";
+export type { AssetAction, AssetOptions, AssetCategory, AssetDefinition, AssetProps, Viewpoint } from "./model/types";
+export { DESK, MOUSE } from "./catalog/desk";
+export { Barbell, Dumbbell } from "./catalog/gym/ui/parts";
+export { DUMBBELL_WEIGHTS } from "./catalog/gym/ui/DumbbellRack";
