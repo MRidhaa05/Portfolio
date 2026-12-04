@@ -1,0 +1,11 @@
+/**
+ * Public API of the `avatar` module — your character: your VRoid model
+ * (public/models/avatar.vrm) with procedural animation and physics.
+ * Used by the room (standing figure) and the player (first-person body).
+ */
+export { Avatar, type AvatarProps } from "./ui/Avatar";
+export { AVATAR, AVATAR_EYES } from "./config/avatar";
+export { strideLength } from "./lib/gait";
+export { OUTFITS, type Outfit } from "./config/outfits";
+export { useOutfitStore } from "./model/outfit.store";
+export type { AvatarHands, AvatarLift, AvatarHandAim, AvatarMotion, AvatarPosture, AvatarReach, AvatarView } from "./model/types";
