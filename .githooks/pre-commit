@@ -1,0 +1,13 @@
+#!/bin/sh
+# Work happens on room-dev, website-dev or a topic branch. main, room and website
+# only change through pull requests, so refuse commits made directly on them.
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+case "$branch" in
+  main|room|website)
+    if [ -z "$(git rev-parse -q --verify MERGE_HEAD)" ]; then
+      echo "✗ Don't commit directly on '$branch'. Switch to room-dev or website-dev (or a topic branch)"
+      echo "  and open a pull request. Bypass in an emergency with: git commit --no-verify"
+      exit 1
+    fi
+    ;;
+esac
