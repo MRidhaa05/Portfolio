@@ -1,0 +1,8 @@
+#!/bin/sh
+# Rejects commit messages that don't follow Conventional Commits (see CONTRIBUTING.md).
+node scripts/git/check-commit-msg.mjs "$1" || exit 1
+
+# Machine-local extra checks (not versioned) run too, if present.
+local_hook="$(git rev-parse --git-dir)/hooks/commit-msg"
+[ -x "$local_hook" ] && exec "$local_hook" "$1"
+exit 0

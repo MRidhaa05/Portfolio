@@ -1,0 +1,106 @@
+# Runs on every push to a long-lived branch and on every pull request.
+#
+#   quality ─┬─► build
+#            └─► smoke (pull requests and main only: it boots the whole 3D room)
+#
+# Job names are what the branch rulesets require, so keep them in sync with
+# .github/rulesets/*.json if you rename one.
+name: CI
+
+on:
+  push:
+    branches: [main, room, website, room-dev, website-dev]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+jobs:
+  quality:
+    name: Quality (types, lint, unit tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint (incl. module boundaries)
+        run: npm run lint
+      - name: Unit tests
+        run: npm run test
+
+  build:
+    name: Production build
+    needs: quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Cache Next.js build
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**') }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-
+      - run: npm run build
+
+  smoke:
+    name: Smoke test (3D room)
+    needs: quality
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Cache Playwright browser
+        id: pw-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Chromium
+        if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Chromium system libraries
+        if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      # The smoke test reads dev-only debug hooks (layout check, renderer stats), so it runs against `next dev`.
+      - name: Start dev server
+        run: |
+          npm run dev -- --port 3000 > dev-server.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf -o /dev/null http://localhost:3000/portfolio && exit 0; sleep 2; done
+          echo "dev server did not start"; cat dev-server.log; exit 1
+      - name: Smoke test (errors, layout overlaps, frame budget, GPU leaks)
+        run: npm run smoke
+        env:
+          SMOKE_URL: http://localhost:3000
+      - name: Upload dev server log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dev-server-log
+          path: dev-server.log
+          retention-days: 7
