@@ -4,7 +4,7 @@ An explorable 3D room built with **Next.js 16**, **React 19**, **React Three Fib
 Visitors look around your room, play with the objects, then (soon) sit at the computer to enter your
 portfolio website.
 
-**Status:** project setup + first asset (a fully playable chess set) in a minimal room.
+**Status:** explorable 12 × 12 m room with a playable avatar, desk setup, chess, music wall and a working gym. The website (`/portfolio`) has placeholder content.
 
 ## Getting started
 
@@ -30,8 +30,26 @@ Open <http://localhost:3000>.
 | `npm run dev` | Start the dev server |
 | `npm run build` / `npm start` | Production build / serve it |
 | `npm run lint` | ESLint, including the architecture boundary rules |
-| `npm run typecheck` | TypeScript, no emit |
-| `npm run check` | Typecheck + lint (run before committing) |
+| `npm run typecheck` | Next route types + TypeScript, no emit |
+| `npm run test` / `test:watch` | Vitest unit tests (chess rules, collisions, …) |
+| `npm run check` | Typecheck + lint + unit tests (run before committing; the pre-push hook runs it too) |
+| `npm run smoke` | Headless smoke test of the room (needs `npm run dev` running) |
+
+## Workflow
+
+Two tracks, each with a stable branch and a dev branch, meeting on `main`:
+
+```
+room-dev    ─PR─►  room     ─PR─┐
+                                ├─►  main
+website-dev ─PR─►  website  ─PR─┘
+```
+
+Commits are small and grouped by concern, written as `type(scope): summary`
+(`feat(gym): add a squat rack`). Every merge into `room`, `website` and `main` is a pull
+request that has to pass CI: types, lint, unit tests, production build and the 3D smoke test.
+The full guide, including the daily loop and one-time GitHub setup, is in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Make it yours
 
