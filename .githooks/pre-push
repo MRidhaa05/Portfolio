@@ -1,0 +1,5 @@
+#!/bin/sh
+# Same checks CI runs first (types, lint, unit tests), so a red build is caught before it leaves your machine.
+# Skip once with: git push --no-verify
+echo "pre-push: npm run check"
+npm run check --silent

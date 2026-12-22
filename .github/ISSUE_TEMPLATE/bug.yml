@@ -1,0 +1,17 @@
+name: Bug
+description: Something in the room or the website is broken
+title: "fix(<scope>): "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, what happened instead. Screenshots help.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      placeholder: "/ (gym, first person) · /portfolio · Chrome 132 on Windows"

@@ -6,10 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run lint",
-    "smoke": "node scripts/smoke.mjs"
+    "lint": "eslint src scripts eslint.config.mjs next.config.ts vitest.config.mts",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "smoke": "node scripts/smoke.mjs",
+    "prepare": "node scripts/git/setup.mjs"
   },
   "dependencies": {
     "@pixiv/three-vrm": "^3.6.1",
@@ -26,7 +29,7 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
@@ -34,7 +37,8 @@
     "eslint-config-next": "16.4.6",
     "playwright": "^1.63.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20.9.0"
