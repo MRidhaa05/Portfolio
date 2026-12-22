@@ -1,0 +1,77 @@
+"use client";
+
+import { Html } from "@react-three/drei";
+import { useMemo } from "react";
+import * as THREE from "three";
+import type { ThreeEvent } from "@react-three/fiber";
+import { Avatar } from "@/modules/avatar";
+import { isTap, useHoverCursor } from "@/shared/three";
+import { PLAYER_SPAWN } from "../config/room";
+import { DEADLIFT } from "../config/deadlift";
+import { stationOf } from "../lib/station";
+import { deadliftLiftRef } from "../model/deadlift.store";
+import { DUMBBELLS } from "../config/dumbbells";
+import { dumbbellLiftRef } from "../model/dumbbell.store";
+import { SLEEPING } from "../lib/wake";
+import { useRoomStore } from "../model/room.store";
+
+const UP = new THREE.Vector3(0, 1, 0);
+
+const spawn = {
+  position: PLAYER_SPAWN.position,
+  facing: Math.atan2(PLAYER_SPAWN.lookAt[0] - PLAYER_SPAWN.position[0], PLAYER_SPAWN.lookAt[2] - PLAYER_SPAWN.position[2]),
+};
+
+/**
+ * Your avatar in the overview: standing at the spawn point (click it to step in),
+ * or at an item's station while that item is focused — e.g. playing chess (seen
+ * through its eyes, head hidden, for a first-person focus).
+ */
+export function AvatarStandIn() {
+  const focusedId = useRoomStore((s) => s.focusedId);
+  const reach = useRoomStore((s) => s.avatarReach);
+  const focusView = useRoomStore((s) => s.focusView);
+  const enterFirstPerson = useRoomStore((s) => s.enterFirstPerson);
+  const asleep = useRoomStore((s) => !s.awake);
+  const { hovered, handlers } = useHoverCursor(focusedId === null);
+  const station = stationOf(focusedId);
+  const { position, facing } = station ?? spawn;
+  const sleeping = asleep && !station;
+  const upright = useMemo(() => new THREE.Quaternion().setFromAxisAngle(UP, facing), [facing]);
+
+  const handleClick = (event: ThreeEvent<MouseEvent>) => {
+    if (focusedId !== null || !isTap(event)) return;
+    event.stopPropagation();
+    enterFirstPerson();
+  };
+
+  return (
+    <group
+      position={sleeping ? SLEEPING.position : position}
+      // Always one quaternion prop: swapping between `quaternion` and `rotation` props makes
+      // react-three-fiber reset the dropped one, which left you lying in the floor or upright in bed.
+      quaternion={sleeping ? SLEEPING.quaternion : upright}
+      onClick={handleClick}
+      {...handlers}
+    >
+      <Avatar view={station && focusView === "firstPerson" ? "firstPerson" : "thirdPerson"} reach={station ? reach : null}
+        posture={station?.posture ?? "standing"}
+        hands={station?.hands ?? null}
+        lift={
+          focusedId === DEADLIFT.itemId
+            ? deadliftLiftRef
+            : focusedId === DUMBBELLS.rackId || focusedId === DUMBBELLS.benchId
+              ? dumbbellLiftRef
+              : undefined
+        }
+      />
+      {hovered && (
+        <Html position={sleeping ? [0, 1.5, 0.5] : [0, 1.95, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+          <span className="rounded-full bg-neutral-900/85 px-3 py-1 text-xs font-medium whitespace-nowrap text-white shadow-lg">
+            {sleeping ? "That's me, asleep — click to wake up" : "That's me — click to walk around"}
+          </span>
+        </Html>
+      )}
+    </group>
+  );
+}

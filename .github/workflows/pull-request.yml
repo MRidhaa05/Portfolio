@@ -1,0 +1,80 @@
+# Rules every pull request has to pass, on top of CI.
+name: Pull request
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  branch-flow:
+    name: Branch flow
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the PR goes up the right path
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          # topic branches (feat/…, fix/…) ─► room-dev | website-dev ─► room | website ─► main
+          topic='^(feat|fix|perf|refactor|style|test|docs|chore|build|ci)/[a-z0-9._-]+$'
+          ok=false
+          case "$BASE" in
+            main)        [[ "$HEAD" =~ ^(room|website)$ || "$HEAD" =~ ^(hotfix|ci|docs|chore|build)/ || "$HEAD" =~ ^dependabot/ ]] && ok=true ;;
+            room)        [[ "$HEAD" == room-dev ]] && ok=true ;;
+            website)     [[ "$HEAD" == website-dev ]] && ok=true ;;
+            room-dev|website-dev) [[ "$HEAD" =~ $topic || "$HEAD" == main ]] && ok=true ;;
+            *)           ok=true ;;
+          esac
+          if [ "$ok" != true ]; then
+            echo "::error::'$HEAD' can't merge into '$BASE'. Allowed:"
+            echo "  room-dev → room → main,  website-dev → website → main"
+            echo "  feat/… fix/… → room-dev or website-dev"
+            echo "  hotfix/… ci/… docs/… chore/… build/… dependabot/… → main"
+            exit 1
+          fi
+          echo "✓ $HEAD → $BASE"
+
+  conventional:
+    name: Conventional commits
+    # Dependabot writes its own (long) titles; its PRs are still checked by everything else.
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/git/check-commit-msg.mjs --text "$TITLE"
+      - name: Every commit in the PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mapfile -t subjects < <(git log --no-merges --format=%s "$BASE_SHA..$HEAD_SHA")
+          echo "Checking ${#subjects[@]} commit(s)"
+          [ ${#subjects[@]} -eq 0 ] || node scripts/git/check-commit-msg.mjs --text "${subjects[@]}"
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          comment-summary-in-pr: on-failure
