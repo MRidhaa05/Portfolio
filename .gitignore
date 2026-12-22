@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
 
 # next.js
 /.next/
@@ -22,7 +24,11 @@
 
 # misc
 .DS_Store
+Thumbs.db
 *.pem
+
+# 3D models kept locally but not used by the room
+/public/models/_unused/
 
 # debug
 npm-debug.log*

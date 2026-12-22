@@ -1,0 +1,10 @@
+
+# type(scope): summary in the imperative, no full stop, ≤ 72 chars
+#
+# Why this change? What does it do that wasn't possible before? (wrap at 72)
+#
+# types:  feat fix perf refactor style test docs build ci chore revert
+# scopes: room gym desk chess bed gaming-pc menu avatar player assets music lab
+#         site shared deps lint git repo release
+# e.g.    feat(gym): add a squat rack beside the deadlift platform
+#         fix(player): stop the avatar sinking into the bench
