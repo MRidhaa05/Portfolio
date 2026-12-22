@@ -1,0 +1,24 @@
+name: Feature / idea
+description: Something new for the room or the website
+title: "feat(<scope>): "
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: track
+    attributes:
+      label: Track
+      options: [Room (3D), Website, Repo / tooling]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: What should exist, and what it adds for a visitor.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How you'll know it's finished (a checklist works well).
