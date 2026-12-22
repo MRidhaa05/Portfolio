@@ -28,6 +28,7 @@ Open <http://localhost:3000>.
 | Command | Does |
 | --- | --- |
 | `npm run dev` | Start the dev server |
+| `npm run dev:site` | Website only: `/` opens `/portfolio`, the 3D room never loads |
 | `npm run build` / `npm start` | Production build / serve it |
 | `npm run lint` | ESLint, including the architecture boundary rules |
 | `npm run typecheck` | Next route types + TypeScript, no emit |
