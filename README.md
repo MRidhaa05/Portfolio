@@ -1,0 +1,200 @@
+# 3D Room Portfolio
+
+An explorable 3D room built with **Next.js 16**, **React 19**, **React Three Fiber** and **TypeScript**.
+Visitors look around your room, play with the objects, then (soon) sit at the computer to enter your
+portfolio website.
+
+**Status:** explorable 12 × 12 m room with a playable avatar, desk setup, chess, music wall and a working gym. The website (`/portfolio`) has placeholder content.
+
+## Getting started
+
+You need **Node.js 22 LTS** (minimum 20.9). Check with `node -v`.
+
+```bash
+npm install
+npm run dev
+```
+
+Open <http://localhost:3000>.
+
+| URL | What it is |
+| --- | --- |
+| `/` | The 3D room. Drag to orbit, scroll to zoom, click the chess set to play, `Esc` to go back. Press **Walk around the room** for first person: `WASD` walk, `Shift` run, `Space` jump, `C` (hold) crouch, `E` interact, `Esc` pause. |
+| `/portfolio` | The 2D portfolio website (placeholder content). |
+| `/lab/chessSet` | **Asset lab** (dev only): inspect and play with one asset on its own. |
+
+## Scripts
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run dev:site` | Website only: `/` opens `/portfolio`, the 3D room never loads |
+| `npm run build` / `npm start` | Production build / serve it |
+| `npm run lint` | ESLint, including the architecture boundary rules |
+| `npm run typecheck` | Next route types + TypeScript, no emit |
+| `npm run test` / `test:watch` | Vitest unit tests (chess rules, collisions, …) |
+| `npm run check` | Typecheck + lint + unit tests (run before committing; the pre-push hook runs it too) |
+| `npm run smoke` | Headless smoke test of the room (needs `npm run dev` running) |
+
+## Workflow
+
+Two tracks, each with a stable branch and a dev branch, meeting on `main`:
+
+```
+room-dev    ─PR─►  room     ─PR─┐
+                                ├─►  main
+website-dev ─PR─►  website  ─PR─┘
+```
+
+Commits are small and grouped by concern, written as `type(scope): summary`
+(`feat(gym): add a squat rack`). Every merge into `room`, `website` and `main` is a pull
+request that has to pass CI: types, lint, unit tests, production build and the 3D smoke test.
+The full guide, including the daily loop and one-time GitHub setup, is in
+[CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Make it yours
+
+| To change… | Edit |
+| --- | --- |
+| Your name, role, site description | `src/shared/config/site.ts` |
+| Portfolio text, projects, skills, links | `src/modules/portfolio/content/profile.ts` |
+| What's in the room and where | `src/modules/room/config/layout.ts` |
+| Room size, window, camera limits, first-person spawn point | `src/modules/room/config/room.ts` |
+| Walk/run speed, jump height, mouse feel | `src/modules/player/config/player.ts` |
+| Colours of the whole 3D scene | `src/shared/three/palette.ts` |
+| Outfits in the wardrobe | `src/modules/avatar/config/outfits.ts` |
+| Artists / playlists on the music TV (paste Spotify share links) | `src/modules/music/config/music.ts` |
+| Anime posters | drop `poster-1.jpg` … `poster-3.jpg` into `public/posters/` |
+| Album covers around the music TV | drop `cover-1.jpg` … `cover-5.jpg` into `public/music/covers/` |
+| Wake-up intro timing, bed poses | `src/modules/room/config/wake.ts` |
+
+### The music TV and Spotify
+
+Each channel in `src/modules/music/config/music.ts` has a `spotify` field. Paste a share link
+from Spotify (Share → Copy link) for a playlist, album, artist or track, e.g.
+`https://open.spotify.com/playlist/37i9dQZF1DX…`. The TV turns it into Spotify's embed player.
+Visitors signed in to Spotify in their browser hear full tracks; everyone else gets 30-second previews.
+
+### The wardrobe (shadcn component)
+
+The clothing rail (`ClothingRailHero`) is a shadcn-style component. This project keeps shared UI in
+`src/shared/ui` instead of `/components/ui` (clean-architecture layering), and `components.json` points
+the shadcn CLI there, so `npx shadcn add …` lands components in the right place.
+
+### 3D models
+
+Furniture models (GLB) live in `public/models/room/` and are placed with `<Model>` from
+`src/modules/assets/lib/Model.tsx` (sized in metres, shadows on, materials restyled in code).
+Credits for CC-BY models: `public/models/room/CREDITS.md` and `src/shared/config/credits.ts` (not shown in the app; show them on a credits page if you ever publish the site).
+
+### Layout check (no object inside another)
+
+In development the room measures every item's real shape once its models load (surfaces
+sampled into boxes, `src/modules/room/lib/bounds.ts`). Those shapes are what you collide
+with when walking, and `LayoutCheck` warns in the browser console — and sets
+`window.__layoutCheck` — if any object sits inside another or pokes through a wall.
+Move things in `src/modules/room/config/layout.ts` until it says `[layout] OK`.
+
+### Chess
+
+Full rules (`src/modules/assets/catalog/chess/lib/rules.ts`, no libraries, verified with
+standard perft counts): turns, legal moves only, castling, en passant, promotion (you pick
+the piece), check, checkmate, stalemate, and draws by insufficient material, the fifty-move
+rule and threefold repetition. Legal squares show as dots when you pick a piece up.
+
+The board and pieces are the marble "A Beautiful Game" set (`public/models/room/chess-set.glb`,
+CC BY 4.0, credited in `CREDITS.md`). It was shrunk to 5 cm squares, textures cut to 1024 px
+WebP and meshes compressed with meshopt (43 MB → 2.9 MB). Each piece clones its template from
+the model, clicks hit a simple invisible cylinder per piece, and captured pieces stand on the
+marble border. Four looks can be picked while playing (`lib/themes.ts`): Classic (black and white on walnut), Wooden, Tournament (green) and Marble — the others repaint the same carved pieces and draw the board in code.
+
+### The wake-up intro
+
+You start asleep in bed. The first time you step in (click yourself, or "Walk around the room") you wake
+up in first person: blink awake, throw the duvet off, sit on the edge of the bed, then "Get up".
+After that, stepping in drops you straight onto your feet.
+
+## Your character
+
+Your avatar is your own VRoid model, **MRidhaa**, stored at `public/models/avatar.vrm`. On load it gets
+an "animated" cel-shaded style, procedural body animation and clothes physics.
+
+- **Animation** (`src/modules/avatar/lib/pose.ts`, `gait.ts`):
+  - **Walking and running** use joint-angle curves from human gait studies for the hip, knee and ankle:
+    heel strike, a soft knee to absorb it, roll over the foot, toe push-off and a high swing knee when
+    running (with a flight phase). The stride length grows with speed, so the feet don't skate. The pelvis
+    turns, tilts, shifts over the standing foot and rises and falls each step, while the shoulders turn
+    against it and the head stays steady.
+  - **Jumping:** one knee drives up on take-off with the other leg trailing and toes pointed, both legs
+    reach down before landing, and the landing folds hips, knees and ankles together (a squat that keeps
+    the feet planted), deeper for bigger drops, then springs back.
+  - **Arms and hands:** a relaxed stance with arms beside the body, each arm joint a spring so arms swing,
+    lag and settle; a relaxed resting hand.
+  - **Ragdoll layer:** the whole body reacts to its own motion: arms trail when you set off and swing on
+    when you stop, the torso and head sway, landings compress the legs. Joint limits stop knees, ankles
+    and shoulders bending the wrong way.
+- **Playing chess:** while the chess set is focused you stand across the board (the item's `station` in
+  `src/modules/room/config/layout.ts`). Each move you make, your hand comes down over the piece, pinches it
+  between thumb and fingers at its neck, lifts it, carries it to its square, sets it down and lets go. The
+  arm is solved with two-bone IK so the fingertips, not the wrist, land on the piece.
+  - Clicked from the overview (third person): the camera shows you across the board.
+  - Walked up to in first person (E): you see it through your own eyes, leaning in with your avatar and
+    watching your hand move the piece. Esc steps you back from the table, still in first person.
+- **At the computer:** click the desk (or press E at it in first person) and you sit down on the chair,
+  left hand on the keyboard, right hand on the mouse (IK), seen from behind or through your own eyes.
+  Click the screen and the camera flies into the monitor, fades to black and opens `/portfolio`. The
+  station (seat, where the hands rest, what you look at) is set on the desk in
+  `src/modules/room/config/layout.ts`; the screen preview is drawn in
+  `src/modules/assets/catalog/desk/lib/screenTexture.ts`.
+- **Physics:** shirt and sleeve spring bones from your VRoid model react to movement. Hair physics is off
+  because this model's hair springs glitch in the browser. Turn it back on with `physics.hair` in
+  `src/modules/avatar/config/avatar.ts` if you re-export with different hair settings.
+- **First person:** your body stands under the camera and moves back as you look down, so the camera never
+  ends up inside you. Look down to see your arms and hands.
+- **Updating the model:** export from VRoid again and replace `avatar.vrm`. Your original export contained
+  ~45 MB of stray hair geometry floating far above the head. I removed it, bringing the file from 53 MB to
+  16 MB. If it reappears, check VRoid's Hairstyle tab for a hair group placed far from the head.
+- **Optional:** `look.hairColor` recolours the hair and `look.outfitTint` tints clothing.
+
+## Adding a new 3D object
+
+1. Create `src/modules/assets/catalog/<name>/` with a `ui/<Name>.tsx` component and an `index.ts` that
+   exports an `AssetDefinition` (copy `side-table/` as a template).
+2. Register it in `src/modules/assets/registry.ts`.
+3. Preview it at `/lab/<id>`.
+4. Place it in the room in `src/modules/room/config/layout.ts`.
+
+Want to use a model from Blender or a free asset site instead? Put the `.glb` in `public/models/`, then run
+`npx gltfjsx public/models/thing.glb --transform --types` to turn it into a component. Wrap that component
+in an asset definition as in step 1.
+
+## Architecture
+
+The app is a **modular monolith**: feature modules (`room`, `assets`, `player`, `avatar`, `portfolio`, `lab`) on top of a
+`shared` kernel. Each module has a public API and its boundaries are enforced by ESLint.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the structure, the reasoning and the roadmap.
+
+```
+src/
+├─ app/        routing only (thin pages)
+├─ modules/
+│  ├─ room/        3D room: scene, camera rig, layout, HUD
+│  ├─ assets/      catalogue of 3D objects (chess set, side table…)
+│  ├─ player/      first-person walk / run / jump / interact
+│  ├─ avatar/      your VRoid character + animation and physics
+│  ├─ portfolio/   the 2D portfolio site
+│  └─ lab/         dev playground for assets
+└─ shared/     3D toolkit, UI, config, utilities
+```
+
+## Performance and the smoke test
+
+Run `npm run smoke` after every change, with `npm run dev` running (`SMOKE_URL=http://localhost:3100 npm run smoke` for another port). First time only: `npm install` then `npx playwright install chromium`. It opens the room headless and fails on page/console errors, any object inside another (`[layout]`), a frame over budget (1000 draw calls, 600k triangles, 60 shaders — counts, not fps, so it's the same on every machine), GPU memory that keeps growing over a minute, or the lab/portfolio pages erroring. Budgets are at the top of `scripts/smoke.mjs`.
+
+What keeps the room fast:
+
+- **Merged draw calls** — `mergeStatic()` (`src/shared/three/mergeStatic.ts`) bakes meshes that look the same into one. Every `<Model>` does it automatically (`merge={false}` to opt out); mark animated parts with `userData={DYNAMIC}`.
+- **Light chess pieces** — `chess-set.glb` simplified to ~75k triangles for all 32 pieces (was ~450k); they look the same at board distance.
+- **Mirror** — full-resolution reflection only within 3.5 m; further away it renders at quarter size every third frame.
+- **Sun shadows** refresh every other frame.
+- **Adaptive resolution** — `SceneCanvas` drops the pixel ratio when frames slow down.
