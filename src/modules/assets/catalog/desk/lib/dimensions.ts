@@ -16,9 +16,11 @@ export const DESK = {
  */
 export const SCREEN = {
   center: [-0.06, DESK.height + 0.2456, -0.19] as const,
-  width: 0.6,
-  height: 0.262,
+  width: 0.6105,
+  height: 0.2685,
   yaw: 0,
+  /** The glass curves towards you at the sides: [distance from the middle, depth], measured on the model. */
+  curve: [[0, -0.014], [0.0842, -0.0124], [0.1523, -0.0092], [0.2017, -0.0033], [0.2572, 0.0073], [0.3053, 0.0207]] as const,
 } as const;
 
 /** The monitor's stand: a flat foot on the desk and a neck up to the back of the screen. */

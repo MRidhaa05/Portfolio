@@ -40,6 +40,7 @@ export const MODEL_CREDITS: ModelCredit[] = [
       "Original model by Moeen Sayed and Mujtaba Sayed for SideFX, released by the Academy Software Foundation (© 2020 ASWF, CC BY 4.0); glTF conversion by Ed Mackey (CC BY 4.0). We resized it, compressed its textures and meshes, and made the pawn tops' glass cheaper to draw.",
   },
   { id: "chessHeirloom", title: "Chess Set", author: "Riley Queen", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/", source: "Poly Haven", url: "https://polyhaven.com/a/chess_set", changes: "one of each piece kept, resized, repacked with two WebP textures" },
+  { id: "dualsense", title: "Playstation 5 Dualsense", author: "AHarmlessPotato", license: "CC-BY", licenseUrl: CC_BY_4, source: "Sketchfab", url: "https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936", changes: "resized, meshes simplified, textures shrunk to WebP" },
   // Office Pack (Poly Pizza bundle). TODO: replace with each model's own attribution
   // line from its Poly Pizza page — the downloaded files don't include their authors.
   { id: "standingDesk", title: "Standing Desk", author: "see Poly Pizza (Office Pack)", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", changes: "lowered to sitting height, parts hidden, recoloured" },

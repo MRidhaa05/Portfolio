@@ -159,8 +159,9 @@ an "animated" cel-shaded style, procedural body animation and clothes physics.
   left hand on the keyboard, right hand on the mouse (IK), seen from behind or through your own eyes.
   Click the screen and the camera flies into the monitor, fades to black and opens `/portfolio`. The
   station (seat, where the hands rest, what you look at) is set on the desk in
-  `src/modules/room/config/layout.ts`; the screen preview is drawn in
-  `src/modules/assets/catalog/desk/lib/screenTexture.ts`.
+  `src/modules/room/config/layout.ts`; the screen shows a picture of the page,
+  `public/screens/portfolio.jpg`, bent to follow the monitor's curved glass. After changing the portfolio page, take
+  a new one with `npm run screen` (dev server running; `SMOKE_URL` if it isn't on port 3000).
 - **Physics:** shirt and sleeve spring bones from your VRoid model react to movement. Hair physics is off
   because this model's hair springs glitch in the browser. Turn it back on with `physics.hair` in
   `src/modules/avatar/config/avatar.ts` if you re-export with different hair settings.

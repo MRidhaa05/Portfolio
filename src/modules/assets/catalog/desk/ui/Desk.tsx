@@ -30,7 +30,7 @@ const HIDDEN = (name: string) =>
   // The dual-monitor arm (and its keyboard tray): replaced by one monitor on a stand
   // (PortfolioMonitor). three.js loads "Dual Monitors…" as "Dual_Monitors…".
   /^Dual[ _]Monitors/.test(name) ||
-  /^(Office[ _]Phone|Mug[ _]With|Notebook)/.test(name) || // replaced by the gamepad on its stand and the diary (DeskExtras)
+  /^(Office[ _]Phone|Mug[ _]With|Notebook)/.test(name) || // replaced by the PS5 controller on its stand (DeskExtras) and the notebook (room/ui/notebook)
   name.startsWith("Calendar") || // makes room for the PC…
   name.startsWith("Soda"); // …and keeps the view of it clear
 
@@ -99,7 +99,7 @@ export function Desk({ active = false, onAction }: AssetProps) {
 
       {/* The monitor with your portfolio on it */}
       <PortfolioMonitor active={active} onAction={onAction} />
-      <DeskExtras active={active} />
+      <DeskExtras />
 
       {/* 55″ flat-screen TV on the wall above */}
       <group position={[tx, ty, tz - 0.005]}>
