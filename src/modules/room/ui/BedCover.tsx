@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import { BedBlanket, type ClothCapsule } from "@/modules/assets";
+import { useBedStore } from "../model/bed.store";
 import { BED_PLACE } from "../config/layout";
 import { useRoomStore } from "../model/room.store";
 
@@ -26,14 +28,21 @@ const SLEEPING_BODY: ClothCapsule[] = [
 
 /**
  * The duvet on the bed: over you while you sleep, thrown off during the wake-up
- * intro, folded back once you're up. One instance for all of it, so the cloth keeps
+ * intro (so the bed is messy once you're up), and made again if you make the bed
+ * (see bed.store.ts). One instance for all of it, so the cloth keeps
  * the shape it was really thrown into.
  */
 export function BedCover() {
   const progress = useRoomStore((s) => (s.mode === "waking" ? s.blanket : s.awake ? 1 : 0));
+  const spread = useBedStore((s) => s.spread);
+  const tucked = useBedStore((s) => s.tucked);
+  // Back in bed: it's messy again when you next get up.
+  useEffect(() => {
+    if (progress === 0) useBedStore.getState().messUp();
+  }, [progress]);
   return (
     <group position={[BED_PLACE.x, 0, BED_PLACE.z]}>
-      <BedBlanket progress={progress} bodies={SLEEPING_BODY} />
+      <BedBlanket progress={progress} bodies={SLEEPING_BODY} making={{ spread, tucked }} />
     </group>
   );
 }

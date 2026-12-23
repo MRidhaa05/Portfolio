@@ -6,7 +6,9 @@ import { SceneCanvas } from "@/shared/three";
 import { roomLayout } from "../config/layout";
 import { FLOOR_BOUNDS, OVERVIEW, OVERVIEW_FOV, PLAYER_SPAWN } from "../config/room";
 import { useMeasuredVersion } from "../lib/bounds";
+import { bedTaskInteractables, BED_TASK } from "../lib/bedTasks";
 import { buildColliders, buildInteractables } from "../lib/colliders";
+import { useBedStore } from "../model/bed.store";
 import { LayoutCheck } from "./LayoutCheck";
 import { useRoomStore } from "../model/room.store";
 import { AvatarStandIn } from "./AvatarStandIn";
@@ -44,10 +46,26 @@ export default function RoomCanvas() {
   // Rebuilt as each item's real shape gets measured.
   const measuredVersion = useMeasuredVersion();
   const colliders = useMemo(() => buildColliders(roomLayout), [measuredVersion]); // eslint-disable-line react-hooks/exhaustive-deps
-  const interactables = useMemo(() => buildInteractables(roomLayout), []);
+  const itemInteractables = useMemo(() => buildInteractables(roomLayout), []);
+  // Making the bed (optional): the duvet, then each corner as it needs tucking in.
+  const bedSpread = useBedStore((s) => s.spread);
+  const bedTucked = useBedStore((s) => s.tucked);
+  const awake = useRoomStore((s) => s.awake);
+  const interactables = useMemo(
+    () => (awake ? [...bedTaskInteractables({ spread: bedSpread, tucked: bedTucked }), ...itemInteractables] : itemInteractables),
+    [awake, bedSpread, bedTucked, itemInteractables],
+  );
 
   // Using something while walking around keeps you in first person (seen through your eyes).
-  const handleInteract = useCallback((id: string) => focus(id, "firstPerson"), [focus]);
+  const handleInteract = useCallback(
+    (id: string) => {
+      const bed = useBedStore.getState();
+      if (id === BED_TASK.straighten) bed.straighten();
+      else if (id.startsWith(BED_TASK.corner)) bed.tuck(Number(id.slice(BED_TASK.corner.length)));
+      else focus(id, "firstPerson");
+    },
+    [focus],
+  );
 
   return (
     <SceneCanvas camera={{ position: OVERVIEW.camera, fov: OVERVIEW_FOV, near: 0.02, far: 90 }}>

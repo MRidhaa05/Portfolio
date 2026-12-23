@@ -13,5 +13,5 @@ export const bedAsset: AssetDefinition = {
 };
 
 export { BED } from "./ui/Bed";
-export { BedBlanket } from "./ui/BedBlanket";
+export { BED_CORNERS, BedBlanket, type BedMaking } from "./ui/BedBlanket";
 export type { ClothCapsule } from "./lib/cloth";

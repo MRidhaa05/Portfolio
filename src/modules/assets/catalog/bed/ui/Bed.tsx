@@ -103,11 +103,12 @@ function overEdge(e: number, r: number): [number, number] {
  * and the top edge folded back over itself — just under the pillows while you
  * sleep (with your shape under it), thrown back to the foot half once you're up.
  */
-export function layDuvet(target: Float32Array, progress: number, hump = 0.15) {
+export function layDuvet(target: Float32Array, progress: number, hump = 0.15, cover?: number) {
   const p = Math.min(1, Math.max(0, progress));
   const ease = p * p * (3 - 2 * p);
   const { top, halfWidth: w, foot, length, footDrop, sideDrop, edgeRadius: r, fold } = DUVET;
-  const covered = 1.28 + (0.95 - 1.28) * ease; // how far up the bed it reaches before folding back
+  // How far up the bed it reaches before folding back (`cover` overrides: a made bed reaches the pillows).
+  const covered = cover ?? 1.28 + (0.95 - 1.28) * ease;
   const lift = Math.sin(p * Math.PI) * 0.14; // the fold lifts while it's being thrown back
   const R = fold / 2;
   const sleeping = 1 - ease;

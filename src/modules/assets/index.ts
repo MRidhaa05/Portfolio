@@ -8,7 +8,7 @@ export { SIDE_TABLE_HEIGHT } from "./catalog/side-table";
 export { SHELF } from "./catalog/bookshelf";
 export { CAFE_TABLE_HEIGHT } from "./catalog/cafe-table";
 export { MUSIC_TV } from "./catalog/wall-tv";
-export { BED, BedBlanket, type ClothCapsule } from "./catalog/bed";
+export { BED, BED_CORNERS, BedBlanket, type BedMaking, type ClothCapsule } from "./catalog/bed";
 export type { AssetAction, AssetOptions, AssetCategory, AssetDefinition, AssetProps, Viewpoint } from "./model/types";
 export { DESK, MOUSE } from "./catalog/desk";
 export { Barbell, Dumbbell } from "./catalog/gym/ui/parts";
