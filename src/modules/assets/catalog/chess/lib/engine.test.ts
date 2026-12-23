@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { perft, search } from "./engine";
 import { fromFen, squareName } from "./notation";
 import { initialPosition, legalMoves, makeMove, type Position } from "./rules";
@@ -46,6 +46,23 @@ describe("the opponent's engine", () => {
     const start = performance.now();
     search(fromFen("r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"), { time: 200, depth: 40 });
     expect(performance.now() - start).toBeLessThan(400);
+  });
+
+  it("puts the board back wherever its time runs out", () => {
+    const positions = ["r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1", "r3k2r/Pppp1ppp/1b3nbN/nP6/BBP1P3/q4N2/Pp1P2PP/R2Q1RK1 w kq - 0 1"].map(fromFen);
+    const clock = vi.spyOn(performance, "now");
+    try {
+      for (const position of positions)
+        for (let looks = 1; looks <= 40; looks++) {
+          // The clock stands still until the engine has looked at it this often, then time is up.
+          let left = looks;
+          clock.mockImplementation(() => (left-- > 0 ? 0 : 1e9));
+          const m = search(position, { time: 1000, depth: 40 })!;
+          expect(legalMoves(position).some((l) => l.from === m.from && l.to === m.to && l.promotion === m.promotion)).toBe(true);
+        }
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("plays for the hill and for the third check", () => {

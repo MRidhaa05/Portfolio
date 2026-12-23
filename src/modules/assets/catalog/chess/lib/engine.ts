@@ -427,8 +427,12 @@ export function search(pos: Position, options: SearchOptions): SearchResult | nu
     for (const [m] of order(board.moves(true, []), 0, 0)) {
       if (stand + VALUE[Math.abs(board.sq[toOf(m)]) || P] + 200 < alpha && !promoOf(m)) continue;
       if (!board.make(m)) continue;
-      const score = -quiet(-beta, -alpha, ply + 1);
-      board.unmake();
+      let score: number;
+      try {
+        score = -quiet(-beta, -alpha, ply + 1);
+      } finally {
+        board.unmake(); // also when time runs out in there
+      }
       if (score > best) best = score;
       if (score > alpha) alpha = score;
       if (alpha >= beta) break;
