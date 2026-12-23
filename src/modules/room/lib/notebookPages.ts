@@ -13,7 +13,19 @@ export type NotebookPage =
   | { kind: "intro"; title: string; lines: string[]; done: number; total: number }
   | { kind: "todo"; title: string; items: TodoItem[] }
   | { kind: "note"; date: string; title: string; body: string }
+  | ({ kind: "credits" } & CreditsNote)
   | { kind: "blank" };
+
+/** The page that links to the credits. */
+export interface CreditsNote {
+  title: string;
+  lines: string[];
+  link: string;
+  href: string;
+}
+
+/** Where its link is written, as fractions of the page's height from the top. */
+export const CREDITS_LINK = { from: 0.6, to: 0.72 } as const;
 
 /** To-dos that fit on one page. */
 const PER_PAGE = 6;
@@ -29,7 +41,7 @@ const todo = (p: Pick<Progress, "counts">, q: QuestDef): TodoItem => {
 };
 
 /** Every page of the notebook, in order; always an even number (two to a spread). */
-export function buildPages(p: Pick<Progress, "counts">, quests: QuestDef[], title: string, intro: string[], notes: NoteEntry[]): NotebookPage[] {
+export function buildPages(p: Pick<Progress, "counts">, quests: QuestDef[], title: string, intro: string[], notes: NoteEntry[], credits: CreditsNote): NotebookPage[] {
   const pages: NotebookPage[] = [
     { kind: "intro", title, lines: intro, done: quests.filter((q) => isDone(p as Progress, q)).length, total: quests.length },
   ];
@@ -42,6 +54,7 @@ export function buildPages(p: Pick<Progress, "counts">, quests: QuestDef[], titl
   list("Today", "daily");
   list("Any time", "side");
   for (const note of notes) pages.push({ kind: "note", ...note });
+  pages.push({ kind: "credits", ...credits });
   if (pages.length % 2) pages.push({ kind: "blank" });
   return pages;
 }
@@ -55,6 +68,8 @@ export function pageText(page: NotebookPage | undefined): string {
       return `${page.title}. ${page.items.map((i) => `${i.title}: ${i.detail} ${i.done ? "Done." : i.count || "To do."}`).join(" ")}`;
     case "note":
       return `${page.date}. ${page.title}. ${page.body}`;
+    case "credits":
+      return `${page.title}. ${page.lines.join(" ")}`;
     default:
       return "";
   }

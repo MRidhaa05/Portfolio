@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { leafCurve, NOTEBOOK, RISE } from "@/modules/assets";
-import { NOTEBOOK_INTRO, NOTES } from "../content/notebook";
+import { NOTEBOOK_CREDITS, NOTEBOOK_INTRO, NOTES } from "../content/notebook";
 import { QUESTS } from "../content/quests";
 import { buildPages, pageText } from "./notebookPages";
 
-const pages = (counts: Record<string, number> = {}) => buildPages({ counts }, QUESTS, "Things to do", NOTEBOOK_INTRO, NOTES);
+const pages = (counts: Record<string, number> = {}) => buildPages({ counts }, QUESTS, "Things to do", NOTEBOOK_INTRO, NOTES, NOTEBOOK_CREDITS);
 const todos = (counts?: Record<string, number>) => pages(counts).flatMap((p) => (p.kind === "todo" ? p.items : []));
 
 describe("notebook pages", () => {
@@ -18,6 +18,14 @@ describe("notebook pages", () => {
     expect(find({ deadlift: 4 })).toMatchObject({ done: false, count: "4/10 reps" });
     expect(find({ deadlift: 10 }).done).toBe(true);
     expect(pageText(pages({ deadlift: 10 })[0])).toContain(`1 of ${QUESTS.length} done`);
+  });
+});
+
+describe("credits", () => {
+  it("has one page that links to them, after the notes", () => {
+    const kinds = pages().map((p) => p.kind).filter((k) => k !== "blank");
+    expect(kinds.filter((k) => k === "credits")).toHaveLength(1);
+    expect(kinds.at(-1)).toBe("credits");
   });
 });
 

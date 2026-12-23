@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type * as THREE from "three";
-import { NOTEBOOK_INTRO, NOTES } from "../../content/notebook";
+import { NOTEBOOK_CREDITS, NOTEBOOK_INTRO, NOTES } from "../../content/notebook";
 import { QUESTS } from "../../content/quests";
 import { buildPages } from "../../lib/notebookPages";
 import { createPageTexture } from "../../lib/paintNotebook";
@@ -10,7 +10,7 @@ import { useProgressStore } from "../../model/progress.store";
 /** The notebook's pages, with the challenges ticked off as far as you've got. */
 export function useNotebookPages() {
   const counts = useProgressStore((s) => s.counts);
-  return useMemo(() => buildPages({ counts }, QUESTS, "Things to do", NOTEBOOK_INTRO, NOTES), [counts]);
+  return useMemo(() => buildPages({ counts }, QUESTS, "Things to do", NOTEBOOK_INTRO, NOTES, NOTEBOOK_CREDITS), [counts]);
 }
 
 /** Page textures by index, painted when first needed and thrown away once the book is put down. */

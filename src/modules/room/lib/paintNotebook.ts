@@ -1,5 +1,5 @@
 import { createCanvasTexture } from "@/shared/three";
-import type { NotebookPage } from "./notebookPages";
+import { CREDITS_LINK, type NotebookPage } from "./notebookPages";
 
 /** Page texture (pixels), in the shape of the notebook's pages. */
 const W = 768;
@@ -12,6 +12,7 @@ const INK = "#23262f";
 const FAINT = "#4f4d4a";
 const RED = "#a8322a";
 const GREEN = "#2f7d4f";
+const BLUE = "#1f4fa3";
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number) {
   const lines: string[] = [];
@@ -123,6 +124,26 @@ function paint(ctx: CanvasRenderingContext2D, page: NotebookPage) {
         .slice(0, 2)
         .forEach((line, k) => ctx.fillText(line, text, row(n) + 38 + k * 34));
     });
+  } else if (page.kind === "credits") {
+    heading(ctx, page.title);
+    ctx.font = `31px ${PEN}`;
+    let n = 2;
+    for (const text of page.lines) {
+      for (const line of wrap(ctx, text, width)) ctx.fillText(line, LEFT, row(n++));
+      n++;
+    }
+    // The link, underlined in blue pen.
+    const y = ((CREDITS_LINK.from + CREDITS_LINK.to) / 2) * H + 12;
+    ctx.fillStyle = ctx.strokeStyle = BLUE;
+    ctx.font = `700 40px ${PEN}`;
+    const text = `${page.link} →`;
+    ctx.fillText(text, LEFT, y, width);
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(LEFT, y + 15);
+    ctx.lineTo(LEFT + Math.min(width, ctx.measureText(text).width), y + 12);
+    ctx.stroke();
   } else if (page.kind === "note") {
     heading(ctx, page.title);
     ctx.fillStyle = FAINT;

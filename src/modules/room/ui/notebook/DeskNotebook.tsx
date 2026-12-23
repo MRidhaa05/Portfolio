@@ -11,11 +11,12 @@ import { NOTEBOOK_DESK, NOTEBOOK_PLACE, NOTEBOOK_TIME } from "../../config/noteb
 import { NOTEBOOK_TITLE } from "../../content/notebook";
 import { blend, carried, CARRIED, copyPose, cradle, goingHome, newHandPose, onEdge, toWrist, TURN, type HandPose } from "../../lib/notebookHands";
 import { createCoverTexture } from "../../lib/paintNotebook";
+import { CREDITS_LINK } from "../../lib/notebookPages";
 import { stationOf } from "../../lib/station";
 import { useNotebookStore } from "../../model/notebook.store";
 import { notebookFocus, notebookGaze, notebookHands } from "../../model/notebookPose";
 import { useRoomStore } from "../../model/room.store";
-import { usePageTextures } from "./useNotebookPages";
+import { useNotebookPages, usePageTextures } from "./useNotebookPages";
 
 const desk = roomLayout.find((i) => i.id === NOTEBOOK_DESK);
 const { clamp, lerp } = THREE.MathUtils;
@@ -61,6 +62,7 @@ export function DeskNotebook() {
   const phase = useNotebookStore((s) => s.phase);
   const cover = useDisposable(() => createCoverTexture(NOTEBOOK_TITLE));
   const pageAt = usePageTextures(cover);
+  const pages = useNotebookPages();
   const reduced = useReducedMotion();
   const rest = useMemo(() => stationOf(NOTEBOOK_DESK)?.hands ?? null, []);
 
@@ -197,8 +199,13 @@ export function DeskNotebook() {
     if (!clickable || !isTap(event) || !book.current) return;
     event.stopPropagation();
     const store = useNotebookStore.getState();
-    if (phase === "reading") store.turn(book.current.worldToLocal(event.point.clone()).x > 0 ? 1 : -1);
-    else {
+    if (phase === "reading") {
+      const { x, y } = book.current.worldToLocal(event.point.clone());
+      const page = pages[store.spread * 2 + (x > 0 ? 1 : 0)];
+      const down = 0.5 - y / NOTEBOOK.page.length;
+      if (page?.kind === "credits" && !store.turning && down > CREDITS_LINK.from && down < CREDITS_LINK.to) window.open(page.href, "_blank", "noopener");
+      else store.turn(x > 0 ? 1 : -1);
+    } else {
       if (free) useRoomStore.getState().focus(NOTEBOOK_DESK);
       store.open();
     }

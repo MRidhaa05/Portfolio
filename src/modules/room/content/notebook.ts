@@ -11,6 +11,14 @@ export const NOTEBOOK_INTRO = [
   "Each one earns XP. Press M and open Quests to collect it.",
 ];
 
+/** The last page: a link to /credits, where everyone whose work is in the room is listed. */
+export const NOTEBOOK_CREDITS = {
+  title: "Thank you",
+  lines: ["I didn't make everything in here myself.", "Many of these models were made and shared by other people. Their names, their work and the licences are all on one page."],
+  link: "See all the credits",
+  href: "/credits",
+};
+
 export interface NoteEntry {
   date: string;
   title: string;

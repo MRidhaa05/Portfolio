@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Button } from "@/shared/ui";
+import { Button, ButtonLink } from "@/shared/ui";
 import { NOTEBOOK_DESK } from "../../config/notebook";
 import { pageText } from "../../lib/notebookPages";
 import { useMenuStore } from "../../model/menu.store";
@@ -44,6 +44,7 @@ export function NotebookHud() {
   if (!enabled) return null;
   const reading = phase === "reading";
   const at = spread + (turning ?? 0);
+  const credits = [pages[at * 2], pages[at * 2 + 1]].find((p) => p?.kind === "credits");
   return (
     <div className={`pointer-events-none absolute inset-x-0 z-10 flex justify-center gap-2 px-5 ${phase === "desk" ? "bottom-20" : "bottom-6"}`}>
       {phase === "desk" ? (
@@ -61,6 +62,11 @@ export function NotebookHud() {
           <Button onClick={() => turn(1)} disabled={!reading || at >= spreads - 1} className="disabled:opacity-40">
             Next →
           </Button>
+          {credits?.kind === "credits" && (
+            <ButtonLink href={credits.href} target="_blank">
+              {credits.link}
+            </ButtonLink>
+          )}
           <Button onClick={close}>Put it back (Esc)</Button>
         </div>
       )}
