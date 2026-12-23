@@ -18,7 +18,13 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
 const BASE = process.env.SMOKE_URL ?? "http://localhost:3000";
-const BUDGET = { calls: 1000, triangles: 600_000, programs: 60 };
+// Quality is pinned to the normal starting level (post effects on), so the numbers don't
+// depend on when this slow software-GPU browser would step quality down.
+const ROOM_URL = `${BASE}/?quality=1`;
+// Measured with everything loaded, avatar included (22 Dec: ~815 calls, ~640k triangles,
+// 88 programs — earlier budgets were set before the avatar had loaded). The budget is
+// that plus ~10–15 % headroom: anything heavier is a regression to look at.
+const BUDGET = { calls: 950, triangles: 720_000, programs: 100 };
 const problems = [];
 const warnings = [];
 
@@ -33,8 +39,14 @@ page.on("console", (m) => {
 });
 
 const t0 = Date.now();
-await page.goto(`${BASE}/`, { waitUntil: "load", timeout: 120_000 });
+await page.goto(ROOM_URL, { waitUntil: "load", timeout: 120_000 });
 await page.waitForFunction(() => window.__layoutCheck && window.__gl, null, { timeout: 180_000 }).catch(() => problems.push("room never finished loading (no layout check after 3 min)"));
+// The avatar (a large VRM) arrives after the room: wait for it, or its textures would
+// look like a memory leak between the two samples below.
+await page
+  .waitForFunction(() => { let skinned = false; window.__scene?.traverse((o) => { if (o.isSkinnedMesh) skinned = true; }); return skinned; }, null, { timeout: 180_000 })
+  .catch(() => problems.push("avatar never loaded (no skinned mesh after 3 min)"));
+await page.waitForTimeout(5000);
 const loadSeconds = ((Date.now() - t0) / 1000).toFixed(1);
 
 const sample = () =>

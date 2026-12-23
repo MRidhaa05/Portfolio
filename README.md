@@ -189,7 +189,7 @@ src/
 
 ## Performance and the smoke test
 
-Run `npm run smoke` after every change, with `npm run dev` running (`SMOKE_URL=http://localhost:3100 npm run smoke` for another port). First time only: `npm install` then `npx playwright install chromium`. It opens the room headless and fails on page/console errors, any object inside another (`[layout]`), a frame over budget (1000 draw calls, 600k triangles, 60 shaders — counts, not fps, so it's the same on every machine), GPU memory that keeps growing over a minute, or the lab/portfolio pages erroring. Budgets are at the top of `scripts/smoke.mjs`.
+Run `npm run smoke` after every change, with `npm run dev` running (`SMOKE_URL=http://localhost:3100 npm run smoke` for another port). First time only: `npm install` then `npx playwright install chromium`. It opens the room headless and fails on page/console errors, any object inside another (`[layout]`), a frame over budget (950 draw calls, 720k triangles, 100 shaders, measured with the avatar loaded and quality pinned — counts, not fps, so it's the same on every machine), GPU memory that keeps growing over a minute, or the lab/portfolio pages erroring. Budgets are at the top of `scripts/smoke.mjs`.
 
 What keeps the room fast:
 

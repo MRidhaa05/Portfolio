@@ -4,7 +4,7 @@ import { RoundedBox } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
-import { useDisposable } from "@/shared/three";
+import { useDisposable, useRenderQuality } from "@/shared/three";
 
 /**
  * Full-length leaning floor mirror with a slim black aluminium frame and rounded
@@ -99,6 +99,19 @@ export function Mirror() {
     },
     [glass],
   );
+
+  // Render the reflection in the same colour space as the main view: linear while the
+  // post effects run (they draw into a linear buffer), sRGB once quality drops to no
+  // effects. Otherwise every material in the mirror's view needs a second shader
+  // program just for the mirror — on slow machines that doubled the shader count.
+  const effectsOff = useRenderQuality((q) => q.level === 0);
+  useEffect(() => {
+    const target = glass.getRenderTarget();
+    const colorSpace = effectsOff ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    if (target.texture.colorSpace === colorSpace) return;
+    target.texture.colorSpace = colorSpace;
+    target.dispose(); // reallocated with the new format on the next frame
+  }, [glass, effectsOff]);
 
   const frame = useDisposable(() => ringGeometry(MIRROR.width, MIRROR.height, RADIUS, BORDER, MIRROR.depth - 0.008, 0.004));
   // Polished chamfer just inside the frame, where it meets the glass: catches the light.
