@@ -20,6 +20,10 @@ export interface FirstPersonControllerProps {
   /** Things the player can press E on when looking roughly at them. */
   interactables?: Interactable[];
   onInteract?: (interactId: string) => void;
+  /** Walking and running speed multiplier. Default 1. */
+  speed?: number;
+  /** Reach things from this much further away (metres). Default 0. */
+  extraReach?: number;
   /** Show your avatar's body under the camera (needs public/models/avatar.vrm). Default true. */
   avatar?: boolean;
 }
@@ -43,13 +47,13 @@ const PITCH_LIMIT = 0.12;
  * Picks the nearby interactable closest to the centre of the view. More
  * forgiving than an exact raycast, so small objects are easy to target.
  */
-function findTarget(camera: THREE.Camera, interactables: Interactable[]) {
+function findTarget(camera: THREE.Camera, interactables: Interactable[], extraReach: number) {
   camera.getWorldDirection(forward);
   let best: Interactable | null = null;
   let bestAim = AIM_TOLERANCE;
   for (const item of interactables) {
     toTarget.set(...item.position).sub(camera.position);
-    if (Math.hypot(toTarget.x, toTarget.z) > PLAYER.interactDistance) continue;
+    if (Math.hypot(toTarget.x, toTarget.z) > (item.range ?? PLAYER.interactDistance) + extraReach) continue;
     // Things you can use win over plain decoration when both are near the crosshair.
     const aim = forward.dot(toTarget.normalize()) + (item.usable ? 0.015 : 0);
     if (aim > bestAim) {
@@ -73,6 +77,8 @@ export function FirstPersonController({
   interactables = [],
   onInteract,
   avatar = true,
+  speed: speedFactor = 1,
+  extraReach = 0,
 }: FirstPersonControllerProps) {
   useCameraFov(PLAYER.fov);
   const getThree = useThree((s) => s.get);
@@ -157,7 +163,7 @@ export function FirstPersonController({
     // Hold C to crouch (not Ctrl: Ctrl+W would close the tab). No running while crouched.
     const crouching = isHeld(held, "KeyC");
     const running = !crouching && isHeld(held, "ShiftLeft", "ShiftRight");
-    const speed = crouching ? PLAYER.crouchSpeed : running ? PLAYER.runSpeed : PLAYER.walkSpeed;
+    const speed = (crouching ? PLAYER.crouchSpeed : running ? PLAYER.runSpeed : PLAYER.walkSpeed) * speedFactor;
     b.crouch = damp(b.crouch, crouching ? 1 : 0, 7, frame);
 
     // Heading comes from the yaw angle, not the view direction, so looking straight down never makes it jitter.
@@ -212,7 +218,7 @@ export function FirstPersonController({
     b.aimTimer -= frame;
     if (b.aimTimer <= 0) {
       b.aimTimer = 0.12;
-      b.target = findTarget(camera, interactables);
+      b.target = findTarget(camera, interactables, extraReach);
       usePlayerStore.getState().setPrompt(b.target);
     }
 
