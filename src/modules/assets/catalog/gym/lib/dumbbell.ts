@@ -3,7 +3,7 @@ import * as THREE from "three";
 /**
  * Real rubber hex dumbbell proportions (metres). The grip is the same on every
  * dumbbell; the heads grow with the weight — heavier ones are both taller and
- * thicker, as in any gym (5 kg ≈ 28 cm long with 11 cm heads, 30 kg ≈ 42 cm with 20 cm heads).
+ * thicker, as in any gym (5 kg ≈ 28 cm long with 11 cm heads, 30 kg ≈ 38 cm with 20 cm heads).
  * Head size scales with the cube root of the weight, since the iron in each head
  * grows in all three directions.
  */
@@ -13,7 +13,7 @@ const COLLAR = { length: 0.012, radius: 0.026 } as const;
 export function dumbbellSize(kg: number) {
   const k = Math.cbrt(kg);
   const head = 0.064 * k; // height across the hex flats
-  const thickness = 0.029 * k; // each head, along the bar
+  const thickness = 0.036 * k; // each head, along the bar
   const length = GRIP.length + 2 * (COLLAR.length + thickness);
   return { head, thickness, length, collar: COLLAR };
 }

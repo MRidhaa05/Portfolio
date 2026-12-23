@@ -15,7 +15,7 @@ import { cafeTableAsset } from "./catalog/cafe-table";
 import { chessSetAsset } from "./catalog/chess";
 import { deskAsset } from "./catalog/desk";
 import { gamingPcAsset } from "./catalog/gaming-pc";
-import { deadliftPlatformAsset, dumbbellRackAsset, gymFloorAsset, weightBenchAsset } from "./catalog/gym";
+import { deadliftPlatformAsset, dumbbellRackAsset, gymFloorAsset, plateTreeAsset, weightBenchAsset } from "./catalog/gym";
 import { officeChairAsset } from "./catalog/office-chair";
 import { mediaConsoleAsset } from "./catalog/media-console";
 import { pictureFrameAsset } from "./catalog/picture-frame";
@@ -44,6 +44,7 @@ export const assetRegistry = {
   dumbbellRack: dumbbellRackAsset,
   weightBench: weightBenchAsset,
   deadliftPlatform: deadliftPlatformAsset,
+  plateTree: plateTreeAsset,
   wardrobe: wardrobeAsset,
   pictureFrame: pictureFrameAsset,
   wallTv: wallTvAsset,

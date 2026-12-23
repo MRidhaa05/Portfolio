@@ -157,11 +157,13 @@ export const roomLayout: PlacedItem[] = [
     station: { position: [0, 0, 0.32], facing: 0, posture: "seated", lookAt: [0, 1.0, 1.6], exitDistance: 0.45 },
     viewpoint: { camera: [1.55, 1.4, 2.1], target: [0, 0.85, 0.32] },
   },
+  // Plate tree in the strip between the platform and the front of the room, at its far end.
+  { id: "plate-tree", asset: "plateTree", label: "Plate tree", position: [-1.95, 0.01, 5.45] },
   {
     id: "deadlift",
     asset: "deadliftPlatform",
     label: "Deadlift platform — click to lift",
-    position: [-2.7, 0.01, gym.z + 0.55],
+    position: [-2.7, 0.01, gym.z - 0.05], // set back to leave room for the plate tree in front of it
     // The deadlift game (see config/deadlift.ts): you stand on the platform behind the bar.
     station: { position: [0, 0, 0.09], facing: 0, elevation: 0.05, lookAt: [0, 0.6, 0.15], exitDistance: 0.6 },
     // Side-on three-quarter view of the whole lift, bar to head (the classic way to judge a deadlift).
