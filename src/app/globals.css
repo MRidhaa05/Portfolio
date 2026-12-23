@@ -112,7 +112,41 @@ body {
 .sao-travel-line {
   animation: sao-travel-line 760ms ease-in both;
 }
+/* System windows (quests, messages): glowing corner brackets, and unfolding from a line. */
+.sys-window::before,
+.sys-window::after {
+  content: "";
+  position: absolute;
+  inset-inline: -5px;
+  height: 14px;
+  pointer-events: none;
+  border: 2px solid #9fe2ff;
+  filter: drop-shadow(0 0 5px #4fc3ff);
+  mask: linear-gradient(90deg, #000 0 22px, transparent 22px calc(100% - 22px), #000 calc(100% - 22px));
+}
+.sys-window::before {
+  top: -5px;
+  border-bottom: 0;
+}
+.sys-window::after {
+  bottom: -5px;
+  border-top: 0;
+}
+@keyframes sys-open {
+  0% {
+    opacity: 0;
+    transform: scale(0.6, 0.02);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1, 0.02);
+  }
+}
+.sys-open {
+  animation: sys-open 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
 @media (prefers-reduced-motion: reduce) {
+  .sys-open,
   .sao-drop,
   .sao-slide-right,
   .sao-slide-left,

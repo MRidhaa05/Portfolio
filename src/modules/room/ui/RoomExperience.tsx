@@ -9,8 +9,10 @@ import { SystemMenu } from "./menu/SystemMenu";
 import { ChessOverlay } from "./chess/ChessOverlay";
 import { DeadliftHud } from "./DeadliftHud";
 import { DumbbellHud } from "./DumbbellHud";
+import { QuestTracker } from "./QuestTracker";
 import { RoomHud } from "./RoomHud";
 import { ScreenFade } from "./ScreenFade";
+import { SystemNotices } from "./SystemNotices";
 import { WardrobeOverlay } from "./WardrobeOverlay";
 
 const RoomCanvas = dynamic(() => import("./RoomCanvas"), {
@@ -54,6 +56,8 @@ export function RoomExperience() {
       <WardrobeOverlay />
       <ChessOverlay />
       <SystemMenu />
+      <SystemNotices />
+      <QuestTracker />
       <ScreenFade />
     </div>
   );

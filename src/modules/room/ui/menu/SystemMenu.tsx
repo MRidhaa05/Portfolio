@@ -3,22 +3,25 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useReducedMotion } from "@/shared/three";
-import { useMenuStore, type MenuCategory } from "../../model/menu.store";
+import { useMenuStore, type MenuCategory, type MenuConfirm } from "../../model/menu.store";
+import { QUESTS } from "../../content/quests";
+import { isClaimable } from "../../lib/progress";
+import { useProgressStore } from "../../model/progress.store";
 import { useRoomStore } from "../../model/room.store";
 import { closeSystemMenu, logOut, menuSound } from "./actions";
+import { CharacterStage } from "./CharacterStage";
+import { EquipmentPanel } from "./EquipmentPanel";
 import { MenuIcon } from "./MenuIcon";
+import { QuestPanel } from "./QuestPanel";
+import { StatsPanel } from "./StatsPanel";
 import { StatusPanel } from "./StatusPanel";
-import { saoPanel, saoRound, saoRoundActive, saoRow, saoRowActive } from "./styles";
+import { saoBadge, saoPanel, saoRound, saoRoundActive, saoRow, saoRowActive } from "./styles";
 import { CATEGORIES, useMenuEntries, type MenuEntry } from "./useMenuEntries";
 import { useMenuShortcuts } from "./useMenuShortcuts";
 
-/** Main buttons: size + gap (px), for lining sub-menus up with them. */
-const STEP = 54 + 12;
-
 /**
  * The floating system menu: a column of round buttons that drops in with a chime,
- * a sub-menu that slides out beside the selected one, and your player card on
- * the left. Open it with M, a two-finger swipe down, or right-drag down.
+ * a window that slides out beside the selected one, and your character on the left. Open it with M, a two-finger swipe down, or right-drag down.
  */
 export function SystemMenu() {
   const phase = useMenuStore((s) => s.phase);
@@ -29,6 +32,7 @@ export function SystemMenu() {
   return (
     <>
       {phase !== "closed" && <MenuOverlay closing={phase === "closing"} />}
+      <CharacterStage />
       <MenuTravel />
     </>
   );
@@ -42,6 +46,9 @@ function MenuOverlay({ closing }: { closing: boolean }) {
   const [hovered, setHovered] = useState<string | null>(null);
   const column = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const rewards = useProgressStore((s) => QUESTS.filter((q) => isClaimable(s, q)).length);
+  const points = useProgressStore((s) => s.points);
+  const badge: Partial<Record<MenuCategory, number>> = { quests: rewards, status: points };
   const categoryIndex = CATEGORIES.findIndex((c) => c.id === category);
   const current = CATEGORIES[categoryIndex];
 
@@ -121,7 +128,7 @@ function MenuOverlay({ closing }: { closing: boolean }) {
         <span aria-hidden className="sao-ping pointer-events-none absolute top-1/2 left-[27px] h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/80 shadow-[0_0_24px_rgba(255,255,255,0.8)]" />
 
         {/* Main column */}
-        <div ref={column} onKeyDown={onColumnKey} className="relative flex flex-col gap-3" role="menu" aria-label="Main menu">
+        <div ref={column} onKeyDown={onColumnKey} className="relative flex flex-col gap-[clamp(3px,1.2vh,10px)]" role="menu" aria-label="Main menu">
           {CATEGORIES.map((c, i) => {
             const active = c.id === category;
             return (
@@ -130,7 +137,7 @@ function MenuOverlay({ closing }: { closing: boolean }) {
                   type="button"
                   data-row
                   role="menuitem"
-                  aria-label={c.label}
+                  aria-label={badge[c.id] ? `${c.label} (${badge[c.id]} waiting)` : c.label}
                   aria-expanded={active}
                   title={c.label}
                   className={`${saoRound} ${active ? saoRoundActive : ""}`}
@@ -138,6 +145,7 @@ function MenuOverlay({ closing }: { closing: boolean }) {
                   onMouseEnter={() => menuSound("hover")}
                 >
                   <MenuIcon name={c.icon} className="h-6 w-6" strokeWidth={1.8} />
+                  {!!badge[c.id] && <span className={saoBadge}>{badge[c.id]}</span>}
                 </button>
                 {active && (
                   <span aria-hidden className="absolute top-1/2 left-full ml-2 h-0 w-0 -translate-y-1/2 border-y-[7px] border-l-[9px] border-y-transparent border-l-[#f29100] drop-shadow-[0_0_4px_rgba(255,160,30,0.8)]" />
@@ -152,81 +160,107 @@ function MenuOverlay({ closing }: { closing: boolean }) {
           })}
         </div>
 
-        {/* Sub-menu */}
+        {/* The selected window, level with the middle of the column */}
         {current && (
-          <div
-            key={current.id}
-            className={`${saoPanel} sao-slide-right absolute top-0 left-full ml-7 w-[min(276px,calc(100vw-110px))] p-2`}
-            style={{ marginTop: categoryIndex * STEP * 0.4 }}
-            onMouseLeave={() => setHovered(null)}
-          >
-            <div className="flex items-center gap-2 px-1.5 pt-1 pb-2">
-              <span className="h-px flex-1 bg-black/10" />
-              <h3 className="text-[10.5px] font-semibold tracking-[0.28em] text-[#8a8a91] uppercase">{current.label}</h3>
-              <span className="h-px flex-1 bg-black/10" />
-            </div>
-            <div ref={list} onKeyDown={onListKey} role="menu" aria-label={current.label} className="flex max-h-[min(54vh,400px)] flex-col gap-1.5 overflow-y-auto p-0.5">
-              {entries.map((entry, i) => (
-                <button
-                  key={entry.id}
-                  type="button"
-                  data-row
-                  role="menuitem"
-                  aria-current={entry.active || undefined}
-                  className={`${saoRow} sao-slide-right ${entry.active ? saoRowActive : ""}`}
-                  style={{ animationDelay: `${40 + i * 25}ms` }}
-                  onClick={() => pick(entry)}
-                  onMouseEnter={() => {
-                    setHovered(entry.id);
-                    menuSound("hover");
-                  }}
-                  onFocus={() => setHovered(entry.id)}
-                >
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-black/[0.06] group-hover:bg-white/30 group-focus-visible:bg-white/30">
-                    <MenuIcon name={entry.icon} className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0 flex-1 leading-tight">
-                    <span className="block truncate font-medium">{entry.label}</span>
-                    {entry.sub && <span className="block truncate text-[10.5px] opacity-70">{entry.sub}</span>}
-                  </span>
-                  {entry.swatches && (
-                    <span className="flex shrink-0 -space-x-1">
-                      {entry.swatches.map((color, j) => (
-                        <span key={j} className="h-3.5 w-3.5 rounded-full ring-1 ring-white shadow-[0_0_0_1px_rgba(0,0,0,0.15)]" style={{ background: color }} />
-                      ))}
-                    </span>
+          <div className="absolute top-1/2 left-full ml-7 -translate-y-1/2">
+            <div key={current.id} ref={list} onKeyDown={onListKey} className="sao-slide-right w-[min(372px,calc(100vw-112px))]">
+              {category === "quests" ? (
+                <QuestPanel />
+              ) : (
+                <div className={`${saoPanel} flex max-h-[min(620px,calc(100dvh-48px))] flex-col p-2`} onMouseLeave={() => setHovered(null)}>
+                  <div className="flex items-center gap-2 px-1.5 pt-1 pb-2">
+                    <span className="h-px flex-1 bg-black/10" />
+                    <h3 className="text-[13px] font-semibold tracking-wide text-[#5a5a60]">{current.label}</h3>
+                    <span className="h-px flex-1 bg-black/10" />
+                  </div>
+                  <div className="min-h-0 flex-1 overflow-y-auto p-0.5">
+                    {category === "status" ? <StatsPanel /> : category === "equipment" ? <EquipmentPanel /> : <EntryList entries={entries} label={current.label} onPick={pick} onHover={setHovered} />}
+                  </div>
+                  {category !== "status" && category !== "equipment" && (
+                    <p className="mt-2 min-h-[34px] border-t border-black/[0.07] px-1.5 pt-2 text-[11.5px] leading-snug text-[#77777d]">{hint}</p>
                   )}
-                  {entry.active && <MenuIcon name="check" className="h-4 w-4 shrink-0" strokeWidth={2.4} />}
-                </button>
-              ))}
+                </div>
+              )}
             </div>
-            <p className="mt-2 min-h-[34px] border-t border-black/[0.07] px-1.5 pt-2 text-[11.5px] leading-snug text-[#77777d]">{hint}</p>
           </div>
         )}
       </div>
 
-      {confirm === "logout" && <LogoutDialog />}
+      {confirm && <ConfirmDialog key={confirm} ask={confirm} />}
     </div>
   );
 }
 
+/** A plain list of rows (portfolio, travel, environment, music, settings). */
+function EntryList({ entries, label, onPick, onHover }: { entries: MenuEntry[]; label: string; onPick: (entry: MenuEntry) => void; onHover: (id: string) => void }) {
+  return (
+    <div role="menu" aria-label={label} className="flex flex-col gap-1.5">
+      {entries.map((entry, i) => (
+        <button
+          key={entry.id}
+          type="button"
+          data-row
+          role="menuitem"
+          aria-current={entry.active || undefined}
+          className={`${saoRow} sao-slide-right shrink-0 ${entry.active ? saoRowActive : ""}`}
+          style={{ animationDelay: `${40 + i * 25}ms` }}
+          onClick={() => onPick(entry)}
+          onMouseEnter={() => {
+            onHover(entry.id);
+            menuSound("hover");
+          }}
+          onFocus={() => onHover(entry.id)}
+        >
+          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-black/[0.06] group-hover:bg-white/30 group-focus-visible:bg-white/30">
+            <MenuIcon name={entry.icon} className="h-4 w-4" />
+          </span>
+          <span className="min-w-0 flex-1 leading-tight">
+            <span className="block truncate font-medium">{entry.label}</span>
+            {entry.sub && <span className="block truncate text-[11px] opacity-75">{entry.sub}</span>}
+          </span>
+          {entry.swatches?.map((color) => (
+            <span key={color} className="h-3.5 w-3.5 shrink-0 rounded-full shadow-[0_0_0_1px_rgba(0,0,0,0.15)] ring-1 ring-white" style={{ background: color }} />
+          ))}
+          {entry.active && <MenuIcon name="check" className="h-4 w-4 shrink-0" strokeWidth={2.4} />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const CONFIRM: Record<MenuConfirm, { title: string; question: string; detail: string; yes: string; run: () => void }> = {
+  logout: { title: "Log out", question: "Are you sure you want to log out?", detail: "You'll go back to bed, sleep off your HP and wake up again next time.", yes: "Yes, log out", run: logOut },
+  reset: {
+    title: "Start over",
+    question: "Go back to level 1?",
+    detail: "Your level, stats, titles and quests are erased. This can't be undone.",
+    yes: "Yes, start over",
+    run: () => {
+      useProgressStore.getState().reset();
+      useMenuStore.getState().setConfirm(null);
+      menuSound("confirm");
+    },
+  },
+};
+
 /** A confirmation box with the round ○ / ✕ buttons. */
-function LogoutDialog() {
+function ConfirmDialog({ ask }: { ask: MenuConfirm }) {
+  const { title, question, detail, yes, run } = CONFIRM[ask];
   const setConfirm = useMenuStore((s) => s.setConfirm);
   const ok = useRef<HTMLButtonElement>(null);
   useEffect(() => ok.current?.focus(), []);
   return (
     <div className="absolute inset-0 z-10 grid place-items-center">
-      <div role="alertdialog" aria-label="Log out" className={`${saoPanel} sao-pop w-[300px] overflow-hidden text-center`}>
-        <p className="border-b border-black/[0.07] bg-black/[0.03] py-2 text-[11px] font-semibold tracking-[0.28em] text-[#8a8a91] uppercase">Log out</p>
-        <p className="px-6 pt-4 pb-1 text-[14px] font-medium text-[#4a4a50]">Are you sure you want to log out?</p>
-        <p className="px-6 text-[11.5px] text-[#8a8a91]">You&apos;ll go back to bed and wake up again next time.</p>
+      <div role="alertdialog" aria-label={title} className={`${saoPanel} sao-pop w-[300px] overflow-hidden text-center`}>
+        <p className="border-b border-black/[0.07] bg-black/[0.03] py-2 text-[11px] font-semibold tracking-wide text-[#5a5a60]">{title}</p>
+        <p className="px-6 pt-4 pb-1 text-[14px] font-medium text-[#4a4a50]">{question}</p>
+        <p className="px-6 text-[11.5px] text-[#77777d]">{detail}</p>
         <div className="flex justify-center gap-6 py-4">
           <button
             ref={ok}
             type="button"
-            aria-label="Yes, log out"
-            onClick={logOut}
+            aria-label={yes}
+            onClick={run}
             className="grid h-11 w-11 place-items-center rounded-full bg-linear-to-b from-[#7cc4ff] to-[#2f86e0] text-white shadow-[0_3px_10px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.6)] ring-1 ring-black/10 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7cc4ff]"
           >
             <MenuIcon name="ring" className="h-5 w-5" strokeWidth={2.6} />

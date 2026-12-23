@@ -4,6 +4,7 @@
  * Used by the room (standing figure) and the player (first-person body).
  */
 export { Avatar, type AvatarProps } from "./ui/Avatar";
+export { AvatarFigure } from "./ui/AvatarFigure";
 export { AVATAR, AVATAR_EYES } from "./config/avatar";
 export { strideLength } from "./lib/gait";
 export { ACCENTS, DESIGNS, PIECES, SWATCHES, type Look, type Piece, type PieceStyle } from "./config/clothes";

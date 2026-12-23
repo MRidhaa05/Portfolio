@@ -2,12 +2,15 @@
 
 import { useCallback, useMemo, Suspense } from "react";
 import { FirstPersonController } from "@/modules/player";
+import { useOutfitStore } from "@/modules/avatar";
 import { SceneCanvas } from "@/shared/three";
 import { roomLayout } from "../config/layout";
 import { FLOOR_BOUNDS, OVERVIEW, OVERVIEW_FOV, PLAYER_SPAWN } from "../config/room";
 import { useMeasuredVersion } from "../lib/bounds";
 import { bedTaskInteractables, BED_TASK } from "../lib/bedTasks";
 import { buildColliders, buildInteractables } from "../lib/colliders";
+import { effects } from "../lib/progress";
+import { currentStats, useProgressStore } from "../model/progress.store";
 import { useBedStore } from "../model/bed.store";
 import { LayoutCheck } from "./LayoutCheck";
 import { useRoomStore } from "../model/room.store";
@@ -26,6 +29,7 @@ import { PortfolioBeacon } from "./PortfolioBeacon";
 import { AmbientSound } from "./AmbientSound";
 import { ProjectBooks } from "./ProjectBooks";
 import { RoomEffects } from "./RoomEffects";
+import { StepCounter } from "./StepCounter";
 import { SceneWarmUp } from "./SceneWarmUp";
 import { RoomLighting } from "./RoomLighting";
 import { RoomInterior, RoomShell } from "./RoomShell";
@@ -43,6 +47,7 @@ export default function RoomCanvas() {
   const focusedId = useRoomStore((s) => s.focusedId);
   const focusView = useRoomStore((s) => s.focusView);
   const entering = useRoomStore((s) => s.entering);
+  const spawnCount = useRoomStore((s) => s.spawnCount);
   // Using an item you walked up to: seen through your avatar's eyes.
   const eyeStation = useMemo(() => (usesEyeView(focusedId, focusView) ? stationOf(focusedId) : null), [focusView, focusedId]);
   // Rebuilt as each item's real shape gets measured.
@@ -57,6 +62,13 @@ export default function RoomCanvas() {
     () => (awake ? [...bedTaskInteractables({ spread: bedSpread, tucked: bedTucked }), ...itemInteractables] : itemInteractables),
     [awake, bedSpread, bedTucked, itemInteractables],
   );
+
+  // Agility and Sense, from your level, outfit and title.
+  const level = useProgressStore((s) => s.level);
+  const stats = useProgressStore((s) => s.stats);
+  const title = useProgressStore((s) => s.title);
+  const outfitId = useOutfitStore((s) => s.outfitId);
+  const walking = useMemo(() => effects(currentStats({ stats, title }, outfitId), level), [stats, title, outfitId, level]);
 
   // Using something while walking around keeps you in first person (seen through your eyes).
   const handleInteract = useCallback(
@@ -118,13 +130,19 @@ export default function RoomCanvas() {
           <AvatarStandIn />
         </>
       ) : (
+        <>
+        <StepCounter />
         <FirstPersonController
+          key={spawnCount}
+          speed={walking.speed}
+          extraReach={walking.reach}
           spawn={playerSpawn ?? PLAYER_SPAWN}
           bounds={FLOOR_BOUNDS}
           colliders={colliders}
           interactables={interactables}
           onInteract={handleInteract}
         />
+        </>
       )}
       </Suspense>
       <WardrobeFraming />

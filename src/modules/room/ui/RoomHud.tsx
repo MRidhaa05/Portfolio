@@ -8,6 +8,7 @@ import { roomLayout } from "../config/layout";
 import { useEnvironmentStore } from "../model/environment.store";
 import { useMenuStore } from "../model/menu.store";
 import { useRoomStore } from "../model/room.store";
+import { ThingsToDo } from "./ThingsToDo";
 import { MenuLauncher } from "./menu/MenuLauncher";
 import { WakeOverlay } from "./WakeOverlay";
 
@@ -29,6 +30,7 @@ export function RoomHud() {
     return (
       <>
         <FirstPersonHud onExit={exitFirstPerson} />
+        <ThingsToDo />
         <MenuLauncher />
       </>
     );

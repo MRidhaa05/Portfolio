@@ -8,6 +8,7 @@ import { useReducedMotion } from "@/shared/three";
 import { DUMBBELLS, drainRate, type DumbbellExercise } from "../config/dumbbells";
 import { stationOf } from "../lib/station";
 import { dumbbellLiftRef, dumbbellLive, useDumbbellStore } from "../model/dumbbell.store";
+import { liftFactors } from "../model/progress.store";
 import { useRoomStore } from "../model/room.store";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -131,7 +132,7 @@ export function DumbbellGame() {
         if (dumbbellLive.power >= 1) {
           dumbbellLive.power = 1;
           next("lift");
-        } else dumbbellLive.power = Math.max(0, dumbbellLive.power - drainRate(r, game.kg, game.exercise) * dt);
+        } else dumbbellLive.power = Math.max(0, dumbbellLive.power - drainRate(r, game.kg, game.exercise) * liftFactors().drain * dt);
         strain = dumbbellLive.power;
         k = strain * 0.1; // they start to move as you push
         break;

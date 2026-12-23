@@ -1,6 +1,5 @@
 "use client";
 
-import { lookColours, OUTFITS, useOutfitStore } from "@/modules/avatar";
 import { MUSIC, useMusicStore } from "@/modules/music";
 import { TIME_OF_DAY, TIMES_OF_DAY } from "../../config/timeOfDay";
 import { TRAVEL_SPOTS } from "../../content/menu";
@@ -27,17 +26,17 @@ export interface MenuEntry {
 
 export const CATEGORIES: { id: MenuCategory; label: string; icon: IconName; hint: string }[] = [
   { id: "portfolio", label: "Portfolio", icon: "portfolio", hint: "My work, projects and how to reach me." },
+  { id: "status", label: "Status", icon: "user", hint: "Level, stats and titles." },
+  { id: "quests", label: "Quests", icon: "quest", hint: "Daily and side quests." },
   { id: "equipment", label: "Equipment", icon: "equipment", hint: "Change what I'm wearing." },
-  { id: "time", label: "Environment", icon: "time", hint: "Set the time of day in the room." },
   { id: "travel", label: "Travel", icon: "travel", hint: "Jump to any spot in the room." },
+  { id: "time", label: "Environment", icon: "time", hint: "Set the time of day in the room." },
   { id: "music", label: "Music", icon: "music", hint: "Put something on the music TV." },
   { id: "settings", label: "Settings", icon: "settings", hint: "Sounds and logging out." },
 ];
 
 /** The rows of the selected sub-menu, wired to the room, avatar and music stores. */
 export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
-  const outfitId = useOutfitStore((s) => s.outfitId);
-  const wear = useOutfitStore((s) => s.wear);
   const time = useEnvironmentStore((s) => s.time);
   const live = useEnvironmentStore((s) => s.live);
   const setTime = useEnvironmentStore((s) => s.setTime);
@@ -59,23 +58,6 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
         { id: "projects", label: "Projects", sub: "What I've built", icon: "folder", hint: "Jump to my projects.", onSelect: () => travelToPage("/portfolio#projects") },
         { id: "contact", label: "Contact", sub: "Get in touch", icon: "mail", hint: "Jump to my contact details.", onSelect: () => travelToPage("/portfolio#contact") },
         { id: "desk", label: "Sit at my computer", sub: "The long way", icon: "user", hint: "Teleport to my desk and use the computer yourself.", onSelect: () => travelToItem("desk") },
-      ];
-    case "equipment":
-      return [
-        ...OUTFITS.map((outfit) => {
-          const [name, style] = outfit.name.split(" · ");
-          return {
-            id: outfit.id,
-            label: name,
-            sub: style,
-            icon: "equipment" as const,
-            hint: outfit.description,
-            active: outfit.id === outfitId,
-            swatches: lookColours(outfit.look),
-            onSelect: () => wear(outfit.id),
-          };
-        }),
-        { id: "wardrobe", label: "Open wardrobe", sub: "Browse the rail", icon: "hanger", hint: "Walk over to the wardrobe and pick from the clothing rail.", onSelect: () => travelToItem("wardrobe") },
       ];
     case "time":
       return [
@@ -152,6 +134,7 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
           active: ambient,
           onSelect: () => setAmbient(!ambient),
         },
+        { id: "reset", label: "Start over", sub: "Level, stats and quests", icon: "quest", hint: "Go back to level 1. This can't be undone.", onSelect: () => setConfirm("reset") },
         { id: "logout", label: "Log out", icon: "logout", hint: "Go back to bed. You'll wake up again next time you walk around.", onSelect: () => setConfirm("logout") },
       ];
     default:

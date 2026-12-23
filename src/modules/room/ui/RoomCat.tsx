@@ -7,6 +7,7 @@ import * as THREE from "three";
 import { BED } from "@/modules/assets";
 import { isTap, useHoverCursor, useReducedMotion } from "@/shared/three";
 import { BED_PLACE } from "../config/layout";
+import { useProgressStore } from "../model/progress.store";
 import { useRoomStore } from "../model/room.store";
 
 // --- Where the cat goes ------------------------------------------------------------
@@ -156,6 +157,7 @@ export function RoomCat() {
       brain.current.timer = 4;
     }
     setPetted((n) => n + 1);
+    useProgressStore.getState().record("pet-cat");
     purr();
   };
 

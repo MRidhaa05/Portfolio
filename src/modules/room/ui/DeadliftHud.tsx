@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { barKg, DEADLIFT, pressGain } from "../config/deadlift";
 import { deadliftLive, useDeadliftStore } from "../model/deadlift.store";
+import { liftFactors } from "../model/progress.store";
 import { useRoomStore } from "../model/room.store";
 import { LiftRing } from "./LiftRing";
 
@@ -28,7 +29,7 @@ export function DeadliftHud() {
   const press = useCallback(() => {
     const game = useDeadliftStore.getState();
     if (game.phase !== "grind") return;
-    deadliftLive.power = Math.min(1, deadliftLive.power + pressGain(game.reps));
+    deadliftLive.power = Math.min(1, deadliftLive.power + pressGain(game.reps) * liftFactors().press);
   }, []);
 
   if (!active) return null;

@@ -8,6 +8,7 @@ import { useReducedMotion } from "@/shared/three";
 import { DEADLIFT, drainRate } from "../config/deadlift";
 import { roomLayout } from "../config/layout";
 import { deadliftLive, useDeadliftStore } from "../model/deadlift.store";
+import { liftFactors } from "../model/progress.store";
 import { useRoomStore } from "../model/room.store";
 
 const platform = roomLayout.find((i) => i.id === DEADLIFT.itemId);
@@ -58,7 +59,7 @@ export function DeadliftGame() {
         if (deadliftLive.power >= 1) {
           deadliftLive.power = 1;
           next("pull");
-        } else deadliftLive.power = Math.max(0, deadliftLive.power - drainRate(r) * dt);
+        } else deadliftLive.power = Math.max(0, deadliftLive.power - drainRate(r) * liftFactors().drain * dt);
         strain = deadliftLive.power;
         break;
       case "pull": {

@@ -34,6 +34,8 @@ interface RoomState {
   focusView: FocusView;
   /** Where first person starts next time (null = the room's spawn point). */
   playerSpawn: PlayerSpawn | null;
+  /** Goes up to put you somewhere else while you're already walking around. */
+  spawnCount: number;
   focus: (id: string, view?: FocusView) => void;
   clearFocus: () => void;
   /** False until you've woken up (you start asleep in bed). */
@@ -59,6 +61,7 @@ export const useRoomStore = create<RoomState>()((set) => ({
   setAvatarReach: (avatarReach) => set({ avatarReach }),
   focusView: "thirdPerson",
   playerSpawn: null,
+  spawnCount: 0,
   // Focusing always hands the camera to the orbit rig, which flies to the close-up
   // (or to your avatar's eyes for a first-person focus).
   focus: (id, view = "thirdPerson") => set({ focusedId: id, focusView: view, mode: "overview" }),

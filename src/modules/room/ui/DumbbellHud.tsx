@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { DUMBBELL_WEIGHTS } from "@/modules/assets";
 import { DUMBBELL_EXERCISES, DUMBBELLS, pressGain } from "../config/dumbbells";
 import { bestKey, dumbbellLive, useDumbbellStore } from "../model/dumbbell.store";
+import { liftFactors } from "../model/progress.store";
 import { useRoomStore } from "../model/room.store";
 import { LiftRing } from "./LiftRing";
 
@@ -33,7 +34,7 @@ export function DumbbellHud() {
   const press = useCallback(() => {
     const game = useDumbbellStore.getState();
     if (game.phase !== "grind") return;
-    dumbbellLive.power = Math.min(1, dumbbellLive.power + pressGain(game.reps, game.kg, game.exercise));
+    dumbbellLive.power = Math.min(1, dumbbellLive.power + pressGain(game.reps, game.kg, game.exercise) * liftFactors().press);
   }, []);
 
   if (!here) return null;
