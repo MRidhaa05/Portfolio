@@ -10,8 +10,8 @@ import type { PlacedItem } from "../model/types";
  *   +Z → toward the viewer (back wall at z = -6, left wall at x = -6; the front is open)
  *
  * Zones: wardrobe and gaming desk on the back wall, chess nook by the window
- * (back right), anime posters over the bed (left wall), music wall (right wall),
- * gym in the front-left corner.
+ * (back right), anime posters over the bed (left wall), music wall and projects
+ * bookshelf (right wall), door (right wall, near the front), gym in the front-left corner.
  *
  * Add an object: register it in `modules/assets/registry.ts`, then add an
  * entry here. Rotation is in radians (Math.PI = 180°).
@@ -181,9 +181,11 @@ export const roomLayout: PlacedItem[] = [
   { id: "curtains", asset: "curtains", position: [3.1, 0, -WALL + 0.12] },
   { id: "chess-rug", asset: "roundRug", position: [chess.x, 0.003, chess.z] },
   { id: "floor-lamp", asset: "floorLamp", position: [0.45, 0, -WALL + 0.35] },
+  // Projects bookshelf on the right wall, between the music wall and the window corner (books: room/ui/ProjectBooks.tsx)
+  { id: "bookshelf", asset: "bookshelf", label: "Bookshelf — my projects", position: [WALL - 0.02, 0, -3.4], rotation: [0, -Math.PI / 2, 0] },
+  // The way in: right wall, near the front.
+  { id: "door", asset: "door", position: [WALL - 0.002, 0, 3.6], rotation: [0, -Math.PI / 2, 0] },
   // Plants in the window corner and by the music wall.
-  // Projects bookshelf on the right wall, in the corner by the front wall (books: room/ui/ProjectBooks.tsx)
-  { id: "bookshelf", asset: "bookshelf", label: "Bookshelf — my projects", position: [WALL - 0.02, 0, 3.6], rotation: [0, -Math.PI / 2, 0] },
   { id: "plant-corner", asset: "snakePlant", position: [WALL - 0.35, 0, -WALL + 0.35] },
   { id: "plant-music", asset: "aloePlant", position: [WALL - 0.3, 0, 1.95], rotation: [0, -Math.PI / 2, 0] },
 ];

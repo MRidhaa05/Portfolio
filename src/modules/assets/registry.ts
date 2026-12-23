@@ -14,6 +14,7 @@ import {
 import { cafeTableAsset } from "./catalog/cafe-table";
 import { chessSetAsset } from "./catalog/chess";
 import { deskAsset } from "./catalog/desk";
+import { doorAsset } from "./catalog/door";
 import { gamingPcAsset } from "./catalog/gaming-pc";
 import { deadliftPlatformAsset, dumbbellRackAsset, gymFloorAsset, plateTreeAsset, weightBenchAsset } from "./catalog/gym";
 import { officeChairAsset } from "./catalog/office-chair";
@@ -36,6 +37,7 @@ export const assetRegistry = {
   sideTable: sideTableAsset,
   bookshelf: bookshelfAsset,
   desk: deskAsset,
+  door: doorAsset,
   officeChair: officeChairAsset,
   gamingPc: gamingPcAsset,
   cafeTable: cafeTableAsset,
