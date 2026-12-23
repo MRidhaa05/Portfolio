@@ -1,19 +1,21 @@
 "use client";
 
 import { Html } from "@react-three/drei";
-import { useMemo } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useMemo, useRef, type ReactNode } from "react";
 import * as THREE from "three";
 import type { ThreeEvent } from "@react-three/fiber";
 import { Avatar } from "@/modules/avatar";
 import { isTap, useHoverCursor } from "@/shared/three";
 import { PLAYER_SPAWN } from "../config/room";
 import { DEADLIFT } from "../config/deadlift";
-import { stationOf } from "../lib/station";
+import { stationOf, usesEyeView } from "../lib/station";
 import { deadliftLiftRef } from "../model/deadlift.store";
 import { DUMBBELLS } from "../config/dumbbells";
 import { dumbbellLiftRef } from "../model/dumbbell.store";
 import { SLEEPING } from "../lib/wake";
 import { useRoomStore } from "../model/room.store";
+import { useWardrobeStore } from "../model/wardrobe.store";
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -54,7 +56,8 @@ export function AvatarStandIn() {
       onClick={handleClick}
       {...handlers}
     >
-      <Avatar view={station && focusView === "firstPerson" ? "firstPerson" : "thirdPerson"} reach={station ? reach : null}
+      <Turning>
+      <Avatar view={station && usesEyeView(focusedId, focusView) ? "firstPerson" : "thirdPerson"} reach={station ? reach : null}
         posture={station?.posture ?? "standing"}
         hands={station?.hands ?? null}
         lift={
@@ -65,6 +68,7 @@ export function AvatarStandIn() {
               : undefined
         }
       />
+      </Turning>
       {hovered && (
         <Html position={sleeping ? [0, 1.5, 0.5] : [0, 1.95, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <span className="rounded-full bg-neutral-900/85 px-3 py-1 text-xs font-medium whitespace-nowrap text-white shadow-lg">
@@ -74,4 +78,15 @@ export function AvatarStandIn() {
       )}
     </group>
   );
+}
+
+/** Turns you round to show your back (the wardrobe's Turn around button). */
+function Turning({ children }: { children: ReactNode }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame((_, delta) => {
+    if (!group.current) return;
+    const { rotation } = group.current;
+    rotation.y = THREE.MathUtils.damp(rotation.y, useWardrobeStore.getState().turned ? Math.PI : 0, 6, Math.min(delta, 0.05));
+  });
+  return <group ref={group}>{children}</group>;
 }

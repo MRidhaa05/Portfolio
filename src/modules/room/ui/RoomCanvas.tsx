@@ -14,7 +14,7 @@ import { useRoomStore } from "../model/room.store";
 import { AvatarStandIn } from "./AvatarStandIn";
 import { BedCover } from "./BedCover";
 import { WakeUpSequence } from "./WakeUpSequence";
-import { stationOf } from "../lib/station";
+import { stationOf, usesEyeView } from "../lib/station";
 import { CameraRig } from "./CameraRig";
 import { MusicWall } from "./MusicWall";
 import { DeadliftGame } from "./DeadliftGame";
@@ -30,6 +30,7 @@ import { RoomLighting } from "./RoomLighting";
 import { RoomInterior, RoomShell } from "./RoomShell";
 import { ScreenZoom } from "./ScreenZoom";
 import { StationEyeCamera } from "./StationEyeCamera";
+import { WardrobeFraming } from "./WardrobeFraming";
 import { WindowSky } from "./WindowSky";
 
 /** The 3D scene. Loaded client-side only (see RoomExperience). */
@@ -42,7 +43,7 @@ export default function RoomCanvas() {
   const focusView = useRoomStore((s) => s.focusView);
   const entering = useRoomStore((s) => s.entering);
   // Using an item you walked up to: seen through your avatar's eyes.
-  const eyeStation = useMemo(() => (focusView === "firstPerson" ? stationOf(focusedId) : null), [focusView, focusedId]);
+  const eyeStation = useMemo(() => (usesEyeView(focusedId, focusView) ? stationOf(focusedId) : null), [focusView, focusedId]);
   // Rebuilt as each item's real shape gets measured.
   const measuredVersion = useMeasuredVersion();
   const colliders = useMemo(() => buildColliders(roomLayout), [measuredVersion]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -123,6 +124,7 @@ export default function RoomCanvas() {
         />
       )}
       </Suspense>
+      <WardrobeFraming />
       <SceneWarmUp />
       <AmbientSound />
     </SceneCanvas>

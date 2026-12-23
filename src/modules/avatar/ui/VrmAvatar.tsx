@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { Object3D, type DirectionalLight } from "three";
 import { AVATAR, AVATAR_EYES } from "../config/avatar";
 import { createAnimator } from "../lib/pose";
-import { OUTFITS } from "../config/outfits";
 import { dressAvatar } from "../lib/customize";
 import { useVrm } from "../lib/useVrm";
 import { useOutfitStore } from "../model/outfit.store";
@@ -62,12 +61,11 @@ export function VrmAvatar({ view = "thirdPerson", posture = "standing", hands = 
     });
   }, [vrm, getThree, view]);
 
-  // Wardrobe: dye the clothes whenever the outfit changes.
-  const outfitId = useOutfitStore((s) => s.outfitId);
+  // Wardrobe: repaint the clothes whenever the look changes.
+  const look = useOutfitStore((s) => s.look);
   useEffect(() => {
-    const outfit = OUTFITS.find((o) => o.id === outfitId) ?? OUTFITS[0];
-    dressAvatar(vrm, { top: outfit.top, bottom: outfit.bottom, shoes: outfit.shoes });
-  }, [vrm, outfitId]);
+    dressAvatar(vrm, look);
+  }, [vrm, look]);
 
   // A marker between the eyes (child of the head bone) so a first-person camera can ride along.
   useEffect(() => {

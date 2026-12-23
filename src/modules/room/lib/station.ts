@@ -1,5 +1,6 @@
 import type { PlayerSpawn } from "@/modules/player";
 import type { Vec3 } from "@/shared/three";
+import { DEADLIFT } from "../config/deadlift";
 import { roomLayout } from "../config/layout";
 
 /** Where your avatar stands to use an item, in world space. */
@@ -15,6 +16,16 @@ export interface StationPlacement {
   /** World points for the wrists, if the station has them. */
   hands: { left?: Vec3; right?: Vec3 } | null;
 }
+
+/**
+ * Stations always watched from outside, even when you walked up to them in first person:
+ * the deadlift's hip hinge swings the head down through where the camera would be.
+ * At the wardrobe you'd otherwise not see what you're wearing.
+ */
+const THIRD_PERSON_ONLY = new Set<string>([DEADLIFT.itemId, "wardrobe"]);
+
+/** Whether a station is seen through your avatar's eyes in this view. */
+export const usesEyeView = (id: string | null, view: string) => view === "firstPerson" && !!id && !THIRD_PERSON_ONLY.has(id);
 
 /** World placement of an item's `station`, or null if the item has none. */
 export function stationOf(id: string | null): StationPlacement | null {

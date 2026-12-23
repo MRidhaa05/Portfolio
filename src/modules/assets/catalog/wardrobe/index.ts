@@ -6,10 +6,10 @@ export const wardrobeAsset: AssetDefinition = {
   action: "Change your outfit",
   credit: "closet",
   category: "furniture",
-  description: "Oak wardrobe with a rail of shirts. Open it to change your outfit.",
+  description: "Walnut wardrobe full of clothes. Open it to put together your outfit.",
   size: [WARDROBE.width, WARDROBE.height, WARDROBE.depth],
-  // In front of the open wardrobe, looking at you standing in front of it.
-  viewpoint: { camera: [0.3, 1.5, 4.8], target: [0, 0.5, 1.0] },
-  hint: "Pick an outfit from the rail to wear it",
+  // In front of the open wardrobe: you, head to toe, with what's inside beside you.
+  viewpoint: { camera: [0.25, 1.35, 5.0], target: [-0.2, 0.98, 0.9] },
+  hint: "Pick an outfit, or put together your own",
   Component: Wardrobe,
 };

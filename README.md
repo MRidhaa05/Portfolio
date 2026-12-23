@@ -75,11 +75,15 @@ from Spotify (Share → Copy link) for a playlist, album, artist or track, e.g.
 `https://open.spotify.com/playlist/37i9dQZF1DX…`. The TV turns it into Spotify's embed player.
 Visitors signed in to Spotify in their browser hear full tracks; everyone else gets 30-second previews.
 
-### The wardrobe (shadcn component)
+### The wardrobe
 
-The clothing rail (`ClothingRailHero`) is a shadcn-style component. This project keeps shared UI in
-`src/shared/ui` instead of `/components/ui` (clean-architecture layering), and `components.json` points
-the shadcn CLI there, so `npx shadcn add …` lands components in the right place.
+Open it to pick a whole outfit or mix a top, trousers and shoes yourself: a design, any colour and a second
+colour for each. What you wear, and your last own mix, are saved in the browser.
+
+- Ready-made outfits: `src/modules/avatar/config/outfits.ts`. Designs and swatches: `config/clothes.ts` beside it.
+- A new design: add it to `DESIGNS` in `clothes.ts` and draw it in `src/modules/avatar/lib/designs.ts`. Designs are
+  painted onto your VRoid model's own garments, so the cut stays that of the T-shirt, trousers and trainers in `avatar.vrm`.
+- What's inside the cupboard: `src/modules/assets/catalog/wardrobe/lib/contents.ts`.
 
 ### 3D models
 

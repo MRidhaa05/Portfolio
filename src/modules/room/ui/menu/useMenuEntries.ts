@@ -1,6 +1,6 @@
 "use client";
 
-import { OUTFITS, useOutfitStore } from "@/modules/avatar";
+import { lookColours, OUTFITS, useOutfitStore } from "@/modules/avatar";
 import { MUSIC, useMusicStore } from "@/modules/music";
 import { TIME_OF_DAY, TIMES_OF_DAY } from "../../config/timeOfDay";
 import { TRAVEL_SPOTS } from "../../content/menu";
@@ -33,9 +33,6 @@ export const CATEGORIES: { id: MenuCategory; label: string; icon: IconName; hint
   { id: "music", label: "Music", icon: "music", hint: "Put something on the music TV." },
   { id: "settings", label: "Settings", icon: "settings", hint: "Sounds and logging out." },
 ];
-
-/** Your VRoid model's own clothes colours (for outfits that keep a piece's colour). */
-const BASE = { top: "#1c1c1e", bottom: "#1d1d21", shoes: "#f1f1f1" };
 
 /** The rows of the selected sub-menu, wired to the room, avatar and music stores. */
 export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
@@ -74,7 +71,7 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
             icon: "equipment" as const,
             hint: outfit.description,
             active: outfit.id === outfitId,
-            swatches: [outfit.top ?? BASE.top, outfit.bottom ?? BASE.bottom, outfit.shoes ?? BASE.shoes],
+            swatches: lookColours(outfit.look),
             onSelect: () => wear(outfit.id),
           };
         }),

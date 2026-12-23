@@ -7,52 +7,10 @@ import * as THREE from "three";
 import { createWoodTexture, palette, useDisposable } from "@/shared/three";
 import { MODELS } from "../../../lib/models";
 import type { AssetProps } from "../../../model/types";
+import { createContents } from "../lib/contents";
 
 /** Wardrobe size (metres). Origin = floor, centre; doors face +Z, back against the wall. */
 export const WARDROBE = { width: 2, height: 2.2, depth: 0.6 } as const;
-const SHIRTS = ["#1c1c1e", "#f2f0ec", "#e4d9c4", "#3a4d86", "#4b8a5e", "#9a3346", "#8d9096", "#9ec9e6"];
-
-/** T-shirt silhouette (metres, collar at the origin), extruded into a soft flat shirt. */
-function createShirtGeometry() {
-  const half: [number, number][] = [
-    [0.055, 0],
-    [0.14, -0.025],
-    [0.215, -0.11],
-    [0.17, -0.19],
-    [0.13, -0.15],
-    [0.135, -0.6],
-  ];
-  const shape = new THREE.Shape();
-  shape.moveTo(-half[0][0], half[0][1]);
-  // Collar dip, then down the right side and back up the left.
-  shape.quadraticCurveTo(0, -0.05, half[0][0], half[0][1]);
-  for (const [x, y] of half.slice(1)) shape.lineTo(x, y);
-  shape.quadraticCurveTo(0, -0.615, -half[5][0], half[5][1]);
-  for (const [x, y] of [...half.slice(1, 5)].reverse()) shape.lineTo(-x, y);
-  shape.lineTo(-half[0][0], half[0][1]);
-  const g = new THREE.ExtrudeGeometry(shape, { depth: 0.02, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 6 });
-  g.translate(0, 0, -0.01);
-  return g;
-}
-
-/** A shirt on a hanger, hanging sideways from the rail (origin at the hook). */
-function HangingShirt({ x, color, geometry }: { x: number; color: string; geometry: THREE.BufferGeometry }) {
-  return (
-    <group position-x={x} rotation-y={Math.PI / 2}>
-      <mesh position-y={-0.03} rotation-x={Math.PI / 2}>
-        <torusGeometry args={[0.012, 0.003, 6, 12, Math.PI]} />
-        <meshStandardMaterial color={palette.metal} metalness={0.8} roughness={0.3} />
-      </mesh>
-      <mesh position-y={-0.065} rotation-z={Math.PI / 2}>
-        <cylinderGeometry args={[0.006, 0.006, 0.4, 8]} />
-        <meshStandardMaterial color="#c9a77c" roughness={0.6} />
-      </mesh>
-      <mesh geometry={geometry} position-y={-0.06} castShadow>
-        <meshStandardMaterial color={color} roughness={0.95} />
-      </mesh>
-    </group>
-  );
-}
 
 /** Wood-grain UVs in metres, projected from whichever side each face points to. */
 function boxProjectUVs(g: THREE.BufferGeometry) {
@@ -114,8 +72,8 @@ function meshGeometry(scene: THREE.Object3D, name: string) {
 }
 
 /**
- * Wardrobe (downloaded closet model, finished in oak) with two doors and shirts on
- * rails inside. The doors swing open while it is focused (where you pick an outfit).
+ * Wardrobe (downloaded closet model, finished in oak) with two doors, full of
+ * clothes (lib/contents.ts). The doors swing open while it is focused (where you pick an outfit).
  */
 export function Wardrobe(props: AssetProps) {
   return (
@@ -134,7 +92,8 @@ function WardrobeModel({ active = false }: AssetProps) {
     return t;
   });
   const oak = useDisposable(() => createWoodTexture({ base: palette.lightWood, grain: palette.lightWoodGrain, seed: 42, density: 22 }));
-  const shirt = useDisposable(createShirtGeometry);
+  const contents = useDisposable(createContents);
+  const inside = useRef<THREE.Mesh>(null);
   const led = useRef<THREE.MeshStandardMaterial>(null);
   const glow = useRef<THREE.PointLight>(null);
   const parts = useMemo(() => {
@@ -174,6 +133,7 @@ function WardrobeModel({ active = false }: AssetProps) {
     if (right.current) right.current.rotation.y += (target - right.current.rotation.y) * k;
     // The interior light fades up as the doors open.
     const open = left.current ? Math.min(1, -left.current.rotation.y / 1.2) : 0;
+    if (inside.current) inside.current.visible = open > 0.01;
     if (led.current) led.current.emissiveIntensity = 0.2 + open * 2.2;
     if (glow.current) glow.current.intensity = open * 1.4;
   });
@@ -194,16 +154,13 @@ function WardrobeModel({ active = false }: AssetProps) {
       ))}
     </group>
   );
-  // Hanging rails in the two tall side sections (the middle one has shelves).
-  const rails = [-0.66 * (W / 2), 0.66 * (W / 2)];
-  const railY = H - 0.32;
   return (
     <group>
       <mesh geometry={parts.body} castShadow receiveShadow>
         {wood}
       </mesh>
       {/* Pale oak lining at the back, and a warm LED strip under the top that lights up when open */}
-      <mesh position={[0, H / 2, -WARDROBE.depth / 2 + 0.035]}>
+      <mesh position={[0, H / 2, -WARDROBE.depth / 2 + 0.047]}>
         <planeGeometry args={[W - 0.08, H - 0.2]} />
         <meshStandardMaterial map={oak} roughness={0.7} />
       </mesh>
@@ -212,17 +169,10 @@ function WardrobeModel({ active = false }: AssetProps) {
         <meshStandardMaterial ref={led} color="#fff1d6" emissive="#ffd9a0" emissiveIntensity={0.2} toneMapped={false} />
       </mesh>
       <pointLight ref={glow} position={[0, H - 0.3, 0.1]} intensity={0} distance={2.2} decay={2} color="#ffdcae" />
-      {rails.map((x, side) => (
-        <group key={x} position={[x, railY, 0]}>
-          <mesh rotation-z={Math.PI / 2}>
-            <cylinderGeometry args={[0.011, 0.011, W * 0.3, 10]} />
-            <meshStandardMaterial color="#b8bcc4" metalness={0.8} roughness={0.3} />
-          </mesh>
-          {SHIRTS.slice(side * 4, side * 4 + 4).map((color, i) => (
-            <HangingShirt key={color} x={-W * 0.11 + i * W * 0.073} color={color} geometry={shirt} />
-          ))}
-        </group>
-      ))}
+      {/* Only drawn while the doors are open: shut, nobody can see it. */}
+      <mesh ref={inside} geometry={contents.geometry} visible={false} receiveShadow userData={{ noCollide: true }}>
+        <meshStandardMaterial map={contents.colours} roughness={0.88} />
+      </mesh>
       <group ref={left} position={parts.leftPivot}>
         <mesh geometry={parts.left} castShadow receiveShadow>
           {wood}

@@ -115,7 +115,8 @@ export const roomLayout: PlacedItem[] = [
     label: "Wardrobe — change your outfit",
     position: [-4.4, 0, -WALL + 0.31],
     // You stand in front of the open wardrobe, facing out, so you can see your outfit.
-    station: { position: [0, 0, 1.0], facing: 0, exitDistance: 0.3 },
+    // (To one side, so you don't hide what's inside. Leaving, you step forward, away from the doors.)
+    station: { position: [-0.55, 0, 1.0], facing: 0, lookAt: [0, 1.2, 0], exitDistance: -0.7 },
   },
 
   // --- Chess nook ------------------------------------------------------------

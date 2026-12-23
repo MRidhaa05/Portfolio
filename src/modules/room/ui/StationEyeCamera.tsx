@@ -6,7 +6,6 @@ import * as THREE from "three";
 import { AVATAR, AVATAR_EYES } from "@/modules/avatar";
 import { useCameraFov } from "@/shared/three";
 import { stationEyeView, type StationPlacement } from "../lib/station";
-import { deadliftLive } from "../model/deadlift.store";
 import { dumbbellLiftRef } from "../model/dumbbell.store";
 import { useRoomStore } from "../model/room.store";
 
@@ -33,15 +32,14 @@ const LOOK_DOWN = 1.5; // …and down, nearly to your feet
 /** While lifting, how much the view follows your hands (and the weights in them). */
 const WATCH_HANDS = 0.85;
 /**
- * Lifting views. Dumbbells: a wider view aimed a little ahead of your hands, so the
- * weights by your sides and in front of you are in view. Deadlift: the eye moves back
- * over your shoulders so you look straight down your arms at the bar and your grip.
+ * Lifting view (dumbbells): a wider view aimed a little ahead of your hands, so the
+ * weights by your sides and in front of you are in view. (The deadlift is always
+ * watched in third person — see usesEyeView in lib/station.ts.)
  */
 const LIFTS = {
   // Dumbbells: the eye stays out in front of the face (moving it back would put it inside
   // the shirt collar), and the wide view takes in the dumbbells by your hips.
   dumbbells: { fov: 86, ahead: 0.2, maxPitch: 1.4, back: -EYE_FORWARD - 0.08 },
-  deadlift: { fov: 78, ahead: 0, maxPitch: 1.55, back: 0.06 },
 } as const;
 const hands = new THREE.Vector3();
 
@@ -99,10 +97,9 @@ export function StationEyeCamera({ station }: { station: StationPlacement }) {
     if (!from) return;
     if (from.time < 0) from.time = clock.elapsedTime;
 
-    const { focusedId } = useRoomStore.getState();
-    const lift = dumbbellLiftRef.current ?? (focusedId === "deadlift" ? deadliftLive.lift : null);
+    const lift = dumbbellLiftRef.current;
     const lifting = !!lift && lift.hands.left[1] > 0.05;
-    const LIFT = dumbbellLiftRef.current ? LIFTS.dumbbells : LIFTS.deadlift;
+    const LIFT = LIFTS.dumbbells;
     const forwardX = Math.sin(station.facing);
     const forwardZ = Math.cos(station.facing);
     // Ease the lifting view in and out.

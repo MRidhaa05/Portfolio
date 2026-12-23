@@ -1,16 +1,13 @@
 "use client";
 
 import { MUSIC, useMusicStore } from "@/modules/music";
-import { OUTFITS, useOutfitStore } from "@/modules/avatar";
+import { lookColours, OUTFITS, useOutfitStore } from "@/modules/avatar";
 import { siteConfig } from "@/shared/config";
 import { TIME_OF_DAY } from "../../config/timeOfDay";
 import { PLAYER_CARD } from "../../content/menu";
 import { useEnvironmentStore } from "../../model/environment.store";
 import { MenuIcon } from "./MenuIcon";
 import { saoPanel } from "./styles";
-
-/** Default colours of your VRoid model's clothes (used when an outfit keeps a piece's own colour). */
-const BASE = { top: "#1c1c1e", bottom: "#1d1d21", shoes: "#f1f1f1" };
 
 /**
  * The player card on the left of the menu: name, level, HP, your avatar's
@@ -23,17 +20,15 @@ export function StatusPanel() {
   const channelId = useMusicStore((s) => s.channelId);
   const playing = useMusicStore((s) => s.playing);
   const outfit = OUTFITS.find((o) => o.id === outfitId) ?? OUTFITS[0];
-  const top = outfit.top ?? BASE.top;
-  const bottom = outfit.bottom ?? BASE.bottom;
-  const shoes = outfit.shoes ?? BASE.shoes;
+  const [top, bottom, shoes] = lookColours(outfit.look);
   const preset = TIME_OF_DAY[time];
   const channel = MUSIC.find((c) => c.id === channelId);
   const hp = PLAYER_CARD.hp;
 
   const slots = [
     { y: 84, label: "Top", value: outfit.name.split(" · ")[0], color: top },
-    { y: 152, label: "Bottom", value: outfit.bottom ? "Dyed trousers" : "Black trousers", color: bottom },
-    { y: 201, label: "Shoes", value: outfit.shoes ? "Dyed trainers" : "White trainers", color: shoes },
+    { y: 152, label: "Bottom", value: outfit.look.bottom.color ? "Dyed trousers" : "Black trousers", color: bottom },
+    { y: 201, label: "Shoes", value: outfit.look.shoes.color ? "Dyed trainers" : "White trainers", color: shoes },
   ];
 
   return (
