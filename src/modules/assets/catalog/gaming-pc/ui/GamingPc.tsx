@@ -8,19 +8,22 @@ import { Model } from "../../../lib/Model";
 import { preloadModel } from "../../../lib/models";
 import { CASE, PC_MODEL } from "../lib/specs";
 
-preloadModel(PC_MODEL.file);
+preloadModel(PC_MODEL);
 
-const ALU = { color: "#111215", roughness: 0.38, metalness: 0.75 } as const; // black brushed aluminium
+/** The lit fans, memory and logos show their own colours, whatever the time of day. */
+const restyle = (m: THREE.Material, mesh: THREE.Mesh) => {
+  if (m.name === "Build") return;
+  mesh.castShadow = false;
+  if (m.name === "Glow") m.toneMapped = false;
+  else m.depthWrite = false; // glass
+};
 
 /**
- * Your gaming PC: the downloaded build (motherboard, graphics card, tower cooler,
- * RGB memory and fans, PSU cover — gaming_desktop_pc.glb, only the tower kept) inside
- * a black aluminium case with a tinted glass side facing +X and a solid panel behind
- * the motherboard (see PC_MODEL for how the file is turned).
+ * Your gaming PC: a black glass-sided tower with the whole build inside (motherboard,
+ * graphics card, liquid cooler, memory, fans, power supply and cables), and an external
+ * hard drive on top. Origin = the floor under its centre; glass side +X, front -Z.
  */
 export function GamingPc() {
-  const { width: W, height: H, depth: D, panel: P } = CASE;
-  const rail = 0.012;
   const led = useRef<THREE.MeshBasicMaterial>(null);
   // Hard-drive activity light: bursts of quick flickers, then rests.
   useFrame(({ clock }) => {
@@ -32,39 +35,11 @@ export function GamingPc() {
     m.color.set(on ? "#3fb6ff" : "#0a2a40");
   });
   return (
-    // The whole case stands on its rubber feet (8 mm), so they rest on the desk instead of sinking into it.
-    <group position-y={CASE.feet}>
-      {/* The build */}
-      <Model file={PC_MODEL.file} rotationY={PC_MODEL.rotationY} ground={false} position={[0, P, 0]} />
+    <group>
+      <Model file={PC_MODEL} ground={false} restyle={restyle} />
 
-      {/* Case: bottom plate, solid side behind the motherboard, frame rails, glass side */}
-      <RoundedBox args={[W, P, D]} radius={0.002} position={[0, P / 2, 0]} castShadow receiveShadow>
-        <meshStandardMaterial {...ALU} />
-      </RoundedBox>
-      <RoundedBox args={[P, H, D]} radius={0.002} position={[-W / 2 + P / 2, H / 2, 0]} castShadow receiveShadow>
-        <meshStandardMaterial {...ALU} />
-      </RoundedBox>
-      {[
-        [W / 2 - rail / 2, D / 2 - rail / 2],
-        [W / 2 - rail / 2, -D / 2 + rail / 2],
-      ].map(([x, z]) => (
-        <mesh key={`${x}${z}`} position={[x, H / 2, z]} castShadow>
-          <boxGeometry args={[rail, H, rail]} />
-          <meshStandardMaterial {...ALU} />
-        </mesh>
-      ))}
-      {[rail / 2, H - rail / 2].map((y) => (
-        <mesh key={y} position={[W / 2 - rail / 2, y, 0]} castShadow>
-          <boxGeometry args={[rail, rail, D]} />
-          <meshStandardMaterial {...ALU} />
-        </mesh>
-      ))}
-      <mesh position={[W / 2 - 0.002, H / 2, 0]}>
-        <boxGeometry args={[0.004, H - rail * 2, D - rail * 2]} />
-        <meshPhysicalMaterial color="#1a1d24" transparent opacity={0.16} roughness={0.05} metalness={0} clearcoat={1} depthWrite={false} />
-      </mesh>
       {/* External hard drive on top, with its activity light */}
-      <group position={[-0.05, H, 0.12]}>
+      <group position={[-0.05, CASE.height, 0.12]}>
         <RoundedBox args={[0.085, 0.022, 0.125]} radius={0.006} position-y={0.011} castShadow>
           <meshStandardMaterial color="#26282e" roughness={0.5} metalness={0.3} />
         </RoundedBox>
@@ -73,18 +48,6 @@ export function GamingPc() {
           <meshBasicMaterial ref={led} color="#3fb6ff" toneMapped={false} />
         </mesh>
       </group>
-      {/* Feet */}
-      {[
-        [-1, -1],
-        [-1, 1],
-        [1, -1],
-        [1, 1],
-      ].map(([sx, sz]) => (
-        <mesh key={`${sx}${sz}`} position={[sx * (W / 2 - 0.03), -CASE.feet / 2, sz * (D / 2 - 0.05)]}>
-          <cylinderGeometry args={[0.012, 0.014, CASE.feet, 16]} />
-          <meshStandardMaterial color="#0b0b0c" roughness={0.8} />
-        </mesh>
-      ))}
     </group>
   );
 }
