@@ -162,6 +162,9 @@ an "animated" cel-shaded style, procedural body animation and clothes physics.
   `src/modules/room/config/layout.ts`; the screen shows a picture of the page,
   `public/screens/portfolio.jpg`, bent to follow the monitor's curved glass. After changing the portfolio page, take
   a new one with `npm run screen` (dev server running; `SMOKE_URL` if it isn't on port 3000).
+- **The notebook:** at the desk, press N or click it. It floats over, opens in his hands, and he turns the pages (← →, or
+  click a page). Esc puts it back. The to-do pages list the challenges in `src/modules/room/content/quests.ts` with your
+  progress; the notes after them are in `src/modules/room/content/notebook.ts`.
 - **Physics:** shirt and sleeve spring bones from your VRoid model react to movement. Hair physics is off
   because this model's hair springs glitch in the browser. Turn it back on with `physics.hair` in
   `src/modules/avatar/config/avatar.ts` if you re-export with different hair settings.

@@ -11,6 +11,7 @@ export { MUSIC_TV } from "./catalog/wall-tv";
 export { BED, BED_CORNERS, BedBlanket, type BedMaking, type ClothCapsule } from "./catalog/bed";
 export type { AssetAction, AssetOptions, AssetCategory, AssetDefinition, AssetProps, HandStep, Viewpoint } from "./model/types";
 export { DESK, MOUSE } from "./catalog/desk";
+export { leafCurve, Notebook, NOTEBOOK, RISE, type NotebookState } from "./catalog/notebook";
 export { Barbell, Dumbbell } from "./catalog/gym/ui/parts";
 export { DUMBBELL_WEIGHTS } from "./catalog/gym/ui/DumbbellRack";
 export * as chess from "./catalog/chess/public";

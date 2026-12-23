@@ -26,6 +26,8 @@ import { DumbbellGame } from "./DumbbellGame";
 import { RoomCat } from "./RoomCat";
 import { PlacedItem } from "./PlacedItem";
 import { PortfolioBeacon } from "./PortfolioBeacon";
+import { DeskNotebook } from "./notebook/DeskNotebook";
+import { NotebookFraming } from "./notebook/NotebookFraming";
 import { AmbientSound } from "./AmbientSound";
 import { ProjectBooks } from "./ProjectBooks";
 import { RoomEffects } from "./RoomEffects";
@@ -107,6 +109,7 @@ export default function RoomCanvas() {
       <Suspense fallback={null}>
         <RoomCat />
         <ProjectBooks />
+        <DeskNotebook />
         <DeadliftGame />
         <DumbbellGame />
         <PortfolioBeacon />
@@ -146,6 +149,7 @@ export default function RoomCanvas() {
       )}
       </Suspense>
       <WardrobeFraming />
+      <NotebookFraming />
       <SceneWarmUp />
       <AmbientSound />
     </SceneCanvas>

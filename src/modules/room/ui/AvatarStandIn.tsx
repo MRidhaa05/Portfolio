@@ -16,6 +16,9 @@ import { dumbbellLiftRef } from "../model/dumbbell.store";
 import { SLEEPING } from "../lib/wake";
 import { useRoomStore } from "../model/room.store";
 import { useChessGaze } from "./chess/useChessGaze";
+import { NOTEBOOK_DESK } from "../config/notebook";
+import { isHoldingNotebook, useNotebookStore } from "../model/notebook.store";
+import { notebookGaze, notebookHands } from "../model/notebookPose";
 import { useWardrobeStore } from "../model/wardrobe.store";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -41,6 +44,7 @@ export function AvatarStandIn() {
   const { position, facing } = station ?? spawn;
   const sleeping = asleep && !station;
   const gaze = useChessGaze(focusedId === "chess");
+  const hasNotebook = useNotebookStore(isHoldingNotebook) && focusedId === NOTEBOOK_DESK;
   const upright = useMemo(() => new THREE.Quaternion().setFromAxisAngle(UP, facing), [facing]);
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
@@ -61,8 +65,8 @@ export function AvatarStandIn() {
       <Turning>
       <Avatar view={station && usesEyeView(focusedId, focusView) ? "firstPerson" : "thirdPerson"} reach={station ? reach : null}
         posture={station?.posture ?? "standing"}
-        hands={station?.hands ?? null}
-        gaze={focusedId === "chess" ? gaze : undefined}
+        hands={hasNotebook ? notebookHands : (station?.hands ?? null)}
+        gaze={focusedId === "chess" ? gaze : hasNotebook ? notebookGaze : undefined}
         lift={
           focusedId === DEADLIFT.itemId
             ? deadliftLiftRef

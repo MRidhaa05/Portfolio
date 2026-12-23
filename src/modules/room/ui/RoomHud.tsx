@@ -7,6 +7,7 @@ import { Button, ButtonLink } from "@/shared/ui";
 import { roomLayout } from "../config/layout";
 import { useEnvironmentStore } from "../model/environment.store";
 import { useMenuStore } from "../model/menu.store";
+import { isHoldingNotebook, useNotebookStore } from "../model/notebook.store";
 import { useRoomStore } from "../model/room.store";
 import { ThingsToDo } from "./ThingsToDo";
 import { MenuLauncher } from "./menu/MenuLauncher";
@@ -23,6 +24,8 @@ export function RoomHud() {
   const menuOpen = useMenuStore((s) => s.phase !== "closed");
   // Light text on the dark night-time background.
   const night = useEnvironmentStore((s) => s.time === "night");
+
+  const hasNotebook = useNotebookStore(isHoldingNotebook) && focusedId === "desk";
 
   if (mode === "firstPerson") {
     // The menu frees the mouse; don't show the pause screen under it.
@@ -66,7 +69,7 @@ export function RoomHud() {
           </ButtonLink>
         </nav>
       </header>
-      {!menuOpen && <p className="self-center rounded-full bg-white/70 px-4 py-2 text-xs text-neutral-700 ring-1 ring-black/5 backdrop-blur">
+      {!menuOpen && !hasNotebook && <p className="self-center rounded-full bg-white/70 px-4 py-2 text-xs text-neutral-700 ring-1 ring-black/5 backdrop-blur">
         {hint}
       </p>}
       <MenuLauncher />

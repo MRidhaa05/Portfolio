@@ -7,6 +7,7 @@ import { AVATAR, AVATAR_EYES } from "@/modules/avatar";
 import { useCameraFov } from "@/shared/three";
 import { stationEyeView, type StationPlacement } from "../lib/station";
 import { dumbbellLiftRef } from "../model/dumbbell.store";
+import { notebookFocus } from "../model/notebookPose";
 
 const eyes = new THREE.Vector3();
 const head = new THREE.Vector3();
@@ -131,8 +132,9 @@ export function StationEyeCamera({ station }: { station: StationPlacement }) {
     eyes.x -= forwardX * back;
     eyes.z -= forwardZ * back;
 
-    // Look at the item.
+    // Look at the item (or the notebook in his hands).
     look.set(station.focus[0], station.focus[1] + 0.02, station.focus[2]);
+    if (notebookFocus.current) look.copy(notebookFocus.current);
     // Lifting dumbbells: watch your hands (a little ahead of them, so dumbbells
     // hanging by your sides are in view too), so you see yourself holding the weights.
     if (lift && lifting) {

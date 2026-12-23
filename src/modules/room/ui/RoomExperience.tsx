@@ -8,6 +8,7 @@ import { useRoomStore } from "../model/room.store";
 import { SystemMenu } from "./menu/SystemMenu";
 import { ChessOverlay } from "./chess/ChessOverlay";
 import { DeadliftHud } from "./DeadliftHud";
+import { NotebookHud } from "./notebook/NotebookHud";
 import { DumbbellHud } from "./DumbbellHud";
 import { QuestTracker } from "./QuestTracker";
 import { RoomHud } from "./RoomHud";
@@ -53,6 +54,7 @@ export function RoomExperience() {
       <RoomHud />
       <DeadliftHud />
       <DumbbellHud />
+      <NotebookHud />
       <WardrobeOverlay />
       <ChessOverlay />
       <SystemMenu />
