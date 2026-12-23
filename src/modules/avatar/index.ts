@@ -11,4 +11,4 @@ export { CUSTOM_OUTFIT, OUTFITS, type Outfit } from "./config/outfits";
 export { lookColours, mainColour, outfitById, readLook, shuffleLook } from "./lib/look";
 export { drawThumbnail } from "./lib/designs";
 export { useOutfitStore } from "./model/outfit.store";
-export type { AvatarHands, AvatarLift, AvatarHandAim, AvatarMotion, AvatarPosture, AvatarReach, AvatarView } from "./model/types";
+export type { AvatarHands, AvatarLift, AvatarHandAim, AvatarMotion, AvatarPosture, AvatarReach, AvatarView, HandStep } from "./model/types";

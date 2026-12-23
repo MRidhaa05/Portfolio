@@ -31,7 +31,7 @@ body {
   animation-name: enter-fade;
 }
 
-/* System menu (room): drop-in buttons, sliding panels, opening ping, travel flash. */
+/* System menu and chess table, 2D and 3D (room): drop-in buttons, sliding panels, opening ping, travel flash. */
 @keyframes sao-drop {
   from {
     opacity: 0;

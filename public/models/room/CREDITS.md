@@ -15,6 +15,7 @@ https://creativecommons.org/licenses/by/3.0/ (unless the row says otherwise).
 | mirror.glb (no longer used — replaced by a hand-built mirror) | Mirror by Zsky [CC-BY] via Poly Pizza (https://poly.pizza/m/fQZYQYysyU) | recoloured, live reflection added |
 | closet.glb | Closet by Poly by Google [CC-BY] via Poly Pizza (https://poly.pizza/m/5uOaA1DxHrq) | resized, doors re-hinged, wood finish and handles added |
 | chess-set.glb | "A Beautiful Game" — original model by Moeen Sayed and Mujtaba Sayed for SideFX, © 2020 Academy Software Foundation (MaterialX Project), glTF conversion © 2022 Ed Mackey. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Khronos glTF Sample Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame) | resized, textures shrunk to 1024 px WebP, meshes simplified and meshopt-compressed, pawn-top glass made non-transmissive |
+| chess-heirloom.glb | "Chess Set" by Riley Queen [CC0](https://creativecommons.org/publicdomain/zero/1.0/) via Poly Haven (https://polyhaven.com/a/chess_set) | one of each piece kept, resized, repacked with two WebP textures |
 | standing-desk.glb | Standing Desk — TODO: author (Office Pack) | lowered to sitting height, parts hidden, recoloured |
 | chair.glb | Chair — TODO: author (Office Pack) | resized, recoloured |
 | plant-snake.glb | Houseplant — TODO: author (Office Pack) | resized |

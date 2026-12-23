@@ -7,12 +7,10 @@ import { AVATAR, AVATAR_EYES } from "@/modules/avatar";
 import { useCameraFov } from "@/shared/three";
 import { stationEyeView, type StationPlacement } from "../lib/station";
 import { dumbbellLiftRef } from "../model/dumbbell.store";
-import { useRoomStore } from "../model/room.store";
 
 const eyes = new THREE.Vector3();
 const head = new THREE.Vector3();
 const look = new THREE.Vector3();
-const piece = new THREE.Vector3();
 const goal = new THREE.Quaternion();
 const euler = new THREE.Euler();
 
@@ -44,9 +42,9 @@ const LIFTS = {
 const hands = new THREE.Vector3();
 
 /**
- * First-person view while using an item (e.g. playing chess after walking up to it):
- * the camera rides in your avatar's head, so when it leans over the board to move a
- * piece you lean with it and see your own hand. It looks at the item (or, while
+ * First-person view while using an item (e.g. the computer after walking up to it):
+ * the camera rides in your avatar's head, so when it leans in
+ * you lean with it and see your own hands. It looks at the item (or, while
  * lifting, at your hands and the weights in them); move the mouse or drag to look around.
  */
 export function StationEyeCamera({ station }: { station: StationPlacement }) {
@@ -133,16 +131,9 @@ export function StationEyeCamera({ station }: { station: StationPlacement }) {
     eyes.x -= forwardX * back;
     eyes.z -= forwardZ * back;
 
-    // Look at the item; while your hand is moving something, watch that instead.
+    // Look at the item.
     look.set(station.focus[0], station.focus[1] + 0.02, station.focus[2]);
-    const reach = useRoomStore.getState().avatarReach;
-    if (reach) {
-      const t = performance.now() / 1000 - reach.start;
-      const end = reach.reachTime + reach.carryTime + reach.releaseTime;
-      const watch = THREE.MathUtils.smoothstep(t, -0.1, 0.25) * (1 - THREE.MathUtils.smoothstep(t, end - 0.4, end));
-      if (watch > 0 && reach.target(piece)) look.lerp(piece, watch * 0.75);
-    }
-    // Lifting (dumbbells, deadlift): watch your hands (a little ahead of them, so dumbbells
+    // Lifting dumbbells: watch your hands (a little ahead of them, so dumbbells
     // hanging by your sides are in view too), so you see yourself holding the weights.
     if (lift && lifting) {
       hands.set(...(lift.hands.left as [number, number, number])).add(look.set(...(lift.hands.right as [number, number, number]))).multiplyScalar(0.5);

@@ -15,6 +15,7 @@ import { DUMBBELLS } from "../config/dumbbells";
 import { dumbbellLiftRef } from "../model/dumbbell.store";
 import { SLEEPING } from "../lib/wake";
 import { useRoomStore } from "../model/room.store";
+import { useChessGaze } from "./chess/useChessGaze";
 import { useWardrobeStore } from "../model/wardrobe.store";
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -26,7 +27,7 @@ const spawn = {
 
 /**
  * Your avatar in the overview: standing at the spawn point (click it to step in),
- * or at an item's station while that item is focused — e.g. playing chess (seen
+ * or at an item's station while that item is focused — e.g. across the chess board from you (or seen
  * through its eyes, head hidden, for a first-person focus).
  */
 export function AvatarStandIn() {
@@ -39,6 +40,7 @@ export function AvatarStandIn() {
   const station = stationOf(focusedId);
   const { position, facing } = station ?? spawn;
   const sleeping = asleep && !station;
+  const gaze = useChessGaze(focusedId === "chess");
   const upright = useMemo(() => new THREE.Quaternion().setFromAxisAngle(UP, facing), [facing]);
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
@@ -60,6 +62,7 @@ export function AvatarStandIn() {
       <Avatar view={station && usesEyeView(focusedId, focusView) ? "firstPerson" : "thirdPerson"} reach={station ? reach : null}
         posture={station?.posture ?? "standing"}
         hands={station?.hands ?? null}
+        gaze={focusedId === "chess" ? gaze : undefined}
         lift={
           focusedId === DEADLIFT.itemId
             ? deadliftLiftRef

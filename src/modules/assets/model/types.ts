@@ -21,20 +21,41 @@ export interface AssetProps {
 
 export type AssetOptions = Record<string, string | number | boolean>;
 
-/** Something an asset asks the scene to do. Times are in seconds. */
+/**
+ * One thing for the avatar's hand to pick up, carry and put down. Points are world space
+ * and mean the spot the fingertips close on. (Same shape as the avatar module's HandStep.)
+ */
+export interface HandStep {
+  from: (out: THREE.Vector3) => THREE.Vector3;
+  to: (out: THREE.Vector3) => THREE.Vector3;
+  /** Lowest height the grip may cross at while carrying, and the empty fingertips may come and go at. */
+  over: number;
+  above: number;
+  /** Half its thickness at the grip, and at its widest above that, along a horizontal direction. */
+  half: (x: number, z: number) => number;
+  widest: (x: number, z: number) => number;
+  /** For something flat: the horizontal direction it is thin in. */
+  thin?: readonly [number, number];
+  /** Room between a point and the nearest other thing standing there (metres; below 0 = inside it). */
+  room?: (x: number, y: number, z: number) => number;
+  /** Called every frame while it's held. */
+  hold: (at: THREE.Vector3) => void;
+  taken?: () => void;
+  placed?: () => void;
+}
+
+/** Something an asset asks the scene to do. */
 export type AssetAction =
   | {
-      /** Have your avatar take hold of `object` and follow it while it moves. */
-      type: "grab";
-      object: THREE.Object3D;
-      /** Where to take hold of it: metres above the object's origin. */
-      gripHeight: number;
-      /** `performance.now() / 1000` when the gesture starts. */
-      start: number;
-      /** The object waits this long for the hand before it moves. */
-      reachTime: number;
-      carryTime: number;
-      releaseTime: number;
+      /** Have your avatar pick things up and put them down, one after the other. */
+      type: "move";
+      steps: HandStep[];
+      begun: () => void;
+      done: () => void;
+    }
+  | {
+      /** Stop that and bring the hand home. */
+      type: "letGo";
     }
   | {
       /** Fly the camera into `object` (a screen, facing its local +Z) and open `href`. */

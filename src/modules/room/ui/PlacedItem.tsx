@@ -34,19 +34,8 @@ export function PlacedItem({ item }: { item: PlacedItemData }) {
       enter(action.href, action.object);
       return;
     }
-    const { object, gripHeight, start, reachTime, carryTime, releaseTime } = action;
-    setAvatarReach({
-      start,
-      reachTime,
-      carryTime,
-      releaseTime,
-      target: (out) => {
-        if (!object.parent) return false;
-        object.getWorldPosition(out);
-        out.y += gripHeight;
-        return true;
-      },
-    });
+    // (While you play chess, for example, he moves his own pieces.)
+    setAvatarReach(action.type === "move" ? action : null);
   };
   const idle = !active && focusedId === null && !firstPerson;
 

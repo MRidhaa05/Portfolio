@@ -15,6 +15,7 @@ import { AvatarStandIn } from "./AvatarStandIn";
 import { BedCover } from "./BedCover";
 import { WakeUpSequence } from "./WakeUpSequence";
 import { stationOf, usesEyeView } from "../lib/station";
+import { ChessSeat } from "./chess/ChessSeat";
 import { CameraRig } from "./CameraRig";
 import { MusicWall } from "./MusicWall";
 import { DeadliftGame } from "./DeadliftGame";
@@ -107,6 +108,8 @@ export default function RoomCanvas() {
         <>
           {entering ? (
             <ScreenZoom screen={entering.screen} />
+          ) : focusedId === "chess" ? (
+            <ChessSeat />
           ) : eyeStation ? (
             <StationEyeCamera station={eyeStation} />
           ) : (

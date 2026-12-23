@@ -6,6 +6,7 @@ import { syncLiveTime } from "../model/environment.store";
 import { useMenuStore } from "../model/menu.store";
 import { useRoomStore } from "../model/room.store";
 import { SystemMenu } from "./menu/SystemMenu";
+import { ChessOverlay } from "./chess/ChessOverlay";
 import { DeadliftHud } from "./DeadliftHud";
 import { DumbbellHud } from "./DumbbellHud";
 import { RoomHud } from "./RoomHud";
@@ -51,6 +52,7 @@ export function RoomExperience() {
       <DeadliftHud />
       <DumbbellHud />
       <WardrobeOverlay />
+      <ChessOverlay />
       <SystemMenu />
       <ScreenFade />
     </div>

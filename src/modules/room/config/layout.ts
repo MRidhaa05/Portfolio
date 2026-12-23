@@ -26,6 +26,7 @@ const SEAT_X = -0.05; // in front of the keyboard, within easy reach of the mous
 // Chess nook in front of the window: a small table, you on the left, an empty chair opposite.
 const chess = { x: 3.1, z: -4.5 };
 const CHESS_SEAT = 0.68; // table centre → armchair seat centre
+const CHESS_SIT = 0.57; // …and where your character sits: forward on it, so he reaches the far side
 
 // Gym: rubber floor in the front-left corner, rack on the left wall, bench, deadlift platform.
 const gym = { x: -3.6, z: 3.8 };
@@ -124,12 +125,23 @@ export const roomLayout: PlacedItem[] = [
   {
     id: "chess",
     asset: "chessSet",
-    label: "Chess — click to play",
+    label: "Chess — click to play me",
     position: [chess.x, CAFE_TABLE_HEIGHT, chess.z],
     // Black faces your armchair (to the left of the table).
     rotation: [0, Math.PI / 2, 0],
-    viewpoint: { camera: [0.55, 0.85, 1.25], target: [0, 0.05, -0.3] },
-    station: { position: [0, 0, -CHESS_SEAT], facing: 0, posture: "seated", exitDistance: 0.7 },
+    // He sits here; you sit opposite (the camera: ui/chess/ChessSeat.tsx) and get up beside your own chair.
+    station: {
+      position: [0, 0, -CHESS_SIT],
+      facing: 0,
+      posture: "seated",
+      exit: [-0.75, 0, 1.15],
+      // Hands on the edge of the table while he waits.
+      hands: {
+        left: [0.15, 0.04, -0.375],
+        right: [-0.15, 0.04, -0.375],
+        aims: { left: { fingers: [-0.8, -0.12, 0.6], palm: [0, -1, 0] }, right: { fingers: [0.8, -0.12, 0.6], palm: [0, -1, 0] } },
+      },
+    },
   },
   { id: "chess-chair", asset: "armchair", position: [chess.x - CHESS_SEAT, 0, chess.z], rotation: [0, Math.PI / 2, 0] },
   { id: "chess-chair-2", asset: "armchair", position: [chess.x + CHESS_SEAT, 0, chess.z], rotation: [0, -Math.PI / 2, 0] },

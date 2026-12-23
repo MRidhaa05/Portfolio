@@ -3,7 +3,7 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import * as THREE from "three";
-import { getAsset } from "@/modules/assets";
+import { chess, getAsset } from "@/modules/assets";
 import { roomLayout } from "../config/layout";
 import { ROOM } from "../config/room";
 import { getMeasured, useMeasuredVersion } from "../lib/bounds";
@@ -44,7 +44,7 @@ export function LayoutCheck() {
   const gl = useThree((state) => state.gl);
   useEffect(() => {
     // For inspecting from the console (and for screenshot scripts).
-    Object.assign(window, { __scene: scene, __camera: camera, __gl: gl, __room: useRoomStore, __bed: useBedStore });
+    Object.assign(window, { __scene: scene, __camera: camera, __gl: gl, __room: useRoomStore, __bed: useBedStore, __chess: chess });
     const items = roomLayout.filter((item) => getMeasured(item.id)?.length);
     if (items.length < roomLayout.length) return; // still loading
     const problems: LayoutProblem[] = [];

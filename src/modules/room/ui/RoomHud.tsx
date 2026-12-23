@@ -40,6 +40,9 @@ export function RoomHud() {
     ? (getAsset(focusedItem.asset).hint ?? "Drag to look around")
     : "Click my computer to open my portfolio · Press M for the menu · Drag to look around · Scroll to zoom";
 
+  // The chess panel has its own way out and needs the corner.
+  if (focusedId === "chess" && !menuOpen) return null;
+
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 sm:p-8">
       <header className="flex items-start justify-between gap-4">
@@ -61,9 +64,9 @@ export function RoomHud() {
           </ButtonLink>
         </nav>
       </header>
-      <p className="self-center rounded-full bg-white/70 px-4 py-2 text-xs text-neutral-700 ring-1 ring-black/5 backdrop-blur">
+      {!menuOpen && <p className="self-center rounded-full bg-white/70 px-4 py-2 text-xs text-neutral-700 ring-1 ring-black/5 backdrop-blur">
         {hint}
-      </p>
+      </p>}
       <MenuLauncher />
     </div>
   );

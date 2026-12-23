@@ -11,7 +11,7 @@ export const PLAYER_CARD = {
 export const TRAVEL_SPOTS: { id: string; label: string; hint: string }[] = [
   { id: "desk", label: "Desk", hint: "My desk and computer." },
   { id: "gaming-pc", label: "Gaming PC", hint: "Take a look inside my PC." },
-  { id: "chess", label: "Chess nook", hint: "Play a game of chess." },
+  { id: "chess", label: "Chess nook", hint: "Play me at chess, or learn the rules." },
   { id: "music-tv", label: "Music wall", hint: "What I listen to." },
   { id: "deadlift", label: "Deadlift platform", hint: "Lift the bar — mash Space for every rep." },
   { id: "dumbbells", label: "Dumbbells", hint: "Pick a weight and an exercise." },

@@ -46,24 +46,44 @@ export interface AvatarHandAim {
 export interface AvatarHands {
   left?: readonly [number, number, number];
   right?: readonly [number, number, number];
+  /** Resting quietly at these angles (e.g. folded on a table) instead of working a keyboard. */
+  aims?: { left: AvatarHandAim; right: AvatarHandAim };
 }
 
 /** Standing (walking, jumping…) or sitting on a chair. */
 export type AvatarPosture = "standing" | "seated";
 
 /**
- * A one-off "reach for something" gesture for the right hand, e.g. picking up
- * a chess piece and carrying it to another square. Times are in seconds.
+ * One thing for the right hand to pick up, carry and put down (e.g. a chess piece). All
+ * points are world space, and mean the spot the fingertips close on.
  */
+export interface HandStep {
+  /** Where it is, and where it goes. */
+  from: (out: THREE.Vector3) => THREE.Vector3;
+  to: (out: THREE.Vector3) => THREE.Vector3;
+  /** Lowest height the grip may cross at while carrying, so the thing clears whatever stands in between. */
+  over: number;
+  /** Lowest height the empty fingertips may come and go at. */
+  above: number;
+  /** Half its thickness at the grip, and at its widest above that, along a horizontal direction. */
+  half: (x: number, z: number) => number;
+  widest: (x: number, z: number) => number;
+  /** For something flat (a horse's head): the horizontal direction it is thin in. */
+  thin?: readonly [number, number];
+  /** Room between a point and the nearest other thing standing there (metres; below 0 = inside it). */
+  room?: (x: number, y: number, z: number) => number;
+  /** Called every frame while it's held: put it where the fingertips are. */
+  hold: (at: THREE.Vector3) => void;
+  /** The fingers have closed on it / let go of it. */
+  taken?: () => void;
+  placed?: () => void;
+}
+
+/** A gesture for the right hand: one or more things moved, one after the other. */
 export interface AvatarReach {
-  /** `performance.now() / 1000` when the gesture started. */
-  start: number;
-  /** Time to reach the object (it waits this long before it starts moving). */
-  reachTime: number;
-  /** Time the hand follows the object while it moves. */
-  carryTime: number;
-  /** Time to let go and return to the normal pose. */
-  releaseTime: number;
-  /** Writes the object's current world position into `out`; returns false if it no longer exists. */
-  target: (out: THREE.Vector3) => boolean;
+  steps: HandStep[];
+  /** The gesture has begun (the character is there and saw it). */
+  begun?: () => void;
+  /** Everything has been put down (the hand may still be on its way home). */
+  done: () => void;
 }
