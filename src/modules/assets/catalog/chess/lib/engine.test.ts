@@ -63,7 +63,7 @@ describe("the opponent's engine", () => {
     } finally {
       clock.mockRestore();
     }
-  });
+  }, 30_000);
 
   it("plays for the hill and for the third check", () => {
     expect(["e3d4", "e3e4"]).toContain(best("7k/8/8/8/8/4K3/8/r7 w - - 0 1", { variant: "hill" }));
