@@ -35,7 +35,7 @@ function decor(def: {
     viewpoint: { camera: [1.2, 1.3, 1.6], target: [0, def.size[1] / 2, 0] },
     focusable: false,
     solid: def.solid ?? true,
-    credit: def.credit ?? "officePack",
+    credit: def.credit ?? "quaternius",
     Component,
   };
 }
@@ -59,6 +59,7 @@ export const aloePlantAsset = decor({
   name: "Aloe plant",
   description: "Aloe in a white square pot.",
   file: "plant-aloe.glb",
+  credit: "plantAloe",
   fit: { height: 0.85 },
   size: [0.42, 0.85, 0.36],
 });
@@ -96,7 +97,7 @@ export const curtainsAsset: AssetDefinition = {
   name: "Curtains",
   category: "furniture",
   description: "Long navy curtains drawn back either side of the window.",
-  credit: "officePack",
+  credit: "quaternius",
   size: [CURTAINS.width, CURTAINS.height, 0.2],
   viewpoint: { camera: [0, 1.5, 3], target: [0, 1.5, 0] },
   focusable: false,
@@ -108,6 +109,7 @@ export const roundRugAsset = decor({
   name: "Round rug",
   description: "Round two-tone rug.",
   file: "rug-round.glb",
+  credit: "rugRound",
   fit: { width: 2.0 },
   size: [2.0, 0.01, 2.0],
   solid: false,

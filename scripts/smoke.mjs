@@ -85,7 +85,7 @@ if (!problems.some((p) => p.startsWith("room never"))) {
     problems.push(`GPU memory keeps growing: geometries ${first.geometries}→${later.geometries}, textures ${first.textures}→${later.textures}`);
 }
 
-for (const path of ["/lab", "/portfolio"]) {
+for (const path of ["/lab", "/portfolio", "/credits"]) {
   const before = problems.length;
   await page.goto(`${BASE}${path}`, { waitUntil: "load", timeout: 120_000 });
   await page.waitForTimeout(8000);

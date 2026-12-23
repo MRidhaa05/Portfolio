@@ -12,6 +12,7 @@ src/
 ├─ app/                 Routing layer (Next.js App Router). Thin: each page just renders a module.
 │  ├─ page.tsx          /            → room module
 │  ├─ portfolio/        /portfolio   → portfolio module
+│  ├─ credits/          /credits     → credits module
 │  └─ lab/[asset]/      /lab/<id>    → lab module (dev only)
 │
 ├─ modules/             Feature modules: the actual product.
@@ -20,6 +21,7 @@ src/
 │  ├─ player/           First-person movement: walk, run, jump, interact
 │  ├─ avatar/           Your character: customised anime VRM (code-built fallback) + animation
 │  ├─ portfolio/        The 2D portfolio website shown "inside" the computer
+│  ├─ credits/          The page crediting everyone whose models are in the room
 │  └─ lab/              Dev playground to build/inspect one asset at a time
 │
 └─ shared/              Shared kernel: no feature knowledge at all.

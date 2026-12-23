@@ -5,6 +5,7 @@ import { GamingPc } from "./ui/GamingPc";
 export const gamingPcAsset: AssetDefinition = {
   name: "Gaming PC",
   action: "Look inside my PC",
+  credit: "gamingPc",
   category: "tech",
   description: `Glass-sided tower: ${PC_SPECS.cpu}, ${PC_SPECS.gpu}, ${PC_SPECS.motherboard}. ${PC_SPECS.storage}.`,
   size: [CASE.width, CASE.height + 0.03, CASE.depth],

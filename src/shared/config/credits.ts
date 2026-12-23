@@ -1,60 +1,84 @@
 /**
- * Third-party 3D models used in the room, with their CC-BY attribution (title, author,
- * licence link, source, changes). Not shown in the app for now; if the site is ever
- * published, these must be shown somewhere visitors can find (e.g. a /credits page).
- * Keep in sync with public/models/room/CREDITS.md.
+ * Everyone whose 3D models are in the room: title, author, licence, source and what was
+ * changed. Shown on the /credits page (linked from the notebook) and, in short, in the popup
+ * over each model. Keep in sync with public/models/room/CREDITS.md.
  */
 export interface ModelCredit {
   /** Key used by the assets that show this model (see `credit` in asset definitions). */
   id: string;
   title: string;
-  author: string;
-  license: "CC-BY" | "CC0";
-  licenseUrl: string;
+  /** Left out when the source doesn't name one. */
+  author?: string;
+  authorUrl?: string;
+  license: keyof typeof LICENSES;
   source: string;
-  /** The model's own page. */
+  /** The model's own page (or the pack it came in). */
   url?: string;
-  /** What we changed (CC-BY asks you to say if you modified the work). */
+  /** Anyone else the source asks to be named. */
+  note?: string;
+  /** What we changed (CC BY asks you to say if you modified the work). */
   changes?: string;
 }
 
-const CC_BY_3 = "https://creativecommons.org/licenses/by/3.0/";
-const CC_BY_4 = "https://creativecommons.org/licenses/by/4.0/";
+export const LICENSES = {
+  "CC BY 3.0": { name: "CC BY 3.0", url: "https://creativecommons.org/licenses/by/3.0/" },
+  "CC BY 4.0": { name: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/" },
+  CC0: { name: "CC0 1.0 (public domain)", url: "https://creativecommons.org/publicdomain/zero/1.0/" },
+} as const;
+
+/** The pack most of the furniture came in. Its page names each model's author and licence. */
+const OFFICE_PACK = "https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9";
+const office = { source: "The Office Pack on Poly Pizza", url: OFFICE_PACK } as const;
 
 export const MODEL_CREDITS: ModelCredit[] = [
-  { id: "barbell", title: "Barbell", author: "J-Toastie", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", url: "https://poly.pizza/m/S3myL1W9d7", changes: "resized, materials adjusted" },
-  { id: "gymMat", title: "Gymmat", author: "Zsky", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", url: "https://poly.pizza/m/gHLnNRu37P", changes: "resized, recoloured" },
-  { id: "dumbbell", title: "Dumbell", author: "Zsky", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", url: "https://poly.pizza/m/hOBP8R1z1f", changes: "resized, recoloured" },
-  { id: "bed", title: "Bed", author: "CMHT Oculus", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", url: "https://poly.pizza/m/8qxEypin78N", changes: "resized, materials adjusted" },
-  { id: "mirror", title: "Mirror", author: "Zsky", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", url: "https://poly.pizza/m/fQZYQYysyU", changes: "recoloured, live reflection added" },
-  { id: "closet", title: "Closet", author: "Poly by Google", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", url: "https://poly.pizza/m/5uOaA1DxHrq", changes: "resized, doors re-hinged, wood finish and handles added" },
+  {
+    id: "gamingPc",
+    title: "Custom Gaming PC",
+    author: "Yolala1232",
+    authorUrl: "https://sketchfab.com/Yolala1232",
+    license: "CC BY 4.0",
+    source: "Sketchfab",
+    url: "https://sketchfab.com/3d-models/custom-gaming-pc-1a24273417534f69afa0f7c62b643ffc",
+    changes: "case recoloured black, power supply relabelled, desk left out, resized, simplified, textures packed into one",
+  },
+  {
+    id: "dualsense",
+    title: "Playstation 5 Dualsense",
+    author: "AHarmlessPotato",
+    authorUrl: "https://sketchfab.com/AHarmlessPotato",
+    license: "CC BY 4.0",
+    source: "Sketchfab",
+    url: "https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936",
+    changes: "resized, simplified, textures made smaller",
+  },
+  { id: "monitor", title: "Wide Monitor Model 1", author: "Hexalore", authorUrl: "https://www.blendswap.com/profile/1389331", license: "CC BY 4.0", source: "Blend Swap", url: "https://www.blendswap.com/blend/28838", changes: "converted to glTF, resized, my own picture on the screen" },
+  { id: "keyboard", title: "Sharkoon Skiller Mech Keyboard (illuminated)", author: "Wind Kanter", authorUrl: "https://www.blendswap.com/profile/1147316", license: "CC0", source: "Blend Swap", url: "https://www.blendswap.com/blend/25350", changes: "converted to glTF, resized" },
+  { id: "mouse", title: "Logitech G502 gaming mouse", license: "CC0", source: "Blend Swap (#81100)", changes: "converted to glTF, resized" },
+  { id: "standingDesk", title: "Standing Desk", author: "dook", license: "CC BY 3.0", ...office, changes: "lowered to sitting height, parts left out, recoloured" },
+  { id: "chair", title: "Chair", author: "CMHT Oculus", license: "CC BY 3.0", ...office, changes: "resized, recoloured" },
+  { id: "bed", title: "Bed", author: "CMHT Oculus", license: "CC BY 3.0", source: "Poly Pizza", url: "https://poly.pizza/m/8qxEypin78N", changes: "resized, materials adjusted" },
+  { id: "closet", title: "Closet", author: "Poly by Google", license: "CC BY 3.0", source: "Poly Pizza", url: "https://poly.pizza/m/5uOaA1DxHrq", changes: "resized, doors re-hinged, wood finish and handles added" },
+  { id: "barbell", title: "Barbell", author: "J-Toastie", license: "CC BY 3.0", source: "Poly Pizza", url: "https://poly.pizza/m/S3myL1W9d7", changes: "resized, materials adjusted" },
+  { id: "gymMat", title: "Gymmat", author: "Zsky", license: "CC BY 3.0", source: "Poly Pizza", url: "https://poly.pizza/m/gHLnNRu37P", changes: "resized, recoloured" },
   {
     id: "chessSet",
     title: "A Beautiful Game",
     author: "MaterialX Project (ASWF)",
-    license: "CC-BY",
-    licenseUrl: CC_BY_4,
+    license: "CC BY 4.0",
     source: "Khronos glTF Sample Assets",
     url: "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame",
-    changes:
-      "Original model by Moeen Sayed and Mujtaba Sayed for SideFX, released by the Academy Software Foundation (© 2020 ASWF, CC BY 4.0); glTF conversion by Ed Mackey (CC BY 4.0). We resized it, compressed its textures and meshes, and made the pawn tops' glass cheaper to draw.",
+    note: "Original model by Moeen Sayed and Mujtaba Sayed for SideFX, © 2020 Academy Software Foundation. glTF conversion by Ed Mackey.",
+    changes: "resized, textures and meshes compressed, the pawn tops' glass made cheaper to draw",
   },
-  { id: "chessHeirloom", title: "Chess Set", author: "Riley Queen", license: "CC0", licenseUrl: "https://creativecommons.org/publicdomain/zero/1.0/", source: "Poly Haven", url: "https://polyhaven.com/a/chess_set", changes: "one of each piece kept, resized, repacked with two WebP textures" },
-  { id: "dualsense", title: "Playstation 5 Dualsense", author: "AHarmlessPotato", license: "CC-BY", licenseUrl: CC_BY_4, source: "Sketchfab", url: "https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936", changes: "resized, meshes simplified, textures shrunk to WebP" },
-  // Office Pack (Poly Pizza bundle). TODO: replace with each model's own attribution
-  // line from its Poly Pizza page — the downloaded files don't include their authors.
-  { id: "standingDesk", title: "Standing Desk", author: "see Poly Pizza (Office Pack)", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", changes: "lowered to sitting height, parts hidden, recoloured" },
-  { id: "chair", title: "Chair", author: "see Poly Pizza (Office Pack)", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", changes: "resized, recoloured" },
-  { id: "officePack", title: "Houseplant, Plant - White Pot, Light Floor, Light Desk, Night Stand, Curtains Double, Rug Round", author: "see Poly Pizza (Office Pack)", license: "CC-BY", licenseUrl: CC_BY_3, source: "Poly Pizza", changes: "resized, recoloured" },
+  { id: "chessHeirloom", title: "Chess Set", author: "Riley Queen", license: "CC0", source: "Poly Haven", url: "https://polyhaven.com/a/chess_set", changes: "one of each piece kept, resized, textures repacked" },
+  { id: "plantAloe", title: "Plant - White Pot", author: "Jakers_H", license: "CC BY 3.0", ...office, changes: "resized" },
+  { id: "quaternius", title: "Houseplant, Light Floor, Light Desk, Night Stand and Curtains Double", author: "Quaternius", license: "CC0", ...office, changes: "resized, recoloured, curtains split into two panels" },
+  { id: "rugRound", title: "Rug Round", author: "Kenney", license: "CC0", ...office, changes: "resized, recoloured" },
 ];
 
-/**
- * Short credit for a model, for the popup when you aim at or hover over it, e.g.
- * "Bed by CMHT Oculus · CC-BY". Office Pack models whose author isn't known yet say so.
- */
+/** Short credit for a model, for the popup when you aim at or hover over it, e.g. "Bed by CMHT Oculus · CC BY 3.0 via Poly Pizza". */
 export function creditLine(id: string | undefined): string | null {
   const c = MODEL_CREDITS.find((m) => m.id === id);
   if (!c) return null;
-  if (c.author.startsWith("see ")) return `Model: Office Pack via ${c.source} · ${c.license}`;
-  return `${c.title} by ${c.author} · ${c.license} via ${c.source}`;
+  return `${c.title}${c.author ? ` by ${c.author}` : ""} · ${c.license} via ${c.source}`;
 }
