@@ -64,8 +64,6 @@ The full guide, including the daily loop and one-time GitHub setup, is in
 | Colours of the whole 3D scene | `src/shared/three/palette.ts` |
 | Outfits in the wardrobe | `src/modules/avatar/config/outfits.ts` |
 | Artists / playlists on the music TV (paste Spotify share links) | `src/modules/music/config/music.ts` |
-| Anime posters | drop `poster-1.jpg` … `poster-3.jpg` into `public/posters/` |
-| Album covers around the music TV | drop `cover-1.jpg` … `cover-5.jpg` into `public/music/covers/` |
 | Wake-up intro timing, bed poses | `src/modules/room/config/wake.ts` |
 
 ### The music TV and Spotify

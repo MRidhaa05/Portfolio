@@ -18,6 +18,7 @@ import { deadliftPlatformAsset, dumbbellRackAsset, gymFloorAsset, plateTreeAsset
 import { officeChairAsset } from "./catalog/office-chair";
 import { mediaConsoleAsset } from "./catalog/media-console";
 import { pictureFrameAsset } from "./catalog/picture-frame";
+import { wallSpeakerAsset } from "./catalog/wall-speaker";
 import { wallTvAsset } from "./catalog/wall-tv";
 import { wardrobeAsset } from "./catalog/wardrobe";
 import { sideTableAsset } from "./catalog/side-table";
@@ -48,6 +49,7 @@ export const assetRegistry = {
   wardrobe: wardrobeAsset,
   pictureFrame: pictureFrameAsset,
   wallTv: wallTvAsset,
+  wallSpeaker: wallSpeakerAsset,
   bed: bedAsset,
   mirror: mirrorAsset,
   floorLamp: floorLampAsset,
