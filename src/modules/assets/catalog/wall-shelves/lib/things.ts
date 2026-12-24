@@ -76,8 +76,7 @@ export function createThings() {
     parts.push(plain);
     return plain;
   };
-  const box = (size: Triple, at: Triple, colour: Colour, radius = 0.002) =>
-    add(new RoundedBoxGeometry(...size, 1, Math.min(radius, Math.min(...size) / 2.2)).translate(...at), colour);
+  const box = (size: Triple, at: Triple, colour: Colour) => add(new THREE.BoxGeometry(...size).translate(...at), colour);
   const lathe = (profile: [number, number][], at: Triple, colour: Colour, segments = 24) =>
     add(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), segments).translate(...at), colour);
   const [low, top] = WALL_SHELVES.heights;
@@ -94,7 +93,7 @@ export function createThings() {
     turn(add(new THREE.TorusGeometry(R, 0.0095, 8, 28, Math.PI).scale(1, 1, 1.9).translate(0, middle, 0), "black"));
     for (const side of [-1, 1]) {
       const cup = (r: number, w: number, at: number, colour: Colour) =>
-        turn(add(new THREE.CylinderGeometry(r, r, w, 28).rotateZ(Math.PI / 2).scale(1, 1.15, 1).translate(side * at, middle - 0.035, 0), colour));
+        turn(add(new THREE.CylinderGeometry(r, r, w, 24).rotateZ(Math.PI / 2).scale(1, 1.15, 1).translate(side * at, middle - 0.035, 0), colour));
       cup(0.037, 0.022, R - 0.02, "grey");
       cup(0.04, 0.024, R + 0.002, "black");
       cup(0.031, 0.004, R + 0.0155, "cyan");
@@ -139,7 +138,7 @@ export function createThings() {
       const a = (i / 33) * Math.PI * 2;
       const r = 1 + 0.12 * Math.sin(a * 2 + 0.6) + 0.06 * Math.sin(a * 3);
       const marker = i % 11 === 0;
-      add(new THREE.SphereGeometry(marker ? 0.0052 : 0.0068, 8, 6).translate(x + 0.082 * r * Math.sin(a), y, z - 0.058 * r * Math.cos(a)), marker ? "gold" : "amber");
+      add(new THREE.SphereGeometry(marker ? 0.0052 : 0.0068, 7, 4).translate(x + 0.082 * r * Math.sin(a), y, z - 0.058 * r * Math.cos(a)), marker ? "gold" : "amber");
     }
     const front = z + 0.07;
     add(new THREE.CylinderGeometry(0.0035, 0.005, 0.022, 10).rotateX(Math.PI / 2).translate(x, y, front + 0.008), "gold");
@@ -151,10 +150,10 @@ export function createThings() {
   for (const [thick, height, deep, colour] of [[0.034, 0.232, 0.16, "green"], [0.026, 0.21, 0.15, "ochre"], [0.042, 0.24, 0.17, "navy"], [0.03, 0.2, 0.145, "plum"], [0.036, 0.222, 0.16, "red"]] as const) {
     const front = 0.29;
     const centre = x + thick / 2;
-    for (const s of [-1, 1]) box([0.003, height, deep], [centre + s * (thick / 2 - 0.0015), low + height / 2, front - deep / 2], colour, 0.001);
-    box([thick, height, 0.004], [centre, low + height / 2, front - 0.002], colour, 0.0015);
-    box([thick - 0.006, height - 0.008, deep - 0.01], [centre, low + height / 2, front - deep / 2 - 0.001], "paper", 0.001);
-    for (const at of [0.8, 0.74, 0.16]) box([thick * 0.98, 0.0028, 0.002], [centre, low + height * at, front + 0.0003], "gold", 0.0004);
+    for (const s of [-1, 1]) box([0.003, height, deep], [centre + s * (thick / 2 - 0.0015), low + height / 2, front - deep / 2], colour);
+    box([thick, height, 0.004], [centre, low + height / 2, front - 0.002], colour);
+    box([thick - 0.006, height - 0.008, deep - 0.01], [centre, low + height / 2, front - deep / 2 - 0.001], "paper");
+    for (const at of [0.8, 0.74, 0.16]) box([thick * 0.98, 0.0028, 0.002], [centre, low + height * at, front + 0.0003], "gold");
     x += thick + 0.0015;
   }
 
