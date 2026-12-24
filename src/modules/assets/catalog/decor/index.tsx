@@ -1,5 +1,6 @@
 import type * as THREE from "three";
 import { Model, type ModelFit } from "../../lib/Model";
+import { glowWithLamps } from "../../lib/lampSwitch";
 import { preloadModel, tint } from "../../lib/models";
 import type { AssetDefinition } from "../../model/types";
 import type { Vec3 } from "@/shared/three";
@@ -42,8 +43,7 @@ function decor(def: {
 
 const glow = (color: string, intensity: number): Restyle => (m) => {
   if (/light|white/i.test(m.name)) {
-    m.emissive.set(color);
-    m.emissiveIntensity = intensity;
+    glowWithLamps(m, color, intensity);
   }
 };
 
@@ -54,7 +54,6 @@ export const floorLampAsset = decor({
   fit: { height: 1.6 },
   size: [0.3, 1.6, 0.3],
   restyle: glow("#ffd9a0", 1.6),
-  extra: <pointLight position={[0, 1.45, 0]} intensity={0.9} distance={4} decay={2} color="#ffd29a" />,
 });
 
 export const nightstandAsset = decor({
@@ -67,11 +66,8 @@ export const nightstandAsset = decor({
     if (m.name === "Wood") tint(m, "#4a3a2c", 0.7, 0);
   },
   extra: (
-    <>
-      {/* Head turned towards the bed and the room (not the wall). */}
-      <Model file="desk-lamp.glb" fit={{ height: 0.42 }} position={[0.05, 0.55, -0.08]} rotationY={-Math.PI / 4} restyle={glow("#ffe2b0", 1.2)} />
-      <pointLight position={[-0.1, 0.85, 0.1]} intensity={0.5} distance={3} decay={2} color="#ffd8a8" />
-    </>
+    // Head turned towards the bed and the room (not the wall).
+    <Model file="desk-lamp.glb" fit={{ height: 0.42 }} position={[0.05, 0.55, -0.08]} rotationY={-Math.PI / 4} restyle={glow("#ffe2b0", 1.2)} />
   ),
 });
 preloadModel("desk-lamp.glb");
