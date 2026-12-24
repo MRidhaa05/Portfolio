@@ -28,7 +28,7 @@ describe("prayer mat folding", () => {
     }
   });
 
-  it("folds to a quarter of the length and half the width, in the size it says", () => {
+  it("folds to a quarter of the length and of the width, in the size it says", () => {
     const [x, y, z] = extent(0);
     expect(x.max - x.min).toBeCloseTo(FOLDED.width, 1);
     expect(z.max - z.min).toBeCloseTo(FOLDED.length, 1);

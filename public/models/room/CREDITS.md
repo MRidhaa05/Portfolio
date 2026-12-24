@@ -34,3 +34,6 @@ hangers" (poly.pizza/m/9FKvokOUSIp) — same author and licence, different model
 - mouse-g502.glb — "Logitech G502 gaming mouse", Blend Swap #81100, CC0 1.0.
 - monitor-wide.glb — "Wide Monitor Model 1" by Hexalore, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Blend Swap (https://www.blendswap.com/blend/28838). Changes: converted to glTF, resized, own picture on the screen.
 - keyboard-skiller.glb — "Sharkoon Skiller Mech Keyboard (illuminated)" by Wind Kanter, CC0 1.0, via Blend Swap (https://www.blendswap.com/blend/25350).
+
+## Pictures
+- /textures/prayer-rug.webp (the prayer mat) — "Carpet with Triple-Arch Design", Ottoman, about 1575–90, The Metropolitan Museum of Art, 22.100.51, [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (https://www.metmuseum.org/art/collection/search/447509). Changes: photograph straightened, worn patches filled in, colours restored.

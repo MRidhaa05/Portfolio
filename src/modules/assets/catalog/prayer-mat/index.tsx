@@ -17,10 +17,11 @@ function StandalonePrayerMat({ active }: AssetProps) {
 export const prayerMatAsset: AssetDefinition = {
   name: "Prayer mat",
   category: "decor",
-  description: "Woven prayer mat with a niche and a hanging lamp. Folds up, and opens flat on the floor.",
-  size: [PRAYER_MAT.width, 0.04, PRAYER_MAT.length],
-  viewpoint: { camera: [0.5, 1.2, 1.2], target: [0, 0, 0] },
+  description: "Ottoman prayer rug with three arches and a hanging lamp. Folds up, and opens flat on the floor.",
+  size: [PRAYER_MAT.width, 0.05, PRAYER_MAT.length],
+  viewpoint: { camera: [0.8, 1.9, 1.9], target: [0, 0, 0] },
   solid: false,
+  credit: "prayerRug",
   Component: StandalonePrayerMat,
 };
 

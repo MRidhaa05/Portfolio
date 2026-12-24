@@ -4,7 +4,7 @@ import { BENDS, foldPoint, PRAYER_MAT } from "./fold";
 import { MAT_UV } from "./matTexture";
 
 const { width, length, thickness, fringe } = PRAYER_MAT;
-const TASSELS = 44;
+const TASSELS = 64;
 const BEND_STEPS = 6;
 
 /** Grid lines from -half to half: a few on the flat parts, close together where it bends. */

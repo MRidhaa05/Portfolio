@@ -92,6 +92,15 @@ export const MODEL_CREDITS: ModelCredit[] = [
     changes: "one cat with the three coats, resized, simplified, re-rigged, animations added, textures made smaller",
   },
   { id: "quaternius", title: "Light Floor, Light Desk, Night Stand and Curtains Double", author: "Quaternius", license: "CC0", ...office, changes: "resized, recoloured, curtains split into two panels" },
+  {
+    id: "prayerRug",
+    title: "Carpet with Triple-Arch Design",
+    license: "CC0",
+    source: "The Metropolitan Museum of Art",
+    url: "https://www.metmuseum.org/art/collection/search/447509",
+    note: "Ottoman court rug, about 1575–90. The James F. Ballard Collection, Gift of James F. Ballard, 1922 (22.100.51).",
+    changes: "photograph straightened, worn patches filled in, colours restored, used on a folding mat built in code",
+  },
   { id: "rugRound", title: "Rug Round", author: "Kenney", license: "CC0", ...office, changes: "resized, recoloured" },
 ];
 
