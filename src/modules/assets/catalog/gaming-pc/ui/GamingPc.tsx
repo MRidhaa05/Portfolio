@@ -4,18 +4,27 @@ import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import type * as THREE from "three";
+import { DYNAMIC, useReducedMotion } from "@/shared/three";
 import { Model } from "../../../lib/Model";
 import { preloadModel } from "../../../lib/models";
+import { SPEED } from "../lib/fans";
 import { CASE, PC_MODEL } from "../lib/specs";
+import { Fans } from "./Fans";
 
 preloadModel(PC_MODEL);
 
-/** The lit fans, memory and logos show their own colours, whatever the time of day. */
+/** The lit memory and logos show their own colours, whatever the time of day. */
 const restyle = (m: THREE.Material, mesh: THREE.Mesh) => {
   if (m.name === "Build") return;
   mesh.castShadow = false;
   if (m.name === "Glow") m.toneMapped = false;
   else m.depthWrite = false; // glass
+};
+
+/** The graphics card's fans turn, so they stay out of the merged body. */
+const CARD_FANS = ["CardFan1", "CardFan2", "CardFan3"];
+const prepare = (root: THREE.Object3D) => {
+  for (const name of CARD_FANS) Object.assign(root.getObjectByName(name)?.userData ?? {}, DYNAMIC);
 };
 
 /**
@@ -25,6 +34,15 @@ const restyle = (m: THREE.Material, mesh: THREE.Mesh) => {
  */
 export function GamingPc() {
   const led = useRef<THREE.MeshBasicMaterial>(null);
+  const tower = useRef<THREE.Group>(null);
+  const reduced = useReducedMotion();
+  useFrame(({ clock }) => {
+    if (reduced) return;
+    for (const name of CARD_FANS) {
+      const fan = tower.current?.getObjectByName(name);
+      if (fan) fan.rotation.y = clock.elapsedTime * SPEED * Math.PI * 2;
+    }
+  });
   // Hard-drive activity light: bursts of quick flickers, then rests.
   useFrame(({ clock }) => {
     const m = led.current;
@@ -35,8 +53,9 @@ export function GamingPc() {
     m.color.set(on ? "#3fb6ff" : "#0a2a40");
   });
   return (
-    <group>
-      <Model file={PC_MODEL} ground={false} restyle={restyle} />
+    <group ref={tower}>
+      <Model file={PC_MODEL} ground={false} prepare={prepare} restyle={restyle} />
+      <Fans />
 
       {/* External hard drive on top, with its activity light */}
       <group position={[-0.05, CASE.height, 0.12]}>

@@ -39,7 +39,17 @@ export const MODEL_CREDITS: ModelCredit[] = [
     license: "CC BY 4.0",
     source: "Sketchfab",
     url: "https://sketchfab.com/3d-models/custom-gaming-pc-1a24273417534f69afa0f7c62b643ffc",
-    changes: "case recoloured black, power supply relabelled, desk left out, resized, simplified, textures packed into one",
+    changes: "case recoloured black, power supply relabelled, desk left out, graphics card and fans replaced, resized, simplified, textures packed into one",
+  },
+  {
+    id: "graphicsCard",
+    title: "XFX Mercury AMD Radeon RX 9060 XT White",
+    author: "Maayan080",
+    authorUrl: "https://sketchfab.com/Maayan080",
+    license: "CC BY 4.0",
+    source: "Sketchfab",
+    url: "https://sketchfab.com/3d-models/xfx-mercury-amd-radeon-rx-9060-xt-white-bf7189f898f04cd9959d6a144fa3b965",
+    changes: "recoloured black, model name added to the side, simplified, fitted inside the PC",
   },
   {
     id: "dualsense",

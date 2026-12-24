@@ -11,6 +11,7 @@ export const CASE = { width: 0.225, height: 0.49, depth: 0.488 } as const;
 
 /**
  * The whole tower: "Custom Gaming PC" from Sketchfab (see CREDITS.md), made light enough for
- * the room, with the case in black and the power supply relabelled "750W TUF GAMING".
+ * the room, with the case in black, the power supply relabelled "750W TUF GAMING" and a black
+ * Radeon RX 9060 XT (a model of its own) in place of its graphics card.
  */
 export const PC_MODEL = "custom-pc.glb";
