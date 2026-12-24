@@ -7,6 +7,7 @@ export { Asset } from "./ui/Asset";
 export { SIDE_TABLE_HEIGHT } from "./catalog/side-table";
 export { SHELF } from "./catalog/bookshelf";
 export { CAFE_TABLE_HEIGHT } from "./catalog/cafe-table";
+export { WALL_SPEAKER } from "./catalog/wall-speaker";
 export { MUSIC_TV } from "./catalog/wall-tv";
 export { BED, BED_CORNERS, BedBlanket, type BedMaking, type ClothCapsule } from "./catalog/bed";
 export type { AssetAction, AssetOptions, AssetCategory, AssetDefinition, AssetProps, HandStep, Viewpoint } from "./model/types";

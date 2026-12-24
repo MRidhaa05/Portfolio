@@ -1,4 +1,4 @@
-import { BED, CAFE_TABLE_HEIGHT, DESK, MOUSE } from "@/modules/assets";
+import { BED, CAFE_TABLE_HEIGHT, DESK, MOUSE, MUSIC_TV, WALL_SPEAKER } from "@/modules/assets";
 import type { PlacedItem } from "../model/types";
 
 /**
@@ -10,7 +10,7 @@ import type { PlacedItem } from "../model/types";
  *   +Z → toward the viewer (back wall at z = -6, left wall at x = -6; the front is open)
  *
  * Zones: wardrobe and gaming desk on the back wall, chess nook by the window
- * (back right), anime posters over the bed (left wall), music wall and projects
+ * (back right), bed (left wall), music wall and projects
  * bookshelf (right wall), door (right wall, near the front), gym in the front-left corner.
  *
  * Add an object: register it in `modules/assets/registry.ts`, then add an
@@ -33,34 +33,21 @@ const gym = { x: -3.6, z: 3.8 };
 /** Mirror feet → corner, along each wall: (0.41 m to the wall line + 0.233 m lean) / √2. */
 const MIRROR_CORNER = (0.41 + 0.233) / Math.SQRT2;
 
-// Left wall: posters (your own images in public/posters).
-const POSTER = { width: 0.6, height: 0.9 } as const;
-const posters = [-2.15, -1.0, 0.15].map((z, i) => ({
-  id: `poster-${i + 1}`,
-  asset: "pictureFrame" as const,
-  label: "Poster — click for a closer look",
-  position: [-WALL + 0.005, 1.85, z] as [number, number, number],
-  rotation: [0, Math.PI / 2, 0] as [number, number, number],
-  options: { src: `/posters/poster-${i + 1}.jpg`, label: `Poster ${i + 1}`, ...POSTER },
+// Right wall: the music TV with a speaker on the wall either side, the hi-fi console underneath.
+const music = { z: -0.4, tvY: 1.6 };
+const SPEAKER_GAP = 0.15; // TV's edge → speaker
+const speakers = [-1, 1].map((side) => ({
+  id: side < 0 ? "speaker-left" : "speaker-right",
+  asset: "wallSpeaker" as const,
+  position: [WALL - 0.001, music.tvY, music.z + side * (MUSIC_TV.width / 2 + SPEAKER_GAP + WALL_SPEAKER.width / 2)] as [number, number, number],
+  rotation: [0, -Math.PI / 2, 0] as [number, number, number],
 }));
 
-// Right wall: the music TV, record player and speakers, album covers around the TV.
-const music = { z: -0.4, tvY: 1.6 };
-const COVER = 0.46;
-const covers: [number, number][] = [
-  [music.z - 1.4, 2.0],
-  [music.z - 1.4, 1.35],
-  [music.z + 1.4, 2.0],
-  [music.z + 1.4, 1.35],
-  [music.z, 2.55],
-];
-
-// Bed: headboard against the left wall, under the posters. You wake up here.
+// Bed: headboard against the left wall. You wake up here.
 export const BED_PLACE = { x: -WALL + BED.length / 2 + 0.02, z: -1.0 };
 
 export const roomLayout: PlacedItem[] = [
   { id: "bed", asset: "bed", position: [BED_PLACE.x, 0, BED_PLACE.z] },
-  ...posters,
   {
     id: "music-tv",
     asset: "wallTv",
@@ -69,14 +56,7 @@ export const roomLayout: PlacedItem[] = [
     rotation: [0, -Math.PI / 2, 0],
   },
   { id: "hifi", asset: "mediaConsole", position: [WALL - 0.23, 0, music.z], rotation: [0, -Math.PI / 2, 0] },
-  ...covers.map(([z, y], i) => ({
-    id: `cover-${i + 1}`,
-    asset: "pictureFrame" as const,
-    label: "Album cover",
-    position: [WALL - 0.005, y, z] as [number, number, number],
-    rotation: [0, -Math.PI / 2, 0] as [number, number, number],
-    options: { src: `/music/covers/cover-${i + 1}.jpg`, label: `Album ${i + 1}`, width: COVER, height: COVER, frame: "#111113" },
-  })),
+  ...speakers,
   // --- Gaming desk ---------------------------------------------------------
   {
     id: "desk",

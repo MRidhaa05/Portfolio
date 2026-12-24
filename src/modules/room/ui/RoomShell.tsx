@@ -16,7 +16,7 @@ const halfD = depth / 2;
 type WallSide = "back" | "left" | "right" | "front";
 
 /** Assets that hang on a wall (rather than stand on the floor). */
-const HUNG_ASSETS = new Set(["pictureFrame", "wallTv", "curtains", "door"]);
+const HUNG_ASSETS = new Set(["pictureFrame", "wallTv", "wallSpeaker", "curtains", "door"]);
 
 /** Placed items that hang on a wall, and which wall (the nearest one). */
 const WALL_HUNG: { id: string; side: WallSide }[] = roomLayout
@@ -97,7 +97,7 @@ export function RoomShell() {
     fadeWall(backWall.current, behind.back, delta);
     fadeWall(leftWall.current, behind.left, delta);
     fadeWall(rightWall.current, behind.right, delta);
-    // Things hanging on a wall (posters, curtains, the music TV, the door) fade with it.
+    // Things hanging on a wall (curtains, the music TV and its speakers, the door) fade with it.
     for (const { id, side } of WALL_HUNG) {
       const group = scene.getObjectByName(`item:${id}`) as THREE.Group | undefined;
       if (!group) continue;
