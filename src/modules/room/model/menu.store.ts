@@ -17,7 +17,7 @@ interface MenuState {
   trying: string | null;
   /** Menu chimes on/off. */
   sounds: boolean;
-  /** Ambient room sound (room tone, PC hum, crickets at night). */
+  /** Ambient room sound (room tone, a very soft PC hum). */
   ambient: boolean;
   /** Set while the screen flashes before opening a page (e.g. the portfolio). */
   travel: string | null;

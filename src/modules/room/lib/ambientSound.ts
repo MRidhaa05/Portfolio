@@ -1,13 +1,26 @@
 /**
  * The room's ambient sound, synthesised with Web Audio (no sound files): a soft room
- * tone, the PC's fan hum (louder close to it) and crickets at night. Browsers only
- * allow sound after the visitor clicks or presses a key, so it starts then.
+ * tone, and the PC's fan hum (louder close to it). Browsers only allow sound after the
+ * visitor clicks or presses a key, so it starts then.
  */
+
+/**
+ * How loud the PC is right beside it. It used to be 0.09, which faded into the room tone at
+ * about 0.0045 (3.9 m away). That quietest level you could still hear is now the loudest.
+ */
+const PC_LOUDEST = 0.0045;
+/** Metres from the PC: full volume up to `near`, fading evenly to silence at `far`. */
+const PC_REACH = { near: 0.6, far: 4.1 };
+
+/** The PC's volume from this far away (metres). */
+export function pcVolume(distance: number) {
+  const fade = (PC_REACH.far - distance) / (PC_REACH.far - PC_REACH.near);
+  return PC_LOUDEST * Math.min(1, Math.max(0, fade));
+}
+
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let pcGain: GainNode | null = null;
-let night = 0;
-let cricketTimer: number | null = null;
 
 function noiseBuffer(context: AudioContext, seconds: number, brown: boolean) {
   const buffer = context.createBuffer(1, context.sampleRate * seconds, context.sampleRate);
@@ -29,25 +42,6 @@ function loop(context: AudioContext, buffer: AudioBuffer) {
   source.loop = true;
   source.start();
   return source;
-}
-
-function chirp() {
-  if (!ctx || !master || night < 0.3) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const env = ctx.createGain();
-  osc.frequency.value = 4100 + Math.random() * 500;
-  env.gain.value = 0;
-  // Three quick pulses, like a cricket.
-  for (let p = 0; p < 3; p++) {
-    const t = now + p * 0.06;
-    env.gain.setValueAtTime(0, t);
-    env.gain.linearRampToValueAtTime(0.012 * night, t + 0.012);
-    env.gain.linearRampToValueAtTime(0, t + 0.04);
-  }
-  osc.connect(env).connect(master);
-  osc.start(now);
-  osc.stop(now + 0.25);
 }
 
 function build() {
@@ -93,21 +87,12 @@ export const ambientSound = {
       if (!ctx || !master) return;
       void ctx.resume();
       master.gain.setTargetAtTime(0.5, ctx.currentTime, 0.8);
-      if (cricketTimer === null) {
-        const next = () => {
-          chirp();
-          cricketTimer = window.setTimeout(next, 500 + Math.random() * 1400);
-        };
-        next();
-      }
     } catch {
       // No Web Audio (old browser): the room just stays quiet.
     }
   },
   /** Fades the sound out and pauses it. */
   stop() {
-    if (cricketTimer !== null) window.clearTimeout(cricketTimer);
-    cricketTimer = null;
     if (!ctx || !master) return;
     master.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
     const context = ctx;
@@ -115,9 +100,8 @@ export const ambientSound = {
       if (master && master.gain.value < 0.01) void context.suspend();
     }, 1500);
   },
-  /** Per-frame mix: how close the camera is to the PC (0–1) and how dark it is (0 day – 1 night). */
-  mix(pcNear: number, darkness: number) {
-    night = darkness;
-    if (ctx && pcGain) pcGain.gain.setTargetAtTime(0.09 * pcNear, ctx.currentTime, 0.2);
+  /** Per-frame mix: how far the camera is from the PC (metres). */
+  mix(pcDistance: number) {
+    if (ctx && pcGain) pcGain.gain.setTargetAtTime(pcVolume(pcDistance), ctx.currentTime, 0.2);
   },
 };
