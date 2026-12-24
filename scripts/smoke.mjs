@@ -44,7 +44,7 @@ await page.waitForFunction(() => window.__layoutCheck && window.__gl, null, { ti
 // The avatar (a large VRM) arrives after the room: wait for it, or its textures would
 // look like a memory leak between the two samples below.
 await page
-  .waitForFunction(() => { let skinned = false; window.__scene?.traverse((o) => { if (o.isSkinnedMesh) skinned = true; }); return skinned; }, null, { timeout: 180_000 })
+  .waitForFunction(() => { let skinned = false; window.__scene?.traverse((o) => { if (o.isSkinnedMesh && o.name !== "cat") skinned = true; }); return skinned; }, null, { timeout: 180_000 })
   .catch(() => problems.push("avatar never loaded (no skinned mesh after 3 min)"));
 await page.waitForTimeout(5000);
 const loadSeconds = ((Date.now() - t0) / 1000).toFixed(1);

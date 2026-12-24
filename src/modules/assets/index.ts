@@ -13,6 +13,7 @@ export type { AssetAction, AssetOptions, AssetCategory, AssetDefinition, AssetPr
 export { DESK, MOUSE } from "./catalog/desk";
 export { leafCurve, Notebook, NOTEBOOK, RISE, type NotebookState } from "./catalog/notebook";
 export { Barbell, Dumbbell } from "./catalog/gym/ui/parts";
+export { CAT_COATS, CatModel, type CatCoat, type CatMotion } from "./catalog/cat";
 export { DUMBBELL_WEIGHTS } from "./catalog/gym/ui/DumbbellRack";
 export * as chess from "./catalog/chess/public";
 export type { Color as ChessColor } from "./catalog/chess/lib/rules";
