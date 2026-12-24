@@ -1,33 +1,28 @@
 "use client";
 
-/** Open walnut bookshelf (metres). Origin = floor under the middle of its back; shelves face +Z. */
-export const SHELF = {
-  width: 0.9,
-  height: 1.8,
-  depth: 0.32,
-  board: 0.022,
-  /** Height of the top face of each shelf board, bottom to top. */
-  levels: [0.06, 0.46, 0.86, 1.26],
-} as const;
+import * as THREE from "three";
+import { createWoodTexture, palette, useDisposable } from "@/shared/three";
+import { createShelfBrass, createShelfWood } from "../lib/geometry";
 
-const WALNUT = { color: "#5a3b26", roughness: 0.55, metalness: 0.05 } as const;
+const LIFT = new THREE.Color(1.45, 1.4, 1.35);
 
-/** Open bookshelf in walnut to match the wardrobe: two sides, a back, four shelves and a top. */
+/**
+ * Walnut bookcase: crown moulding, planked back, three open shelves and a cupboard
+ * underneath. Two meshes in all; the books are put on it by whoever places it.
+ */
 export function Bookshelf() {
-  const { width: W, height: H, depth: D, board: B, levels } = SHELF;
-  const box = (key: string, size: [number, number, number], position: [number, number, number]) => (
-    <mesh key={key} position={position} castShadow receiveShadow>
-      <boxGeometry args={size} />
-      <meshStandardMaterial {...WALNUT} />
-    </mesh>
-  );
+  const wood = useDisposable(createShelfWood);
+  const brass = useDisposable(createShelfBrass);
+  const grain = useDisposable(() => createWoodTexture({ base: palette.walnut, grain: palette.walnutGrain, seed: 12, density: 90, repeat: [1, 1] }));
   return (
     <group>
-      {box("left", [B, H, D], [-W / 2 + B / 2, H / 2, D / 2])}
-      {box("right", [B, H, D], [W / 2 - B / 2, H / 2, D / 2])}
-      {box("back", [W, H, 0.01], [0, H / 2, 0.005])}
-      {box("top", [W, B, D], [0, H - B / 2, D / 2])}
-      {levels.map((y, i) => box(`shelf${i}`, [W - B * 2, B, D - 0.01], [0, y - B / 2, D / 2 + 0.005]))}
+      <mesh geometry={wood} castShadow receiveShadow>
+        {/* Brighter than the print, with a faint glow: no lamp reaches inside the shelves. (An emissive map would cost another shader.) */}
+        <meshStandardMaterial map={grain} color={LIFT} emissive="#1c0f07" roughness={0.55} metalness={0.05} />
+      </mesh>
+      <mesh geometry={brass} castShadow>
+        <meshStandardMaterial color="#b08d4a" roughness={0.3} metalness={0.85} />
+      </mesh>
     </group>
   );
 }

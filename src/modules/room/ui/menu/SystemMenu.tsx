@@ -9,6 +9,7 @@ import { QUESTS } from "../../content/quests";
 import { isClaimable } from "../../lib/progress";
 import { useProgressStore } from "../../model/progress.store";
 import { useRoomStore } from "../../model/room.store";
+import { useShelfStore } from "../../model/shelf.store";
 import { closeSystemMenu, logOut, menuSound } from "./actions";
 import { CharacterStage } from "./CharacterStage";
 import { EquipmentPanel } from "./EquipmentPanel";
@@ -28,7 +29,8 @@ export function SystemMenu() {
   const phase = useMenuStore((s) => s.phase);
   const mode = useRoomStore((s) => s.mode);
   const entering = useRoomStore((s) => s.entering);
-  useMenuShortcuts(mode !== "waking" && !entering);
+  const reading = useShelfStore((s) => s.openId !== null);
+  useMenuShortcuts(mode !== "waking" && !entering && !reading);
 
   return (
     <>

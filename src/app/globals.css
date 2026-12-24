@@ -201,6 +201,43 @@ body {
     scrollbar-color: #4fc3ff rgba(111, 208, 255, 0.13);
   }
 }
+/* A book from the bookshelf: it comes off the shelf, opens, and its pages turn. */
+@keyframes book-turn-next {
+  to {
+    transform: rotateY(-180deg);
+  }
+}
+@keyframes book-turn-back {
+  to {
+    transform: rotateY(180deg);
+  }
+}
+@keyframes book-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-25%) translateY(6%) scale(0.72);
+  }
+  45% {
+    opacity: 1;
+    transform: translateX(-25%);
+  }
+}
+.book-turn-next {
+  animation: book-turn-next 620ms cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+.book-turn-back {
+  animation: book-turn-back 620ms cubic-bezier(0.45, 0.05, 0.35, 1) both;
+}
+.book-arrive {
+  animation: book-arrive 1150ms ease-out both;
+}
+.book-arrive .book-turn-next {
+  animation-duration: 700ms;
+  animation-delay: 450ms;
+}
+.book-reader::backdrop {
+  animation: enter-fade 350ms ease-out both;
+}
 @media (prefers-reduced-motion: reduce) {
   .sys-open,
   .sao-drop,

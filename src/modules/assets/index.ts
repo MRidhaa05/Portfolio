@@ -5,7 +5,7 @@
 export { assetRegistry, assetIds, getAsset, isAssetId, type AssetId } from "./registry";
 export { Asset } from "./ui/Asset";
 export { SIDE_TABLE_HEIGHT } from "./catalog/side-table";
-export { SHELF } from "./catalog/bookshelf";
+export { createBook, SHELF, type UvRect } from "./catalog/bookshelf";
 export { CAFE_TABLE_HEIGHT } from "./catalog/cafe-table";
 export { WALL_SPEAKER } from "./catalog/wall-speaker";
 export { MUSIC_TV } from "./catalog/wall-tv";
