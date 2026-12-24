@@ -27,12 +27,12 @@ export const MAT_HOME: { position: Vec3; yaw: number } = {
 
 /** How it's held, from your eyes (metres): looking ahead, and looking down at the floor. */
 export const MAT_HELD = {
-  ahead: { forward: 0.42, down: 0.36, tilt: 0.45 },
-  floor: { forward: 0.2, down: 0.62, tilt: 0.1 },
+  ahead: { forward: 0.46, down: 0.42, tilt: 0.4 },
+  floor: { forward: 0.27, down: 0.7, tilt: 0.1 },
 } as const;
 
 /** How far in front of you it can go (its middle, metres). */
-export const MAT_REACH = { min: 0.95, max: 2.3 } as const;
+export const MAT_REACH = { min: 1.2, max: 2.8 } as const;
 
 /** Seconds: to your hands or down to the floor, opening, folding up. */
-export const MAT_TIME = { move: 0.5, open: 2.4, fold: 1.7 } as const;
+export const MAT_TIME = { move: 0.5, open: 2.8, fold: 2 } as const;

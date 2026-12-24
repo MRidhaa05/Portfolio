@@ -77,7 +77,7 @@ export function PrayerMatCarry() {
     matHands.carrying = usePrayerMatStore.getState().phase === "carried";
     for (const [side, sign] of SIDES) {
       // Wrists at its near corners, hands flat underneath.
-      point.set(sign * (FOLDED.width / 2 + 0.01), -0.03, FOLDED.length / 2 + 0.01).applyQuaternion(quaternion).add(position).toArray(matHands[side]);
+      point.set(sign * (FOLDED.width / 2 + 0.02), -0.06, FOLDED.length / 2 - 0.04).applyQuaternion(quaternion).add(position).toArray(matHands[side]);
       point.set(-sign * 0.55, 0, -0.83).applyQuaternion(quaternion).toArray(matHands.aims[side].fingers);
       point.set(0, 1, 0).applyQuaternion(quaternion).toArray(matHands.aims[side].palm);
     }
