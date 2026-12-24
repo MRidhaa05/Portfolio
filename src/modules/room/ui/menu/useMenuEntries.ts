@@ -1,7 +1,6 @@
 "use client";
 
 import { CAT_COATS } from "@/modules/assets";
-import { MUSIC, useMusicStore } from "@/modules/music";
 import { TIME_OF_DAY, TIMES_OF_DAY } from "../../config/timeOfDay";
 import { TRAVEL_SPOTS } from "../../content/menu";
 import { useCatStore } from "../../model/cat.store";
@@ -10,6 +9,7 @@ import { useMenuStore, type MenuCategory } from "../../model/menu.store";
 import { useRoomStore } from "../../model/room.store";
 import { closeSystemMenu, travelToItem, travelToPage } from "./actions";
 import type { IconName } from "./MenuIcon";
+import { useMusicEntries } from "./useMusicEntries";
 
 /** One row in a sub-menu. */
 export interface MenuEntry {
@@ -23,6 +23,8 @@ export interface MenuEntry {
   active?: boolean;
   /** Colour dots on the right (outfit colours, music theme). */
   swatches?: string[];
+  /** Swaps the list for another one (e.g. an artist's songs) instead of doing something. */
+  opens?: boolean;
   onSelect: () => void;
 }
 
@@ -44,9 +46,7 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
   const live = useEnvironmentStore((s) => s.live);
   const setTime = useEnvironmentStore((s) => s.setTime);
   const setLive = useEnvironmentStore((s) => s.setLive);
-  const channelId = useMusicStore((s) => s.channelId);
-  const playing = useMusicStore((s) => s.playing);
-  const tune = useMusicStore((s) => s.tune);
+  const music = useMusicEntries();
   const sounds = useMenuStore((s) => s.sounds);
   const ambient = useMenuStore((s) => s.ambient);
   const setAmbient = useMenuStore((s) => s.setAmbient);
@@ -116,19 +116,7 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
         },
       ];
     case "music":
-      return [
-        ...MUSIC.map((channel) => ({
-          id: channel.id,
-          label: channel.name,
-          sub: channel.subtitle,
-          icon: "note" as const,
-          hint: channel.spotify ? `Play ${channel.name} on the music TV.` : `Tune the music TV to ${channel.name} (add a Spotify link to hear it).`,
-          active: playing && channel.id === channelId,
-          swatches: [channel.theme.accent],
-          onSelect: () => tune(channel.id),
-        })),
-        { id: "wall", label: "Go to the music wall", icon: "pin", hint: "Teleport to the TV.", onSelect: () => travelToItem("music-tv") },
-      ];
+      return music;
     case "settings":
       return [
         {

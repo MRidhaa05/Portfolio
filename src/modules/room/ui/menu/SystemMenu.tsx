@@ -66,6 +66,8 @@ function MenuOverlay({ closing }: { closing: boolean }) {
   const pick = (entry: MenuEntry) => {
     menuSound("select");
     entry.onSelect();
+    // A new list starts at its top.
+    if (entry.opens) requestAnimationFrame(() => focusIn(list.current, "first"));
   };
 
   const focusIn = (container: HTMLElement | null, index: number | "first") => {
@@ -203,7 +205,7 @@ function EntryList({ entries, label, onPick, onHover }: { entries: MenuEntry[]; 
           role="menuitem"
           aria-current={entry.active || undefined}
           className={`${saoRow} sao-slide-right shrink-0 ${entry.active ? saoRowActive : ""}`}
-          style={{ animationDelay: `${40 + i * 25}ms` }}
+          style={{ animationDelay: `${40 + Math.min(i, 12) * 25}ms` }}
           onClick={() => onPick(entry)}
           onMouseEnter={() => {
             onHover(entry.id);
