@@ -92,6 +92,7 @@ export const MODEL_CREDITS: ModelCredit[] = [
     changes: "one cat with the three coats, resized, simplified, re-rigged, animations added, textures made smaller",
   },
   { id: "quaternius", title: "Light Floor, Light Desk, Night Stand and Curtains Double", author: "Quaternius", license: "CC0", ...office, changes: "resized, recoloured, curtains split into two panels" },
+  { id: "armchair", title: "Modern Arm Chair 01", author: "Vibrant Nordic", license: "CC0", source: "Poly Haven", url: "https://polyhaven.com/a/modern_arm_chair_01", changes: "resized, simplified, leather and wood recoloured, textures packed into one" },
   { id: "rugRound", title: "Rug Round", author: "Kenney", license: "CC0", ...office, changes: "resized, recoloured" },
 ];
 

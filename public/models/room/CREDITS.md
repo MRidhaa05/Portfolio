@@ -23,6 +23,7 @@ https://creativecommons.org/licenses/by/3.0/ (unless the row says otherwise).
 | desk-lamp.glb | Light Desk by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized |
 | nightstand.glb | Night Stand by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized, recoloured |
 | curtains.glb | Curtains Double by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | split into two panels, recoloured |
+| armchair.glb | "Modern Arm Chair 01" by Vibrant Nordic [CC0](https://creativecommons.org/publicdomain/zero/1.0/) via Poly Haven (https://polyhaven.com/a/modern_arm_chair_01) | resized, simplified, leather and wood recoloured, textures packed into one |
 | rug-round.glb | Rug Round by Kenney [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized, recoloured |
 
 Note: the closet file used here is "Closet" (poly.pizza/m/5uOaA1DxHrq), not "Closet and
