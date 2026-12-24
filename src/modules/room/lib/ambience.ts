@@ -18,6 +18,7 @@ export interface Ambience {
   environment: number;
   background: THREE.Color;
   lamps: number;
+  screen: number;
   ceiling: number;
   ceilingGlow: number;
   skyTop: THREE.Color;
@@ -42,6 +43,7 @@ function fromPreset(p: TimePreset): Ambience {
     environment: p.environment,
     background: new THREE.Color(p.background),
     lamps: p.lamps,
+    screen: p.screen,
     ceiling: p.ceiling,
     ceilingGlow: p.ceilingGlow,
     skyTop: new THREE.Color(p.sky.top),
@@ -61,7 +63,7 @@ const targets = Object.fromEntries(
 /** Live values (start on the default afternoon). */
 export const ambience: Ambience = fromPreset(TIME_OF_DAY.afternoon);
 
-const NUMBERS = ["sunIntensity", "hemiIntensity", "keyIntensity", "environment", "lamps", "ceiling", "ceilingGlow", "discSize", "stars", "cityLights"] as const;
+const NUMBERS = ["sunIntensity", "hemiIntensity", "keyIntensity", "environment", "lamps", "screen", "ceiling", "ceilingGlow", "discSize", "stars", "cityLights"] as const;
 const COLORS = ["sunColor", "hemiSky", "hemiGround", "keyColor", "background", "skyTop", "skyHorizon", "skyCity", "skyDisc"] as const;
 
 /** Move the live values a step towards `time`. `t` = blend amount for this frame (1 = snap). */

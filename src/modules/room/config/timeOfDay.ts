@@ -22,9 +22,11 @@ export interface TimePreset {
   environment: number;
   /** Colour around the room in the overview (and its fog). */
   background: string;
-  /** Lamps (floor lamp, bedside lamp) and the ceiling light. 0 = off, 1 = fully on. */
+  /** Lamps (floor lamp, bedside lamp) and the ceiling lights: only on at night. 0 = off, 1 = fully on. */
   lamps: number;
   ceiling: number;
+  /** The monitor's glow on the desk, which starts to show at sunset. */
+  screen: number;
   /** How much the ceiling lights itself (it's lit from below by nothing else). */
   ceilingGlow: number;
   /** What you see through the window. */
@@ -53,6 +55,7 @@ export const TIME_OF_DAY: Record<TimeOfDay, TimePreset> = {
     background: "#e6e5e3",
     lamps: 0,
     ceiling: 0,
+    screen: 0,
     ceilingGlow: 0.6,
     sky: { top: "#86b9e6", horizon: "#fbe2c6", city: "#a7a9b8", disc: "#fff2d6", discSize: 0.05, stars: 0, cityLights: 0 },
   },
@@ -66,6 +69,7 @@ export const TIME_OF_DAY: Record<TimeOfDay, TimePreset> = {
     background: "#ece7df",
     lamps: 0,
     ceiling: 0,
+    screen: 0,
     ceilingGlow: 0.7,
     sky: { top: "#4f93dc", horizon: "#cfe5f6", city: "#9aa6b5", disc: "#fffaf0", discSize: 0.045, stars: 0, cityLights: 0 },
   },
@@ -77,8 +81,9 @@ export const TIME_OF_DAY: Record<TimeOfDay, TimePreset> = {
     key: { color: "#ffcfae", intensity: 0.42 },
     environment: 0.6,
     background: "#d9c2b5",
-    lamps: 0.55,
+    lamps: 0,
     ceiling: 0,
+    screen: 0.55,
     ceilingGlow: 0.35,
     sky: { top: "#35407e", horizon: "#ff8f4d", city: "#3a2b3a", disc: "#ffd27a", discSize: 0.07, stars: 0.15, cityLights: 0.45 },
   },
@@ -92,6 +97,7 @@ export const TIME_OF_DAY: Record<TimeOfDay, TimePreset> = {
     background: "#161923",
     lamps: 1,
     ceiling: 1,
+    screen: 1,
     ceilingGlow: 0.12,
     sky: { top: "#03050c", horizon: "#172140", city: "#0b0d16", disc: "#e9eeff", discSize: 0.035, stars: 1, cityLights: 1 },
   },
