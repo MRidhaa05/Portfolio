@@ -3,6 +3,7 @@ import { DeadliftPlatform, PLATFORM } from "./ui/DeadliftPlatform";
 import { DumbbellRack, RACK } from "./ui/DumbbellRack";
 import { GYM_FLOOR, GymFloor } from "./ui/GymFloor";
 import { WeightBench } from "./ui/WeightBench";
+import { PLATE_TREE, PlateTree } from "./ui/PlateTree";
 
 export const gymFloorAsset: AssetDefinition = {
   name: "Gym flooring",
@@ -46,4 +47,14 @@ export const deadliftPlatformAsset: AssetDefinition = {
   action: "Deadlift (mash Space)",
   hint: "Deadlift platform — loaded and ready",
   Component: DeadliftPlatform,
+};
+
+export const plateTreeAsset: AssetDefinition = {
+  name: "Plate tree",
+  category: "sports",
+  description: "Steel plate tree with colour-coded bumper plates (25 kg red, 20 blue, 15 yellow, 10 green) and change plates.",
+  size: [PLATE_TREE.width, PLATE_TREE.height, PLATE_TREE.depth],
+  viewpoint: { camera: [1.3, 1.3, 1.5], target: [0, 0.6, 0] },
+  focusable: false,
+  Component: PlateTree,
 };

@@ -2,8 +2,7 @@
 
 Models in this folder, where they came from and their licences. CC-BY models must be
 credited wherever the site is shown publicly. They're kept here and in
-`src/shared/config/credits.ts` (not displayed in the app while the site is personal; if you
-publish it, show them on a credits page). Licence: CC BY 3.0,
+`src/shared/config/credits.ts`, which the `/credits` page shows (linked from the notebook). Licence: CC BY 3.0,
 https://creativecommons.org/licenses/by/3.0/ (unless the row says otherwise).
 
 | File | Attribution | Changes made |
@@ -15,21 +14,23 @@ https://creativecommons.org/licenses/by/3.0/ (unless the row says otherwise).
 | mirror.glb (no longer used — replaced by a hand-built mirror) | Mirror by Zsky [CC-BY] via Poly Pizza (https://poly.pizza/m/fQZYQYysyU) | recoloured, live reflection added |
 | closet.glb | Closet by Poly by Google [CC-BY] via Poly Pizza (https://poly.pizza/m/5uOaA1DxHrq) | resized, doors re-hinged, wood finish and handles added |
 | chess-set.glb | "A Beautiful Game" — original model by Moeen Sayed and Mujtaba Sayed for SideFX, © 2020 Academy Software Foundation (MaterialX Project), glTF conversion © 2022 Ed Mackey. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Khronos glTF Sample Assets (https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ABeautifulGame) | resized, textures shrunk to 1024 px WebP, meshes simplified and meshopt-compressed, pawn-top glass made non-transmissive |
-| standing-desk.glb | Standing Desk — TODO: author (Office Pack) | lowered to sitting height, parts hidden, recoloured |
-| chair.glb | Chair — TODO: author (Office Pack) | resized, recoloured |
-| plant-snake.glb | Houseplant — TODO: author (Office Pack) | resized |
-| plant-aloe.glb | Plant - White Pot — TODO: author (Office Pack) | resized |
-| floor-lamp.glb | Light Floor — TODO: author (Office Pack) | resized |
-| desk-lamp.glb | Light Desk — TODO: author (Office Pack) | resized |
-| nightstand.glb | Night Stand — TODO: author (Office Pack) | resized, recoloured |
-| curtains.glb | Curtains Double — TODO: author (Office Pack) | split into two panels, recoloured |
-| rug-round.glb | Rug Round — TODO: author (Office Pack) | resized, recoloured |
+| chess-heirloom.glb | "Chess Set" by Riley Queen [CC0](https://creativecommons.org/publicdomain/zero/1.0/) via Poly Haven (https://polyhaven.com/a/chess_set) | one of each piece kept, resized, repacked with two WebP textures |
+| dualsense.glb | "Playstation 5 Dualsense" by AHarmlessPotato (https://sketchfab.com/AHarmlessPotato) [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Sketchfab (https://sketchfab.com/3d-models/playstation-5-dualsense-878c1f882808477ab81c2fe86d5a3936) | resized, meshes simplified, textures shrunk to WebP |
+| cat.glb, cat-calico.webp, cat-white.webp, cat-black.webp | "Chonky Cat Trio" by Kanna-Nakajima (https://sketchfab.com/Kanna-nakajima) [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Sketchfab (https://sketchfab.com/3d-models/chonky-cat-trio-d9a2d94179384803af7456d633283496) | one cat with the three coats, resized, simplified, re-rigged, animations added, textures shrunk to WebP |
+| standing-desk.glb | Standing Desk by dook [CC-BY] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | lowered to sitting height, parts hidden, recoloured |
+| chair.glb | Chair by CMHT Oculus [CC-BY] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized, recoloured |
+| floor-lamp.glb | Light Floor by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized |
+| desk-lamp.glb | Light Desk by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized |
+| nightstand.glb | Night Stand by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized, recoloured |
+| curtains.glb | Curtains Double by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | split into two panels, recoloured |
+| rug-round.glb | Rug Round by Kenney [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized, recoloured |
 
 Note: the closet file used here is "Closet" (poly.pizza/m/5uOaA1DxHrq), not "Closet and
 hangers" (poly.pizza/m/9FKvokOUSIp) — same author and licence, different model.
 
 ## Added 15 Dec 2026 (supplied by the owner, converted to GLB)
-- gaming-pc.glb — the tower from "gaming_desktop_pc.glb" (Sketchfab download; check its page for author and licence).
+- custom-pc.glb — "Custom Gaming PC" by Yolala1232 (https://sketchfab.com/Yolala1232), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Sketchfab (https://sketchfab.com/3d-models/custom-gaming-pc-1a24273417534f69afa0f7c62b643ffc). Changes: case recoloured black, power supply relabelled, desk left out, graphics card and fans replaced, resized, simplified, textures packed into one. (Replaced gaming-pc.glb on 23 Dec 2026.)
+- custom-pc.glb (graphics card) — "XFX Mercury AMD Radeon RX 9060 XT White" by Maayan080 (https://sketchfab.com/Maayan080), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Sketchfab (https://sketchfab.com/3d-models/xfx-mercury-amd-radeon-rx-9060-xt-white-bf7189f898f04cd9959d6a144fa3b965). Changes: recoloured black, model name added to the side, simplified, fitted inside the PC.
 - mouse-g502.glb — "Logitech G502 gaming mouse", Blend Swap #81100, CC0 1.0.
-- monitor-wide.glb — "Wide Monitor Model 1" (.blend; check its source for author and licence).
-- keyboard-skiller.glb — "Sharkoon Skiller Mech Keyboard illuminated" (.blend; check its source for author and licence).
+- monitor-wide.glb — "Wide Monitor Model 1" by Hexalore, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Blend Swap (https://www.blendswap.com/blend/28838). Changes: converted to glTF, resized, own picture on the screen.
+- keyboard-skiller.glb — "Sharkoon Skiller Mech Keyboard (illuminated)" by Wind Kanter, CC0 1.0, via Blend Swap (https://www.blendswap.com/blend/25350).

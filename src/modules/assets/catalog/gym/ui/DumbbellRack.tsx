@@ -1,6 +1,9 @@
 "use client";
 
 import { RoundedBox } from "@react-three/drei";
+import { useLayoutEffect, useRef } from "react";
+import type * as THREE from "three";
+import { mergeStatic } from "@/shared/three";
 import { dumbbellSize } from "../lib/dumbbell";
 import { Dumbbell, IRON } from "./parts";
 
@@ -31,12 +34,15 @@ function tierLayout(kgs: number[]) {
  * twin rails (light ones on top, heavy ones below), in a black steel A-frame.
  */
 export function DumbbellRack() {
+  // Dozens of small static parts: bake them into a handful of draw calls once built.
+  const root = useRef<THREE.Group>(null);
+  useLayoutEffect(() => (root.current ? mergeStatic(root.current) : undefined), []);
   const tiers = [
     { y: 0.78, z: -0.07, kgs: DUMBBELL_WEIGHTS.slice(0, 5) },
     { y: 0.4, z: 0.08, kgs: DUMBBELL_WEIGHTS.slice(5) },
   ];
   return (
-    <group>
+    <group ref={root}>
       {/* A-frame ends */}
       {[-1, 1].map((s) => (
         <group key={s} position-x={s * (RACK.width / 2 - 0.03)}>

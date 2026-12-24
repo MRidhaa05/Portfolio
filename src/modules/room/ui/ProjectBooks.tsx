@@ -8,6 +8,7 @@ import { SHELF } from "@/modules/assets";
 import { projects, type Project } from "@/modules/portfolio";
 import { createCanvasTexture, isTap, useDisposable, useHoverCursor } from "@/shared/three";
 import { roomLayout } from "../config/layout";
+import { useProgressStore } from "../model/progress.store";
 import { useRoomStore } from "../model/room.store";
 
 const SHELF_ID = "bookshelf";
@@ -150,13 +151,17 @@ export function ProjectBooks() {
   const active = useRoomStore((s) => s.focusedId === SHELF_ID && s.entering === null);
   const [open, setOpen] = useState<Project | null>(null);
   const fillerGeometry = useDisposable(() => new THREE.BoxGeometry(1, 1, SPINE_DEPTH));
+  const openBook = (project: Project) => {
+    setOpen(project);
+    useProgressStore.getState().record("open-project");
+  };
   if (!item) return null;
 
   const start = -((projects.length - 1) * 0.056) / 2;
   return (
     <group position={item.position} rotation={item.rotation ?? [0, 0, 0]}>
       {projects.map((project, i) => (
-        <ProjectBook key={project.title} project={project} index={i} x={start + i * 0.056} active={active} onOpen={setOpen} />
+        <ProjectBook key={project.title} project={project} index={i} x={start + i * 0.056} active={active} onOpen={openBook} />
       ))}
       {FILLERS.map((b, i) => (
         <mesh

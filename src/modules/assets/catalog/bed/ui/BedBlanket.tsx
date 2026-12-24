@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { createCanvasTexture, useDisposable } from "@/shared/three";
-import { Cloth, type ClothBox, type ClothCapsule } from "../lib/cloth";
+import { Cloth, layOver, type ClothBox, type ClothCapsule } from "../lib/cloth";
 import { DUVET, layDuvet, paintQuilt, SEGMENTS } from "./Bed";
 
 const NX = SEGMENTS.across + 1;
@@ -52,6 +52,96 @@ function flatDuvet(target: Float32Array) {
   }
 }
 
+/**
+ * Making the bed (optional, after you're up): the duvet is straightened out — lifted
+ * and laid flat, reaching the pillows with the top folded back — then each corner's
+ * overhang is tucked under the mattress. Corners, bed space: 0 foot −Z, 1 foot +Z,
+ * 2 head −Z, 3 head +Z.
+ */
+export interface BedMaking {
+  spread: boolean;
+  tucked: readonly boolean[];
+}
+const MADE_COVER = 1.6;
+export const BED_CORNERS: readonly { x: number; z: number }[] = [
+  { x: DUVET.foot, z: -DUVET.halfWidth },
+  { x: DUVET.foot, z: DUVET.halfWidth },
+  { x: DUVET.foot - MADE_COVER, z: -DUVET.halfWidth },
+  { x: DUVET.foot - MADE_COVER, z: DUVET.halfWidth },
+];
+const SPREAD_TIME = 1.1;
+const TUCK_TIME = 0.45;
+/**
+ * How far along the side (and across the foot) a tuck pulls the overhang in, from its
+ * corner: all of it out to `full`, fading out by `full + fade` — so with both corners
+ * on a side tucked, the whole side is.
+ */
+const TUCK_REACH = { along: { full: 0.85, fade: 0.4 }, across: { full: 0.8, fade: 0.4 } } as const;
+const reach = (d: number, r: { full: number; fade: number }) => 1 - smooth(clamp01((d - r.full) / r.fade));
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+
+let madeShape: Float32Array | null = null;
+/** The neatly made duvet (computed once). */
+function made() {
+  if (!madeShape) {
+    madeShape = new Float32Array(NX * NY * 3);
+    layDuvet(madeShape, 0, 0, MADE_COVER);
+  }
+  return madeShape;
+}
+
+/** Writes the duvet part-way from `from` to made, with each corner tucked by `tuck[c]` (0–1). */
+function makingShape(out: Float32Array, from: Float32Array, spread: number, tuck: readonly number[]) {
+  const target = made();
+  const e = smooth(spread);
+  const lift = Math.sin(Math.PI * e) * 0.35; // flicked up into the air, then laid down
+  const { halfWidth: w, top, foot } = DUVET;
+  for (let v = 0; v < out.length; v += 3) {
+    let x = from[v] + (target[v] - from[v]) * e;
+    let y = from[v + 1] + (target[v + 1] - from[v + 1]) * e + lift;
+    let z = from[v + 2] + (target[v + 2] - from[v + 2]) * e;
+    // The folded-over top lies on the rest of the duvet, so it is tucked outside it.
+    const folded = Math.floor(v / 3 / NX) * SPACING_Y - DUVET.footDrop > MADE_COVER;
+    for (let c = 0; c < 4; c++) {
+      const { x: cx, z: cz } = BED_CORNERS[c];
+      const side = Math.sign(cz);
+      // Only this corner's side (the centre line, z = 0, counts as the +Z side: with
+      // Math.sign it belonged to neither, so it was never tucked and hung out as a flap).
+      if ((z < 0 ? -1 : 1) !== side || y > top + (folded ? DUVET.fold : 0) + 0.01) continue;
+      const u = smooth(clamp01(tuck[c]));
+      // Untucked, the overhang near a corner hangs loose — longer, flared out and wavy;
+      // tucked, it's pulled tight into the gap between the mattress and the frame.
+      const loose = e * (1 - u);
+      if (Math.abs(z) > w - 0.02) {
+        const near = reach(Math.abs(x - cx), TUCK_REACH.along);
+        const hang = top - y; // how far down the side this point is
+        z += side * near * loose * (0.05 + 0.05 * Math.sin(x * 23)) * clamp01(hang / 0.2);
+        y -= near * loose * 0.1 * clamp01(hang / 0.2);
+        const k = u * near;
+        // the overhang is pushed down into the gap between the mattress and the side rail,
+        // so it ends neatly at the rail instead of hanging loose
+        z += (side * Math.min(Math.abs(z), folded ? 0.915 : 0.9) - z) * k;
+        y += (Math.max(y, folded ? 0.46 : 0.2) - y) * k;
+      }
+      if (c < 2 && x > foot - 0.01) {
+        const near = reach(w - Math.abs(z), TUCK_REACH.across);
+        x += near * loose * 0.05;
+        y -= near * loose * 0.06;
+        const k = u * near;
+        // pulled down over the mattress end and pushed in behind the footboard: the drop
+        // is stretched downwards (the top edge stays put, the hem ends well below the top of
+        // the footboard), so no mattress shows between them, even looking down from above.
+        const down = top - y;
+        x += (Math.min(x, 0.985) - x) * k;
+        y = Math.max(0.17, y - (down * 1.6 + 0.25 * smooth(clamp01((down - 0.03) / 0.04))) * k);
+      }
+    }
+    out[v] = x;
+    out[v + 1] = y;
+    out[v + 2] = z;
+  }
+}
+
 /** Seconds the throw-back takes at most (it follows `progress`, but never jumps). */
 const THROW_RATE = 1.25;
 const smooth = (x: number) => x * x * (3 - 2 * x);
@@ -86,9 +176,13 @@ function advance(s: Sim, target: number, under: ClothCapsule[], dt: number) {
     const e = smooth(s.done);
     for (let i = 0; i < NX; i++) {
       const k = i * 3;
-      const x = s.from[k] + (0.45 - s.from[k]) * e;
-      const y = s.from[k + 1] + (0.7 - s.from[k + 1]) * e + Math.sin(Math.PI * e) * 0.42;
-      const z = s.from[k + 2] * (1 - 0.1 * e);
+      // Thrown off in a hurry: skewed (one side lands further down the bed than the
+      // other) and pushed a little to one side, so the bed is obviously slept in — but
+      // never far enough to slide off onto the floor.
+      const across = i / (NX - 1);
+      const x = s.from[k] + (0.08 + 0.62 * across - s.from[k]) * e;
+      const y = s.from[k + 1] + (0.7 - s.from[k + 1]) * e + Math.sin(Math.PI * e) * (0.32 + 0.2 * across);
+      const z = s.from[k + 2] * (1 - 0.15 * e) + 0.18 * e;
       cloth.pin((NY - 1) * NX + i, [x, y, z]);
     }
     if (s.done >= 1 && target >= 1) {
@@ -116,10 +210,12 @@ function advance(s: Sim, target: number, under: ClothCapsule[], dt: number) {
  * is grabbed and thrown back towards the foot, where it folds over onto itself. It
  * simulates only while something is moving, then rests.
  */
-export function BedBlanket({ progress, bodies = [] }: { progress: number; bodies?: ClothCapsule[] }) {
+export function BedBlanket({ progress, bodies = [], making }: { progress: number; bodies?: ClothCapsule[]; making?: BedMaking }) {
   const mesh = useRef<THREE.Mesh>(null);
   const sim = useRef<Sim | null>(null);
-  const input = useRef({ progress, bodies });
+  const input = useRef({ progress, bodies, making });
+  /** Bed-making animation: the messy shape it started from, and how far each step has got. */
+  const tidy = useRef<{ from: Float32Array; shape: Float32Array; spread: number; tuck: number[] } | null>(null);
   const geometry = useDisposable(() => {
     const g = new THREE.BufferGeometry();
     g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(NX * NY * 3), 3));
@@ -147,9 +243,9 @@ export function BedBlanket({ progress, bodies = [] }: { progress: number; bodies
   });
 
   useEffect(() => {
-    input.current = { progress, bodies };
+    input.current = { progress, bodies, making };
     if (sim.current) sim.current.awake = true;
-  }, [progress, bodies]);
+  }, [progress, bodies, making]);
 
   const show = (shape: Cloth | Float32Array) => {
     const g = mesh.current?.geometry;
@@ -173,7 +269,9 @@ export function BedBlanket({ progress, bodies = [] }: { progress: number; bodies
     cloth.setPositions(start);
     for (let i = 0; i < cloth.count; i++) cloth.pin(i, null);
     sim.current = { cloth, done: 0, from: null, awake: true, still: 0, prepping: up ? "up" : "asleep", steps: 0 };
+    tidy.current = null;
     layDuvet(start, up ? 1 : 0, 0.25);
+    if (!up) layOver(start, input.current.bodies);
     show(start);
   };
 
@@ -210,6 +308,33 @@ export function BedBlanket({ progress, bodies = [] }: { progress: number; bodies
     }
     // Back in bed (e.g. logged out): start again under the covers.
     if (target < 0.02 && s.done > 0.5) return reset(false);
+    // Making the bed: animated straight to the made shape, no cloth simulation needed.
+    const how = input.current.making;
+    if (how?.spread) {
+      if (!tidy.current) {
+        tidy.current = { from: s.cloth.pos.slice(), shape: new Float32Array(s.cloth.pos.length), spread: 0, tuck: [0, 0, 0, 0] };
+        s.awake = false;
+      }
+      const t = tidy.current;
+      const dt = Math.min(delta, 0.05);
+      let moved = false;
+      if (t.spread < 1) {
+        t.spread = Math.min(1, t.spread + dt / SPREAD_TIME);
+        moved = true;
+      }
+      for (let c = 0; c < 4; c++) {
+        const want = how.tucked[c] && t.spread >= 1 ? 1 : 0;
+        if (t.tuck[c] !== want) {
+          t.tuck[c] = want > t.tuck[c] ? Math.min(1, t.tuck[c] + dt / TUCK_TIME) : Math.max(0, t.tuck[c] - dt / TUCK_TIME);
+          moved = true;
+        }
+      }
+      if (moved) {
+        makingShape(t.shape, t.from, t.spread, t.tuck);
+        show(t.shape);
+      }
+      return;
+    }
     const wasAwake = s.awake;
     advance(s, target, under, Math.min(delta, 0.05));
     if (wasAwake || s.awake) show(s.cloth);

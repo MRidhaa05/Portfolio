@@ -1,6 +1,7 @@
 "use client";
 
 import { lazy, type RefObject } from "react";
+import type { Vector3 } from "three";
 import type { AvatarHands, AvatarMotion, AvatarPosture, AvatarReach, AvatarView, AvatarLift } from "../model/types";
 import { AvatarSlot } from "./AvatarSlot";
 
@@ -10,12 +11,18 @@ const VrmAvatar = lazy(() => import("./VrmAvatar").then((m) => ({ default: m.Vrm
 export interface AvatarProps {
   view?: AvatarView;
   motion?: RefObject<AvatarMotion | null>;
-  /** Right-hand reach gesture (e.g. moving a chess piece). */
+  /** Something for the right hand to pick up and put down (e.g. a chess piece). */
   reach?: AvatarReach | null;
   /** Standing (default) or sitting on a chair. */
   posture?: AvatarPosture;
   /** Where to rest the hands (world space), e.g. on a keyboard and mouse. */
   hands?: AvatarHands | null;
+  /** Shoes off for now, whatever the outfit (in bed). */
+  barefoot?: boolean;
+  /** Height of what the feet rest on while seated (world metres), e.g. a rug. */
+  floor?: number;
+  /** World point to look at, read every frame. */
+  gaze?: RefObject<Vector3 | null>;
   /** A deadlift in progress (read every frame; see AvatarLift). */
   lift?: RefObject<AvatarLift | null>;
 }

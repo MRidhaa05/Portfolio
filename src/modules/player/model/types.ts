@@ -42,6 +42,8 @@ export interface Interactable {
   credit?: string | null;
   /** World position the player has to look towards. */
   position: Vec3;
+  /** How close you must be (metres, along the floor); default `PLAYER.interactDistance`. */
+  range?: number;
 }
 
 export interface PlayerSpawn {

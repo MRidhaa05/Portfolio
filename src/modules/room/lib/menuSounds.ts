@@ -3,7 +3,7 @@
  * The audio context starts on the first menu interaction, which is always a
  * user gesture, so browsers allow it.
  */
-export type MenuSound = "open" | "close" | "select" | "hover" | "confirm" | "back";
+export type MenuSound = "open" | "close" | "select" | "hover" | "confirm" | "back" | "equip" | "quest" | "levelup";
 
 let context: AudioContext | null = null;
 
@@ -54,6 +54,19 @@ export function playMenuSound(sound: MenuSound) {
       break;
     case "back":
       tone(ctx, 1174.7, t, 0.08, 0.06);
+      break;
+    case "equip":
+      tone(ctx, 784, t, 0.1, 0.07, "triangle");
+      tone(ctx, 1568, t + 0.05, 0.22, 0.07);
+      break;
+    case "quest":
+      tone(ctx, 740, t, 0.5, 0.07);
+      tone(ctx, 1108.7, t + 0.1, 0.5, 0.07);
+      tone(ctx, 2217.5, t + 0.1, 0.35, 0.02, "triangle");
+      break;
+    case "levelup":
+      [523.3, 659.3, 784, 1046.5, 1318.5].forEach((f, i) => tone(ctx, f, t + i * 0.09, 0.5, 0.08));
+      tone(ctx, 2093, t + 0.45, 0.8, 0.03, "triangle");
       break;
     case "confirm":
       tone(ctx, 1046.5, t, 0.14, 0.08);

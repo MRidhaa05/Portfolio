@@ -6,15 +6,12 @@ export const PC_SPECS = {
   storage: "External hard drive (on top)",
 } as const;
 
-/**
- * Case, metres, sized around the downloaded build. Origin = floor under the case
- * centre; glass side +X.
- */
-export const CASE = { width: 0.27, height: 0.485, depth: 0.57, panel: 0.006, feet: 0.008 } as const;
+/** The case, metres (measured from the model). Origin = floor under its centre; glass side +X, front -Z. */
+export const CASE = { width: 0.225, height: 0.49, depth: 0.488 } as const;
 
 /**
- * The downloaded build (public/models/room/gaming-pc.glb, the tower from
- * "gaming_desktop_pc.glb", scaled to 0.47 m tall). In the file its glass side faces
- * +Z and its front +X; a quarter turn puts the glass on +X.
+ * The whole tower: "Custom Gaming PC" from Sketchfab (see CREDITS.md), made light enough for
+ * the room, with the case in black, the power supply relabelled "750W TUF GAMING" and a black
+ * Radeon RX 9060 XT (a model of its own) in place of its graphics card.
  */
-export const PC_MODEL = { file: "gaming-pc.glb", rotationY: Math.PI / 2 } as const;
+export const PC_MODEL = "custom-pc.glb";

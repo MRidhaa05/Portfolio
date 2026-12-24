@@ -1,3 +1,4 @@
+import type { AvatarHands } from "@/modules/avatar";
 import type { AssetId, AssetOptions, Viewpoint } from "@/modules/assets";
 import type { Vec3 } from "@/shared/three";
 
@@ -38,6 +39,10 @@ export interface ItemStation {
   exitDistance?: number;
   /** How high the floor is where you stand (metres), e.g. on a lifting platform. */
   elevation?: number;
+  /** Height of what your feet rest on while seated there (metres), e.g. a rug. */
+  floor?: number;
   /** Where the wrists rest while using it (e.g. keyboard and mouse). */
-  hands?: { left?: Vec3; right?: Vec3 };
+  hands?: AvatarHands;
+  /** Where you end up when you leave, if not behind the station: floor point (you face the item). */
+  exit?: Vec3;
 }

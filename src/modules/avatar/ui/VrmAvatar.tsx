@@ -1,12 +1,12 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState, type RefObject } from "react";
-import { Object3D, type DirectionalLight } from "three";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { Object3D, type DirectionalLight, type Vector3 } from "three";
 import { AVATAR, AVATAR_EYES } from "../config/avatar";
 import { createAnimator } from "../lib/pose";
-import { OUTFITS } from "../config/outfits";
 import { dressAvatar } from "../lib/customize";
+import { shoesOff } from "../lib/look";
 import { useVrm } from "../lib/useVrm";
 import { useOutfitStore } from "../model/outfit.store";
 import type { AvatarHands, AvatarMotion, AvatarPosture, AvatarReach, AvatarView, AvatarLift } from "../model/types";
@@ -21,6 +21,12 @@ export interface VrmAvatarProps {
   hands?: AvatarHands | null;
   /** A deadlift in progress (read every frame). */
   lift?: RefObject<AvatarLift | null>;
+  /** World point to look at, read every frame (null = straight ahead). */
+  gaze?: RefObject<Vector3 | null>;
+  /** Shoes off for now, whatever the outfit (in bed). */
+  barefoot?: boolean;
+  /** Height of what the feet rest on while seated (world metres), e.g. a rug. */
+  floor?: number;
   /** Defaults to `AVATAR.vrmUrl`. */
   url?: string;
 }
@@ -30,7 +36,7 @@ export interface VrmAvatarProps {
  * physics (spring bones). In first person the head is hidden from the camera.
  * Origin = between the feet, facing +Z.
  */
-export function VrmAvatar({ view = "thirdPerson", posture = "standing", hands = null, motion, reach = null, lift, url }: VrmAvatarProps) {
+export function VrmAvatar({ view = "thirdPerson", posture = "standing", hands = null, motion, reach = null, lift, gaze, barefoot = false, floor = 0, url }: VrmAvatarProps) {
   const vrm = useVrm(url);
   const getThree = useThree((s) => s.get);
   const blink = useRef({ next: 2, t: -1 });
@@ -62,12 +68,23 @@ export function VrmAvatar({ view = "thirdPerson", posture = "standing", hands = 
     });
   }, [vrm, getThree, view]);
 
-  // Wardrobe: dye the clothes whenever the outfit changes.
-  const outfitId = useOutfitStore((s) => s.outfitId);
+  // Wardrobe: repaint the clothes whenever the look changes. Before the next frame is drawn,
+  // so the shoes never flash up in bed.
+  const look = useOutfitStore((s) => s.look);
+  useLayoutEffect(() => dressAvatar(vrm, barefoot ? shoesOff(look) : look), [vrm, look, barefoot]);
+
+  // The eyes follow what he is looking at too.
+  const [eyeTarget] = useState(() => new Object3D());
   useEffect(() => {
-    const outfit = OUTFITS.find((o) => o.id === outfitId) ?? OUTFITS[0];
-    dressAvatar(vrm, { top: outfit.top, bottom: outfit.bottom, shoes: outfit.shoes });
-  }, [vrm, outfitId]);
+    const { lookAt } = vrm;
+    if (!lookAt || !gaze) return;
+    // eslint-disable-next-line react-hooks/immutability -- three-vrm's own API for where the eyes look
+    lookAt.target = eyeTarget;
+    return () => {
+      lookAt.target = null;
+      lookAt.reset();
+    };
+  }, [vrm, gaze, eyeTarget]);
 
   // A marker between the eyes (child of the head bone) so a first-person camera can ride along.
   useEffect(() => {
@@ -87,7 +104,12 @@ export function VrmAvatar({ view = "thirdPerson", posture = "standing", hands = 
   useFrame(({ clock }, delta) => {
     const time = clock.elapsedTime;
     const lifting = lift?.current ?? null;
-    animator.update({ view, posture, hands: lifting?.hands ?? hands, lift: lifting?.depth ?? null, liftGrip: lifting?.grip ?? null, shoulders: lifting?.shoulders ?? null, motion: motion?.current ?? null, reach, time, dt: Math.min(delta, 0.1) });
+    animator.update({ view, posture, hands: lifting?.hands ?? hands, lift: lifting?.depth ?? null, liftGrip: lifting?.grip ?? null, shoulders: lifting?.shoulders ?? null, motion: motion?.current ?? null, reach, gaze: gaze?.current ?? null, floor, time, dt: Math.min(delta, 0.1) });
+
+    if (gaze?.current) {
+      eyeTarget.position.copy(gaze.current);
+      eyeTarget.updateMatrixWorld();
+    }
 
     // Blink every few seconds.
     const b = blink.current;

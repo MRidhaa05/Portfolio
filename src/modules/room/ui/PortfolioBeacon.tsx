@@ -3,6 +3,7 @@
 import { Html } from "@react-three/drei";
 import { useEffect, useState } from "react";
 import { roomLayout } from "../config/layout";
+import { useMenuStore } from "../model/menu.store";
 import { useRoomStore } from "../model/room.store";
 
 const desk = roomLayout.find((item) => item.id === "desk");
@@ -13,6 +14,7 @@ const desk = roomLayout.find((item) => item.id === "desk");
  */
 export function PortfolioBeacon() {
   const show = useRoomStore((s) => s.mode === "overview" && s.focusedId === null && !s.entering);
+  const menuOpen = useMenuStore((s) => s.phase !== "closed");
   const focus = useRoomStore((s) => s.focus);
   // Mount the HTML a frame after the scene (React 19 races otherwise — see MusicTvScreen).
   const [ready, setReady] = useState(false);
@@ -23,7 +25,7 @@ export function PortfolioBeacon() {
   if (!desk || !ready) return null;
   const [x, , z] = desk.position;
   return (
-    <Html position={[x - 0.1, 2.55, z + 0.2]} center zIndexRange={[8, 0]} style={{ visibility: show ? "visible" : "hidden" }}>
+    <Html position={[x - 0.1, 2.55, z + 0.2]} center zIndexRange={[8, 0]} style={{ visibility: show && !menuOpen ? "visible" : "hidden" }}>
       <button
         type="button"
         onClick={() => focus("desk")}

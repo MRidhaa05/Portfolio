@@ -1,13 +1,13 @@
 import { createCanvasTexture } from "@/shared/three";
 
 /**
- * The monitor seen from a distance: a picture laid out like the top of the real
+ * Stands in for the picture of the page (public/screens) if that is missing: laid out like the top of the real
  * portfolio page (same colours: warm off-white page, dark text, skill pills, project
- * cards). Up close the live page (LivePortfolio) fades in over it.
+ * cards).
  */
 export function createScreenTexture(name: string, role: string) {
   const w = 1280;
-  const h = 720;
+  const h = 557; // the shape of the screen, measured along its curve
   return createCanvasTexture(w, h, (ctx) => {
     ctx.fillStyle = "#f6f4f0";
     ctx.fillRect(0, 0, w, h);

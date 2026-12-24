@@ -2,17 +2,23 @@
 
 import { useCallback, useMemo, Suspense } from "react";
 import { FirstPersonController } from "@/modules/player";
+import { useOutfitStore } from "@/modules/avatar";
 import { SceneCanvas } from "@/shared/three";
 import { roomLayout } from "../config/layout";
 import { FLOOR_BOUNDS, OVERVIEW, OVERVIEW_FOV, PLAYER_SPAWN } from "../config/room";
 import { useMeasuredVersion } from "../lib/bounds";
+import { bedTaskInteractables, BED_TASK } from "../lib/bedTasks";
 import { buildColliders, buildInteractables } from "../lib/colliders";
+import { effects } from "../lib/progress";
+import { currentStats, useProgressStore } from "../model/progress.store";
+import { useBedStore } from "../model/bed.store";
 import { LayoutCheck } from "./LayoutCheck";
 import { useRoomStore } from "../model/room.store";
 import { AvatarStandIn } from "./AvatarStandIn";
 import { BedCover } from "./BedCover";
 import { WakeUpSequence } from "./WakeUpSequence";
-import { stationOf } from "../lib/station";
+import { stationOf, usesEyeView } from "../lib/station";
+import { ChessSeat } from "./chess/ChessSeat";
 import { CameraRig } from "./CameraRig";
 import { MusicWall } from "./MusicWall";
 import { DeadliftGame } from "./DeadliftGame";
@@ -20,14 +26,18 @@ import { DumbbellGame } from "./DumbbellGame";
 import { RoomCat } from "./RoomCat";
 import { PlacedItem } from "./PlacedItem";
 import { PortfolioBeacon } from "./PortfolioBeacon";
+import { DeskNotebook } from "./notebook/DeskNotebook";
+import { NotebookFraming } from "./notebook/NotebookFraming";
 import { AmbientSound } from "./AmbientSound";
 import { ProjectBooks } from "./ProjectBooks";
 import { RoomEffects } from "./RoomEffects";
+import { StepCounter } from "./StepCounter";
 import { SceneWarmUp } from "./SceneWarmUp";
 import { RoomLighting } from "./RoomLighting";
 import { RoomInterior, RoomShell } from "./RoomShell";
 import { ScreenZoom } from "./ScreenZoom";
 import { StationEyeCamera } from "./StationEyeCamera";
+import { WardrobeFraming } from "./WardrobeFraming";
 import { WindowSky } from "./WindowSky";
 
 /** The 3D scene. Loaded client-side only (see RoomExperience). */
@@ -39,15 +49,39 @@ export default function RoomCanvas() {
   const focusedId = useRoomStore((s) => s.focusedId);
   const focusView = useRoomStore((s) => s.focusView);
   const entering = useRoomStore((s) => s.entering);
+  const spawnCount = useRoomStore((s) => s.spawnCount);
   // Using an item you walked up to: seen through your avatar's eyes.
-  const eyeStation = useMemo(() => (focusView === "firstPerson" ? stationOf(focusedId) : null), [focusView, focusedId]);
+  const eyeStation = useMemo(() => (usesEyeView(focusedId, focusView) ? stationOf(focusedId) : null), [focusView, focusedId]);
   // Rebuilt as each item's real shape gets measured.
   const measuredVersion = useMeasuredVersion();
   const colliders = useMemo(() => buildColliders(roomLayout), [measuredVersion]); // eslint-disable-line react-hooks/exhaustive-deps
-  const interactables = useMemo(() => buildInteractables(roomLayout), []);
+  const itemInteractables = useMemo(() => buildInteractables(roomLayout), []);
+  // Making the bed (optional): the duvet, then each corner as it needs tucking in.
+  const bedSpread = useBedStore((s) => s.spread);
+  const bedTucked = useBedStore((s) => s.tucked);
+  const awake = useRoomStore((s) => s.awake);
+  const interactables = useMemo(
+    () => (awake ? [...bedTaskInteractables({ spread: bedSpread, tucked: bedTucked }), ...itemInteractables] : itemInteractables),
+    [awake, bedSpread, bedTucked, itemInteractables],
+  );
+
+  // Agility and Sense, from your level, outfit and title.
+  const level = useProgressStore((s) => s.level);
+  const stats = useProgressStore((s) => s.stats);
+  const title = useProgressStore((s) => s.title);
+  const outfitId = useOutfitStore((s) => s.outfitId);
+  const walking = useMemo(() => effects(currentStats({ stats, title }, outfitId), level), [stats, title, outfitId, level]);
 
   // Using something while walking around keeps you in first person (seen through your eyes).
-  const handleInteract = useCallback((id: string) => focus(id, "firstPerson"), [focus]);
+  const handleInteract = useCallback(
+    (id: string) => {
+      const bed = useBedStore.getState();
+      if (id === BED_TASK.straighten) bed.straighten();
+      else if (id.startsWith(BED_TASK.corner)) bed.tuck(Number(id.slice(BED_TASK.corner.length)));
+      else focus(id, "firstPerson");
+    },
+    [focus],
+  );
 
   return (
     <SceneCanvas camera={{ position: OVERVIEW.camera, fov: OVERVIEW_FOV, near: 0.02, far: 90 }}>
@@ -75,6 +109,7 @@ export default function RoomCanvas() {
       <Suspense fallback={null}>
         <RoomCat />
         <ProjectBooks />
+        <DeskNotebook />
         <DeadliftGame />
         <DumbbellGame />
         <PortfolioBeacon />
@@ -88,6 +123,8 @@ export default function RoomCanvas() {
         <>
           {entering ? (
             <ScreenZoom screen={entering.screen} />
+          ) : focusedId === "chess" ? (
+            <ChessSeat />
           ) : eyeStation ? (
             <StationEyeCamera station={eyeStation} />
           ) : (
@@ -96,15 +133,23 @@ export default function RoomCanvas() {
           <AvatarStandIn />
         </>
       ) : (
+        <>
+        <StepCounter />
         <FirstPersonController
+          key={spawnCount}
+          speed={walking.speed}
+          extraReach={walking.reach}
           spawn={playerSpawn ?? PLAYER_SPAWN}
           bounds={FLOOR_BOUNDS}
           colliders={colliders}
           interactables={interactables}
           onInteract={handleInteract}
         />
+        </>
       )}
       </Suspense>
+      <WardrobeFraming />
+      <NotebookFraming />
       <SceneWarmUp />
       <AmbientSound />
     </SceneCanvas>

@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { AVATAR } from "../config/avatar";
 import { applyAnimeStyle, applyLook } from "./customize";
+import { addBareFeet } from "./feet";
 
 const prepared = new WeakSet<VRM>();
 
@@ -40,6 +41,7 @@ export function useVrm(url: string = AVATAR.vrmUrl): VRM {
     vrm.firstPerson?.setup(); // hides the head from the first-person camera
     applyAnimeStyle(vrm);
     applyLook(vrm);
+    addBareFeet(vrm);
     vrm.scene.scale.setScalar(AVATAR.eyeHeight / measureEyeHeight(vrm));
     // Optionally switch off hair or clothes physics (spring bones) by joint name.
     const manager = vrm.springBoneManager;

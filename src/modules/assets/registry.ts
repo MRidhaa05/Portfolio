@@ -2,20 +2,19 @@ import { armchairAsset } from "./catalog/armchair";
 import { bedAsset } from "./catalog/bed";
 import { bookshelfAsset } from "./catalog/bookshelf";
 import {
-  aloePlantAsset,
   curtainsAsset,
   floorLampAsset,
   gymMatAsset,
   mirrorAsset,
   nightstandAsset,
   roundRugAsset,
-  snakePlantAsset,
 } from "./catalog/decor";
 import { cafeTableAsset } from "./catalog/cafe-table";
 import { chessSetAsset } from "./catalog/chess";
 import { deskAsset } from "./catalog/desk";
+import { doorAsset } from "./catalog/door";
 import { gamingPcAsset } from "./catalog/gaming-pc";
-import { deadliftPlatformAsset, dumbbellRackAsset, gymFloorAsset, weightBenchAsset } from "./catalog/gym";
+import { deadliftPlatformAsset, dumbbellRackAsset, gymFloorAsset, plateTreeAsset, weightBenchAsset } from "./catalog/gym";
 import { officeChairAsset } from "./catalog/office-chair";
 import { mediaConsoleAsset } from "./catalog/media-console";
 import { pictureFrameAsset } from "./catalog/picture-frame";
@@ -36,6 +35,7 @@ export const assetRegistry = {
   sideTable: sideTableAsset,
   bookshelf: bookshelfAsset,
   desk: deskAsset,
+  door: doorAsset,
   officeChair: officeChairAsset,
   gamingPc: gamingPcAsset,
   cafeTable: cafeTableAsset,
@@ -44,13 +44,12 @@ export const assetRegistry = {
   dumbbellRack: dumbbellRackAsset,
   weightBench: weightBenchAsset,
   deadliftPlatform: deadliftPlatformAsset,
+  plateTree: plateTreeAsset,
   wardrobe: wardrobeAsset,
   pictureFrame: pictureFrameAsset,
   wallTv: wallTvAsset,
   bed: bedAsset,
   mirror: mirrorAsset,
-  snakePlant: snakePlantAsset,
-  aloePlant: aloePlantAsset,
   floorLamp: floorLampAsset,
   nightstand: nightstandAsset,
   curtains: curtainsAsset,

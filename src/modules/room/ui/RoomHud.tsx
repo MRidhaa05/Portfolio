@@ -7,7 +7,9 @@ import { Button, ButtonLink } from "@/shared/ui";
 import { roomLayout } from "../config/layout";
 import { useEnvironmentStore } from "../model/environment.store";
 import { useMenuStore } from "../model/menu.store";
+import { isHoldingNotebook, useNotebookStore } from "../model/notebook.store";
 import { useRoomStore } from "../model/room.store";
+import { ThingsToDo } from "./ThingsToDo";
 import { MenuLauncher } from "./menu/MenuLauncher";
 import { WakeOverlay } from "./WakeOverlay";
 
@@ -23,12 +25,15 @@ export function RoomHud() {
   // Light text on the dark night-time background.
   const night = useEnvironmentStore((s) => s.time === "night");
 
+  const hasNotebook = useNotebookStore(isHoldingNotebook) && focusedId === "desk";
+
   if (mode === "firstPerson") {
     // The menu frees the mouse; don't show the pause screen under it.
     if (menuOpen) return null;
     return (
       <>
         <FirstPersonHud onExit={exitFirstPerson} />
+        <ThingsToDo />
         <MenuLauncher />
       </>
     );
@@ -39,6 +44,9 @@ export function RoomHud() {
   const hint = focusedItem
     ? (getAsset(focusedItem.asset).hint ?? "Drag to look around")
     : "Click my computer to open my portfolio · Press M for the menu · Drag to look around · Scroll to zoom";
+
+  // The chess panel has its own way out and needs the corner.
+  if (focusedId === "chess" && !menuOpen) return null;
 
   return (
     <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-5 sm:p-8">
@@ -61,9 +69,9 @@ export function RoomHud() {
           </ButtonLink>
         </nav>
       </header>
-      <p className="self-center rounded-full bg-white/70 px-4 py-2 text-xs text-neutral-700 ring-1 ring-black/5 backdrop-blur">
+      {!menuOpen && !hasNotebook && <p className="self-center rounded-full bg-white/70 px-4 py-2 text-xs text-neutral-700 ring-1 ring-black/5 backdrop-blur">
         {hint}
-      </p>
+      </p>}
       <MenuLauncher />
     </div>
   );

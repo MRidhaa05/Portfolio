@@ -19,7 +19,7 @@ Open <http://localhost:3000>.
 
 | URL | What it is |
 | --- | --- |
-| `/` | The 3D room. Drag to orbit, scroll to zoom, click the chess set to play, `Esc` to go back. Press **Walk around the room** for first person: `WASD` walk, `Shift` run, `Space` jump, `C` (hold) crouch, `E` interact, `Esc` pause. |
+| `/` | The 3D room. Drag to orbit, scroll to zoom, click the chess set to play me, `Esc` to go back. Press **Walk around the room** for first person: `WASD` walk, `Shift` run, `Space` jump, `C` (hold) crouch, `E` interact, `Esc` pause. |
 | `/portfolio` | The 2D portfolio website (placeholder content). |
 | `/lab/chessSet` | **Asset lab** (dev only): inspect and play with one asset on its own. |
 
@@ -75,11 +75,15 @@ from Spotify (Share → Copy link) for a playlist, album, artist or track, e.g.
 `https://open.spotify.com/playlist/37i9dQZF1DX…`. The TV turns it into Spotify's embed player.
 Visitors signed in to Spotify in their browser hear full tracks; everyone else gets 30-second previews.
 
-### The wardrobe (shadcn component)
+### The wardrobe
 
-The clothing rail (`ClothingRailHero`) is a shadcn-style component. This project keeps shared UI in
-`src/shared/ui` instead of `/components/ui` (clean-architecture layering), and `components.json` points
-the shadcn CLI there, so `npx shadcn add …` lands components in the right place.
+Open it to pick a whole outfit or mix a top, trousers and shoes yourself: a design, any colour and a second
+colour for each. What you wear, and your last own mix, are saved in the browser.
+
+- Ready-made outfits: `src/modules/avatar/config/outfits.ts`. Designs and swatches: `config/clothes.ts` beside it.
+- A new design: add it to `DESIGNS` in `clothes.ts` and draw it in `src/modules/avatar/lib/designs.ts`. Designs are
+  painted onto your VRoid model's own garments, so the cut stays that of the T-shirt, trousers and trainers in `avatar.vrm`.
+- What's inside the cupboard: `src/modules/assets/catalog/wardrobe/lib/contents.ts`.
 
 ### 3D models
 
@@ -97,16 +101,28 @@ Move things in `src/modules/room/config/layout.ts` until it says `[layout] OK`.
 
 ### Chess
 
-Full rules (`src/modules/assets/catalog/chess/lib/rules.ts`, no libraries, verified with
-standard perft counts): turns, legal moves only, castling, en passant, promotion (you pick
-the piece), check, checkmate, stalemate, and draws by insufficient material, the fifty-move
-rule and threefold repetition. Legal squares show as dots when you pick a piece up.
+You play against the character. Click the chess set (or walk up and press E) and you sit down opposite him, with
+White, Black or a random colour. Your side is always nearest you; click or drag to move. He picks his own pieces up.
 
-The board and pieces are the marble "A Beautiful Game" set (`public/models/room/chess-set.glb`,
-CC BY 4.0, credited in `CREDITS.md`). It was shrunk to 5 cm squares, textures cut to 1024 px
-WebP and meshes compressed with meshopt (43 MB → 2.9 MB). Each piece clones its template from
-the model, clicks hit a simple invisible cylinder per piece, and captured pieces stand on the
-marble border. Four looks can be picked while playing (`lib/themes.ts`): Classic (black and white on walnut), Wooden, Tournament (green) and Marble — the others repaint the same carved pieces and draw the board in code.
+- **How he plays** (`src/modules/assets/catalog/chess/content/`): `openings.ts` holds his opening lines by position,
+  with weights (mostly the London System as White, the Caro-Kann and Slav as Black). After that a small engine
+  (`lib/engine.ts`, in a web worker, no network) takes over. `opponent.ts` has his name, the three strengths and the
+  clocks. Edit these freely: a test replays every line.
+- **Kinds of game:** standard, King of the Hill and Three-check (`lib/variants.ts`), with or without a clock. Undo,
+  hint, resign and rematch with colours swapped.
+- **Learn:** short lessons tried out on the board (`content/lessons.ts`).
+- **Watch:** the openings he plays, explained, and famous games (`content/replays.ts`).
+- **Looks** (`lib/looks.ts`): eleven boards, eight finishes and four shapes of piece, picked separately and saved in
+  the browser. Heirloom is Poly Haven's chess set (`chess-heirloom.glb`, CC0); Carved and the marble board are the
+  "A Beautiful Game" set (`chess-set.glb`, CC BY 4.0), smoothed by `lib/polish.ts`; both are in `public/models/room/`
+  and credited in its `CREDITS.md`. The rest is made in code (`lib/shapes.ts`, `lib/paintBoard.ts`).
+- **Looking around:** drag anywhere but on your own pieces to turn your head, all the way round, and scroll or pinch to
+  lean in; double-click or "Face the board" looks back (`src/modules/room/model/chessLook.ts`). Looking down past about
+  70° (or the 2D button) turns it into a flat board you can play on (`src/modules/room/ui/chess/FlatBoard.tsx`).
+- **Rules** (`lib/rules.ts`, no libraries, verified with standard perft counts): castling, en passant, promotion,
+  checkmate, stalemate, and draws by insufficient material, the fifty-move rule and threefold repetition.
+- **Code:** the game lives in `model/chess.store.ts`, the 3D set in `ui/`, the side panel in
+  `src/modules/room/ui/chess/`. Keyboard: arrow keys walk over the board, Enter picks up and puts down.
 
 ### The wake-up intro
 
@@ -133,19 +149,23 @@ an "animated" cel-shaded style, procedural body animation and clothes physics.
   - **Ragdoll layer:** the whole body reacts to its own motion: arms trail when you set off and swing on
     when you stop, the torso and head sway, landings compress the legs. Joint limits stop knees, ankles
     and shoulders bending the wrong way.
-- **Playing chess:** while the chess set is focused you stand across the board (the item's `station` in
-  `src/modules/room/config/layout.ts`). Each move you make, your hand comes down over the piece, pinches it
-  between thumb and fingers at its neck, lifts it, carries it to its square, sets it down and lets go. The
-  arm is solved with two-bone IK so the fingertips, not the wrist, land on the piece.
-  - Clicked from the overview (third person): the camera shows you across the board.
-  - Walked up to in first person (E): you see it through your own eyes, leaning in with your avatar and
-    watching your hand move the piece. Esc steps you back from the table, still in first person.
+- **Playing chess:** he sits in his armchair with his hands on the edge of the table and looks at the board, and now
+  and then at you. To move a piece he reaches over it, opens thumb, index and middle finger just wider than it is,
+  closes them where it is narrow, lifts it clear of its neighbours, sets it down and lets go. The grip is worked out
+  from each piece's real shape (`chess/lib/grip.ts`), the timing is in `src/modules/avatar/lib/gesture.ts`, and the
+  arm follows with two-bone IK, so the piece stays between his fingertips the whole way. A captured piece comes off
+  first; castling is the king, then the rook.
 - **At the computer:** click the desk (or press E at it in first person) and you sit down on the chair,
   left hand on the keyboard, right hand on the mouse (IK), seen from behind or through your own eyes.
   Click the screen and the camera flies into the monitor, fades to black and opens `/portfolio`. The
   station (seat, where the hands rest, what you look at) is set on the desk in
-  `src/modules/room/config/layout.ts`; the screen preview is drawn in
-  `src/modules/assets/catalog/desk/lib/screenTexture.ts`.
+  `src/modules/room/config/layout.ts`; the screen shows a picture of the page,
+  `public/screens/portfolio.jpg`, bent to follow the monitor's curved glass. After changing the portfolio page, take
+  a new one with `npm run screen` (dev server running; `SMOKE_URL` if it isn't on port 3000).
+- **The notebook:** at the desk, press N or click it. It floats over, opens in his hands, and he turns the pages (← →, or
+  click a page). Esc puts it back. The to-do pages list the challenges in `src/modules/room/content/quests.ts` with your
+  progress; the notes after them are in `src/modules/room/content/notebook.ts`. The last page links to `/credits`, which
+  lists every model from `src/shared/config/credits.ts`: add an entry there whenever you add someone else's model.
 - **Physics:** shirt and sleeve spring bones from your VRoid model react to movement. Hair physics is off
   because this model's hair springs glitch in the browser. Turn it back on with `physics.hair` in
   `src/modules/avatar/config/avatar.ts` if you re-export with different hair settings.
@@ -189,7 +209,7 @@ src/
 
 ## Performance and the smoke test
 
-Run `npm run smoke` after every change, with `npm run dev` running (`SMOKE_URL=http://localhost:3100 npm run smoke` for another port). First time only: `npm install` then `npx playwright install chromium`. It opens the room headless and fails on page/console errors, any object inside another (`[layout]`), a frame over budget (1000 draw calls, 600k triangles, 60 shaders — counts, not fps, so it's the same on every machine), GPU memory that keeps growing over a minute, or the lab/portfolio pages erroring. Budgets are at the top of `scripts/smoke.mjs`.
+Run `npm run smoke` after every change, with `npm run dev` running (`SMOKE_URL=http://localhost:3100 npm run smoke` for another port). First time only: `npm install` then `npx playwright install chromium`. It opens the room headless and fails on page/console errors, any object inside another (`[layout]`), a frame over budget (950 draw calls, 720k triangles, 100 shaders, measured with the avatar loaded and quality pinned — counts, not fps, so it's the same on every machine), GPU memory that keeps growing over a minute, or the lab/portfolio pages erroring. Budgets are at the top of `scripts/smoke.mjs`.
 
 What keeps the room fast:
 

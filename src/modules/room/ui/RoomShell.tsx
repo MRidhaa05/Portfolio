@@ -1,16 +1,54 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import type * as THREE from "three";
 import { palette, useDisposable } from "@/shared/three";
 import { ambience } from "../lib/ambience";
+import { roomLayout } from "../config/layout";
 import { ROOM } from "../config/room";
 import { createPlankTexture } from "../lib/floorTexture";
 
 const { width, depth, height, wallThickness: t, floorThickness, window: win } = ROOM;
 const halfW = width / 2;
 const halfD = depth / 2;
+
+type WallSide = "back" | "left" | "right" | "front";
+
+/** Assets that hang on a wall (rather than stand on the floor). */
+const HUNG_ASSETS = new Set(["pictureFrame", "wallTv", "curtains", "door"]);
+
+/** Placed items that hang on a wall, and which wall (the nearest one). */
+const WALL_HUNG: { id: string; side: WallSide }[] = roomLayout
+  .filter((item) => HUNG_ASSETS.has(item.asset))
+  .map((item) => {
+    const [x, , z] = item.position;
+    const gaps: [WallSide, number][] = [
+      ["back", z + halfD],
+      ["front", halfD - z],
+      ["left", x + halfW],
+      ["right", halfW - x],
+    ];
+    gaps.sort((a, b) => a[1] - b[1]);
+    return { id: item.id, side: gaps[0][0] };
+  });
+
+/**
+ * Gives a group its own copies of its materials (so fading one poster doesn't fade
+ * every poster sharing that material), set transparent at full opacity from the
+ * start so fading never recompiles a shader.
+ */
+function ownMaterials(group: THREE.Object3D) {
+  group.userData.ownMaterials = true;
+  group.traverse((node) => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.material || Array.isArray(mesh.material)) return;
+    if (mesh.material.transparent) return; // already see-through (glass, screens): leave it alone
+    const copy = mesh.material.clone();
+    copy.transparent = true;
+    mesh.material = copy;
+  });
+}
 
 /** Opacity of a wall while the camera is behind it (it still casts its shadow); the roof goes fainter. */
 const FADED = 0.1;
@@ -19,16 +57,20 @@ const FADED_ROOF = 0.05;
 /** Eases a wall group's materials towards see-through (camera behind it) or solid. */
 function fadeWall(group: THREE.Group | null, behind: boolean, delta: number, faded = FADED) {
   if (!group) return;
-  const target = behind ? faded : 1;
   group.traverse((node) => {
     const material = (node as THREE.Mesh).material as THREE.Material | undefined;
     if (!material || Array.isArray(material)) return;
+    // Remember the material's own look (glass and screens are already see-through).
+    material.userData.baseOpacity ??= material.opacity;
+    material.userData.baseDepthWrite ??= material.depthWrite;
     if (!material.transparent) {
       material.transparent = true;
       material.needsUpdate = true;
     }
+    const base = material.userData.baseOpacity as number;
+    const target = base * (behind ? faded : 1);
     material.opacity += (target - material.opacity) * (1 - Math.exp(-10 * delta));
-    material.depthWrite = material.opacity > 0.98;
+    material.depthWrite = (material.userData.baseDepthWrite as boolean) && material.opacity > base * 0.98;
   });
 }
 
@@ -49,11 +91,19 @@ export function RoomShell() {
   const backWall = useRef<THREE.Group>(null);
   const leftWall = useRef<THREE.Group>(null);
   const rightWall = useRef<THREE.Group>(null);
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera, scene }, delta) => {
     const { x, z } = camera.position;
-    fadeWall(backWall.current, z < -halfD, delta);
-    fadeWall(leftWall.current, x < -halfW, delta);
-    fadeWall(rightWall.current, x > halfW, delta);
+    const behind = { back: z < -halfD, left: x < -halfW, right: x > halfW, front: z > halfD };
+    fadeWall(backWall.current, behind.back, delta);
+    fadeWall(leftWall.current, behind.left, delta);
+    fadeWall(rightWall.current, behind.right, delta);
+    // Things hanging on a wall (posters, curtains, the music TV, the door) fade with it.
+    for (const { id, side } of WALL_HUNG) {
+      const group = scene.getObjectByName(`item:${id}`) as THREE.Group | undefined;
+      if (!group) continue;
+      if (!group.userData.ownMaterials) ownMaterials(group);
+      fadeWall(group, behind[side], delta);
+    }
   });
   const floorMap = useDisposable(() => createPlankTexture(6));
   const backZ = -halfD - t / 2;
@@ -71,9 +121,9 @@ export function RoomShell() {
         <meshStandardMaterial map={floorMap} roughness={0.55} />
       </mesh>
 
-      {/* Back wall, built around the window opening; painted sage behind the wardrobe and desk */}
+      {/* Back wall, built around the window opening */}
       <group ref={backWall}>
-        <Wall size={[win.x0 + halfW + t, height, t]} position={[(-halfW - t + win.x0) / 2, height / 2, backZ]} color={palette.accentWall} />
+        <Wall size={[win.x0 + halfW + t, height, t]} position={[(-halfW - t + win.x0) / 2, height / 2, backZ]} />
         <Wall size={[halfW - win.x1, height, t]} position={[(win.x1 + halfW) / 2, height / 2, backZ]} />
         <Wall size={[windowWidth, win.y0, t]} position={[windowCenterX, win.y0 / 2, backZ]} />
         <Wall size={[windowWidth, height - win.y1, t]} position={[windowCenterX, (height + win.y1) / 2, backZ]} />
@@ -94,9 +144,22 @@ export function RoomShell() {
         </group>
       ))}
 
-      <WindowFrame x={windowCenterX} y={(win.y0 + win.y1) / 2} z={backZ} width={windowWidth} height={windowHeight} />
+      {/* The window frame fades with the back wall */}
+      <WindowFrameFade>
+        <WindowFrame x={windowCenterX} y={(win.y0 + win.y1) / 2} z={backZ} width={windowWidth} height={windowHeight} />
+      </WindowFrameFade>
     </group>
   );
+}
+
+/** Fades its children with the back wall (camera behind it → see-through). */
+function WindowFrameFade({ children }: { children: ReactNode }) {
+  const group = useRef<THREE.Group>(null);
+  useFrame(({ camera }, delta) => {
+    if (group.current && !group.current.userData.ownMaterials) ownMaterials(group.current);
+    fadeWall(group.current, camera.position.z < -halfD, delta);
+  });
+  return <group ref={group}>{children}</group>;
 }
 
 function WindowFrame({ x, y, z, width, height }: { x: number; y: number; z: number; width: number; height: number }) {

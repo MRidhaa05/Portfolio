@@ -1,9 +1,10 @@
 "use client";
 
-import { OUTFITS, useOutfitStore } from "@/modules/avatar";
+import { CAT_COATS } from "@/modules/assets";
 import { MUSIC, useMusicStore } from "@/modules/music";
 import { TIME_OF_DAY, TIMES_OF_DAY } from "../../config/timeOfDay";
 import { TRAVEL_SPOTS } from "../../content/menu";
+import { useCatStore } from "../../model/cat.store";
 import { useEnvironmentStore } from "../../model/environment.store";
 import { useMenuStore, type MenuCategory } from "../../model/menu.store";
 import { useRoomStore } from "../../model/room.store";
@@ -27,20 +28,18 @@ export interface MenuEntry {
 
 export const CATEGORIES: { id: MenuCategory; label: string; icon: IconName; hint: string }[] = [
   { id: "portfolio", label: "Portfolio", icon: "portfolio", hint: "My work, projects and how to reach me." },
+  { id: "status", label: "Status", icon: "user", hint: "Level, stats and titles." },
+  { id: "quests", label: "Quests", icon: "quest", hint: "Daily and side quests." },
   { id: "equipment", label: "Equipment", icon: "equipment", hint: "Change what I'm wearing." },
-  { id: "time", label: "Environment", icon: "time", hint: "Set the time of day in the room." },
+  { id: "cat", label: "Cat", icon: "cat", hint: "Choose the cat's colour." },
   { id: "travel", label: "Travel", icon: "travel", hint: "Jump to any spot in the room." },
+  { id: "time", label: "Environment", icon: "time", hint: "Set the time of day in the room." },
   { id: "music", label: "Music", icon: "music", hint: "Put something on the music TV." },
   { id: "settings", label: "Settings", icon: "settings", hint: "Sounds and logging out." },
 ];
 
-/** Your VRoid model's own clothes colours (for outfits that keep a piece's colour). */
-const BASE = { top: "#1c1c1e", bottom: "#1d1d21", shoes: "#f1f1f1" };
-
 /** The rows of the selected sub-menu, wired to the room, avatar and music stores. */
 export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
-  const outfitId = useOutfitStore((s) => s.outfitId);
-  const wear = useOutfitStore((s) => s.wear);
   const time = useEnvironmentStore((s) => s.time);
   const live = useEnvironmentStore((s) => s.live);
   const setTime = useEnvironmentStore((s) => s.setTime);
@@ -54,6 +53,8 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
   const setSounds = useMenuStore((s) => s.setSounds);
   const setConfirm = useMenuStore((s) => s.setConfirm);
   const mode = useRoomStore((s) => s.mode);
+  const coat = useCatStore((s) => s.coat);
+  const setCoat = useCatStore((s) => s.setCoat);
 
   switch (category) {
     case "portfolio":
@@ -63,23 +64,16 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
         { id: "contact", label: "Contact", sub: "Get in touch", icon: "mail", hint: "Jump to my contact details.", onSelect: () => travelToPage("/portfolio#contact") },
         { id: "desk", label: "Sit at my computer", sub: "The long way", icon: "user", hint: "Teleport to my desk and use the computer yourself.", onSelect: () => travelToItem("desk") },
       ];
-    case "equipment":
-      return [
-        ...OUTFITS.map((outfit) => {
-          const [name, style] = outfit.name.split(" · ");
-          return {
-            id: outfit.id,
-            label: name,
-            sub: style,
-            icon: "equipment" as const,
-            hint: outfit.description,
-            active: outfit.id === outfitId,
-            swatches: [outfit.top ?? BASE.top, outfit.bottom ?? BASE.bottom, outfit.shoes ?? BASE.shoes],
-            onSelect: () => wear(outfit.id),
-          };
-        }),
-        { id: "wardrobe", label: "Open wardrobe", sub: "Browse the rail", icon: "hanger", hint: "Walk over to the wardrobe and pick from the clothing rail.", onSelect: () => travelToItem("wardrobe") },
-      ];
+    case "cat":
+      return CAT_COATS.map((c) => ({
+        id: c.id,
+        label: c.name,
+        icon: "cat" as const,
+        hint: `Make the cat ${c.name.toLowerCase()}.`,
+        active: c.id === coat,
+        swatches: [...c.swatches],
+        onSelect: () => setCoat(c.id),
+      }));
     case "time":
       return [
         ...TIMES_OF_DAY.map((id) => ({
@@ -155,6 +149,7 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
           active: ambient,
           onSelect: () => setAmbient(!ambient),
         },
+        { id: "reset", label: "Start over", sub: "Level, stats and quests", icon: "quest", hint: "Go back to level 1. This can't be undone.", onSelect: () => setConfirm("reset") },
         { id: "logout", label: "Log out", icon: "logout", hint: "Go back to bed. You'll wake up again next time you walk around.", onSelect: () => setConfirm("logout") },
       ];
     default:

@@ -1,6 +1,10 @@
 import type { VRM } from "@pixiv/three-vrm";
 import * as THREE from "three";
 import { AVATAR } from "../config/avatar";
+import { PIECES, type Look, type Piece } from "../config/clothes";
+import { paintFabric } from "./fabric";
+import { showBareFeet } from "./feet";
+import { isBarefoot, mainColour } from "./look";
 
 interface ToonLike extends THREE.Material {
   map?: THREE.Texture | null;
@@ -130,91 +134,43 @@ type OutfitMaterial = ToonLike & {
     originalColor?: THREE.Color;
   };
 };
-const fabricCache = new WeakMap<THREE.Texture, Map<string, THREE.Texture>>();
-
-/**
- * Dyes a clothing texture: keeps the fabric's own light and shade (folds, seams,
- * prints) relative to its average brightness, but in the new colour. Works for
- * dark fabrics too, unlike multiplying the texture by a tint.
- */
-function dyeTexture(texture: THREE.Texture, hex: string): THREE.Texture {
-  let byColour = fabricCache.get(texture);
-  if (!byColour) fabricCache.set(texture, (byColour = new Map()));
-  const cached = byColour.get(hex);
-  if (cached) return cached;
-  const image = texture.image as CanvasImageSource & { width: number; height: number };
-  const canvas = document.createElement("canvas");
-  canvas.width = image.width;
-  canvas.height = image.height;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return texture;
-  ctx.drawImage(image, 0, 0);
-  const data = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const px = data.data;
-  // Average brightness of the visible fabric.
-  let sum = 0;
-  let n = 0;
-  for (let i = 0; i < px.length; i += 16) {
-    if (px[i + 3] < 8) continue;
-    sum += 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-    n++;
-  }
-  const mean = Math.max(4, sum / Math.max(1, n));
-  const target = new THREE.Color(hex);
-  const [r, g, b] = [target.r, target.g, target.b].map((c) => c * 255);
-  for (let i = 0; i < px.length; i += 4) {
-    const lum = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
-    const k = Math.min(1.35, Math.max(0.35, 0.65 + 0.35 * (lum / mean)));
-    px[i] = Math.min(255, r * k);
-    px[i + 1] = Math.min(255, g * k);
-    px[i + 2] = Math.min(255, b * k);
-  }
-  ctx.putImageData(data, 0, 0);
-  const dyed = new THREE.CanvasTexture(canvas);
-  dyed.colorSpace = texture.colorSpace;
-  dyed.flipY = texture.flipY;
-  dyed.wrapS = texture.wrapS;
-  dyed.wrapT = texture.wrapT;
-  byColour.set(hex, dyed);
-  return dyed;
-}
 
 /** VRoid material-name parts for each piece of clothing. */
-const PIECES = { top: /tops|onepiece/i, bottom: /bottoms/i, shoes: /shoes/i } as const;
+const MATERIALS: Record<Piece, RegExp> = { top: /tops/i, bottom: /bottoms/i, shoes: /shoes/i };
 
 /**
- * Dyes the avatar's clothes. `null` for a piece restores the model's own colour.
- * The original textures are kept, so outfits can be switched back and forth.
+ * Dresses the avatar: repaints its clothes in the look's designs and colours. A plain
+ * piece without a colour gets the model's own fabric back (the originals are kept).
  */
-export function dressAvatar(vrm: VRM, colours: Partial<Record<keyof typeof PIECES, string | null>>) {
+export function dressAvatar(vrm: VRM, look: Look) {
+  const barefoot = isBarefoot(look);
+  showBareFeet(vrm, barefoot);
   vrm.scene.traverse((object) => {
     for (const base of materialsOf(object)) {
       const material = base as OutfitMaterial;
-      const piece = (Object.keys(PIECES) as (keyof typeof PIECES)[]).find((p) => PIECES[p].test(material.name));
-      if (!piece || !(piece in colours)) continue;
+      const piece = PIECES.find((p) => MATERIALS[p].test(material.name));
+      if (!piece || material.isOutline || (piece === "shoes" && barefoot)) continue;
       if (!("originalMap" in material.userData)) {
         material.userData.originalMap = material.map ?? null;
         material.userData.originalShadeMap = material.shadeMultiplyTexture ?? null;
         material.userData.originalShade = material.shadeColorFactor?.clone();
         material.userData.originalColor = material.color?.clone();
       }
-      const colour = colours[piece];
-      const original = material.userData.originalMap ?? null;
-      if (!colour) {
-        material.map = original;
-        if ("shadeMultiplyTexture" in material) material.shadeMultiplyTexture = material.userData.originalShadeMap ?? null;
-        if (material.userData.originalShade) material.shadeColorFactor?.copy(material.userData.originalShade);
-        if (material.userData.originalColor) material.color?.copy(material.userData.originalColor);
+      const { originalMap, originalShadeMap, originalShade, originalColor } = material.userData;
+      const style = look[piece];
+      if (style.design === "plain" && style.color === null) {
+        material.map = originalMap ?? null;
+        if ("shadeMultiplyTexture" in material) material.shadeMultiplyTexture = originalShadeMap ?? null;
+        if (originalShade) material.shadeColorFactor?.copy(originalShade);
+        if (originalColor) material.color?.copy(originalColor);
       } else {
-        material.map = original ? dyeTexture(original, colour) : null;
-        // The model's own colour factor may darken the fabric (e.g. a black tee is a white
-        // texture × black): the dye replaces it.
-        material.color?.set("#ffffff");
-        const shadeMap = material.userData.originalShadeMap;
-        if (shadeMap) material.shadeMultiplyTexture = dyeTexture(shadeMap, colour);
-        if (!original) material.color?.set(colour);
-
-        material.shadeColorFactor?.set(new THREE.Color(colour).multiplyScalar(0.55));
+        const painted = originalMap ? paintFabric(originalMap, piece, style) : null;
+        material.map = painted;
+        // The model's own colour factor may darken the fabric: the paint replaces it.
+        material.color?.set(painted ? "#ffffff" : mainColour(piece, style));
+        // The shaded side is the same print, darker (never a tint of one colour over the print).
+        if (originalShadeMap) material.shadeMultiplyTexture = painted;
+        material.shadeColorFactor?.set(originalShadeMap && painted ? "#a3a3ad" : mainColour(piece, style)).multiplyScalar(originalShadeMap ? 1 : 0.55);
       }
       material.needsUpdate = true;
     }

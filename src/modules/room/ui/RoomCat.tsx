@@ -4,9 +4,11 @@ import { Html } from "@react-three/drei";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useRef, useState } from "react";
 import * as THREE from "three";
-import { BED } from "@/modules/assets";
+import { BED, CatModel, type CatMotion } from "@/modules/assets";
 import { isTap, useHoverCursor, useReducedMotion } from "@/shared/three";
 import { BED_PLACE } from "../config/layout";
+import { useCatStore } from "../model/cat.store";
+import { useProgressStore } from "../model/progress.store";
 import { useRoomStore } from "../model/room.store";
 
 // --- Where the cat goes ------------------------------------------------------------
@@ -15,7 +17,7 @@ import { useRoomStore } from "../model/room.store";
 type Spot = { at: [number, number]; nap?: boolean };
 const HUB: [number, number] = [0.5, 0.2];
 const BED_SIDE: [number, number] = [BED_PLACE.x + BED.length / 2 + 0.35, BED_PLACE.z + 0.35];
-const BED_TOP: [number, number, number] = [BED_PLACE.x + 0.45, BED.mattressTop + 0.1, BED_PLACE.z + 0.35];
+const BED_TOP: [number, number, number] = [BED_PLACE.x + 0.45, BED.mattressTop + 0.07, BED_PLACE.z + 0.35];
 const SPOTS: Spot[] = [
   { at: [2.4, -3.3] }, // by the chess rug
   { at: [-0.6, -4.1] }, // beside the desk chair
@@ -27,95 +29,9 @@ const SPOTS: Spot[] = [
 
 const HOP_FROM = new THREE.Vector3(BED_SIDE[0], 0, BED_SIDE[1]);
 const HOP_TO = new THREE.Vector3(...BED_TOP);
-const SPEED = 0.42; // m/s, an unhurried walk
-const FUR = "#2a2725";
-const BELLY = "#e8e2d8";
+const SPEED = 0.32; // m/s, an unhurried walk on short legs
 
 type Phase = "sit" | "walk" | "hop" | "nap";
-
-/** A small procedural cat: body, head with ears, tail, four legs. Origin between its paws, facing +Z. */
-function CatBody({ legs, tail, head, body }: { legs: React.RefObject<(THREE.Group | null)[]>; tail: React.RefObject<THREE.Group | null>; head: React.RefObject<THREE.Group | null>; body: React.RefObject<THREE.Group | null> }) {
-  const fur = <meshStandardMaterial color={FUR} roughness={0.9} />;
-  return (
-    <group ref={body}>
-      {/* Body and chest */}
-      <mesh position={[0, 0.17, 0]} scale={[0.11, 0.1, 0.21]} castShadow>
-        <sphereGeometry args={[1, 18, 14]} />
-        {fur}
-      </mesh>
-      <mesh position={[0, 0.155, 0.1]} scale={[0.07, 0.07, 0.07]}>
-        <sphereGeometry args={[1, 12, 10]} />
-        <meshStandardMaterial color={BELLY} roughness={0.95} />
-      </mesh>
-      {/* Head, ears, eyes, nose */}
-      <group ref={head} position={[0, 0.27, 0.2]}>
-        <mesh scale={[0.075, 0.068, 0.07]} castShadow>
-          <sphereGeometry args={[1, 16, 12]} />
-          {fur}
-        </mesh>
-        {[-1, 1].map((s) => (
-          <group key={s}>
-            <mesh position={[s * 0.042, 0.06, -0.01]} rotation={[0, 0, -s * 0.35]} castShadow>
-              <coneGeometry args={[0.024, 0.05, 4]} />
-              {fur}
-            </mesh>
-            <mesh position={[s * 0.028, 0.012, 0.06]}>
-              <sphereGeometry args={[0.011, 10, 8]} />
-              <meshBasicMaterial color="#c9e86a" toneMapped={false} />
-            </mesh>
-            <mesh position={[s * 0.028, 0.012, 0.069]} scale={[0.35, 1, 0.3]}>
-              <sphereGeometry args={[0.008, 8, 6]} />
-              <meshBasicMaterial color="#000000" />
-            </mesh>
-          </group>
-        ))}
-        <mesh position={[0, -0.012, 0.07]}>
-          <sphereGeometry args={[0.008, 8, 6]} />
-          <meshStandardMaterial color="#c98a8a" />
-        </mesh>
-      </group>
-      {/* Legs: pivot at the hip/shoulder so they can swing */}
-      {[
-        [-0.055, 0.12],
-        [0.055, 0.12],
-        [-0.055, -0.12],
-        [0.055, -0.12],
-      ].map(([x, z], i) => (
-        <group
-          key={i}
-          position={[x, 0.15, z]}
-          ref={(el) => {
-            legs.current[i] = el;
-          }}
-        >
-          <mesh position={[0, -0.075, 0]} castShadow>
-            <capsuleGeometry args={[0.018, 0.11, 4, 8]} />
-            {fur}
-          </mesh>
-        </group>
-      ))}
-      {/* Tail: a chain of segments that curls */}
-      <group ref={tail} position={[0, 0.2, -0.2]}>
-        <TailSegment depth={0} />
-      </group>
-    </group>
-  );
-}
-
-function TailSegment({ depth }: { depth: number }) {
-  if (depth >= 5) return null;
-  return (
-    <group rotation-x={-0.35}>
-      <mesh position={[0, 0, -0.03]} rotation-x={Math.PI / 2} castShadow>
-        <capsuleGeometry args={[0.014 - depth * 0.0015, 0.04, 4, 6]} />
-        <meshStandardMaterial color={FUR} roughness={0.9} />
-      </mesh>
-      <group position={[0, 0, -0.06]}>
-        <TailSegment depth={depth + 1} />
-      </group>
-    </group>
-  );
-}
 
 /**
  * The room's cat. It sits a while, then wanders to another favourite spot (by the
@@ -125,10 +41,8 @@ function TailSegment({ depth }: { depth: number }) {
  */
 export function RoomCat() {
   const root = useRef<THREE.Group>(null);
-  const body = useRef<THREE.Group>(null);
-  const head = useRef<THREE.Group>(null);
-  const tail = useRef<THREE.Group>(null);
-  const legs = useRef<(THREE.Group | null)[]>([]);
+  const coat = useCatStore((s) => s.coat);
+  const motion = useRef<CatMotion>({ clip: "sit", speed: 0, look: 0, nod: 0, content: false });
   const reducedMotion = useReducedMotion();
   const idle = useRoomStore((s) => s.mode === "overview" && s.focusedId === null && s.entering === null);
   const { hovered, handlers } = useHoverCursor(idle);
@@ -142,7 +56,6 @@ export function RoomCat() {
     spot: SPOTS[0],
     pos: new THREE.Vector3(SPOTS[0].at[0], 0, SPOTS[0].at[1]),
     heading: 0,
-    stride: 0,
     hop: 0,
     purr: 0,
   });
@@ -156,6 +69,7 @@ export function RoomCat() {
       brain.current.timer = 4;
     }
     setPetted((n) => n + 1);
+    useProgressStore.getState().record("pet-cat");
     purr();
   };
 
@@ -163,6 +77,7 @@ export function RoomCat() {
     const delta = Math.min(rawDelta, 0.1);
     const b = brain.current;
     const t = clock.elapsedTime;
+    let speed = 0;
     b.timer -= delta;
     b.purr = Math.max(0, b.purr - delta);
 
@@ -184,7 +99,7 @@ export function RoomCat() {
       const step = Math.min(dist, SPEED * delta * (Math.abs(turn) > 1 ? 0.3 : 1));
       b.pos.x += Math.sin(b.heading) * step;
       b.pos.z += Math.cos(b.heading) * step;
-      b.stride += step * 22;
+      speed = delta > 0 ? step / delta : 0;
       if (dist < 0.05) {
         b.path.shift();
         if (b.path.length === 0) {
@@ -221,36 +136,17 @@ export function RoomCat() {
     if (!g) return;
     g.position.copy(b.pos);
     g.rotation.y = b.heading;
-    const walking = b.phase === "walk";
-    const napping = b.phase === "nap";
-    const swing = reducedMotion ? 0 : Math.sin(b.stride);
-    legs.current.forEach((leg, i) => {
-      if (!leg) return;
-      const phase = i === 0 || i === 3 ? 1 : -1; // diagonal pairs move together
-      leg.rotation.x = walking ? swing * 0.5 * phase : 0;
-      leg.visible = !napping;
-    });
-    if (body.current) {
-      // Sitting: back end down. Napping: lying flat and curled.
-      const sit = b.phase === "sit" ? 1 : 0;
-      body.current.rotation.x = THREE.MathUtils.damp(body.current.rotation.x, -0.45 * sit, 6, delta);
-      body.current.position.y = THREE.MathUtils.damp(body.current.position.y, napping ? -0.11 : sit * 0.02, 6, delta);
-      body.current.rotation.z = napping ? 0.25 : 0;
-      body.current.scale.y = napping ? 1 + Math.sin(t * 1.6) * 0.03 : 1; // breathing
-    }
-    if (head.current) {
-      head.current.rotation.x = napping ? 0.6 : b.purr > 0 ? -0.25 + Math.sin(t * 9) * 0.05 : Math.sin(t * 0.7) * 0.08;
-      head.current.rotation.y = napping ? 0.9 : walking ? 0 : Math.sin(t * 0.4) * 0.5;
-    }
-    if (tail.current && !reducedMotion) {
-      tail.current.rotation.y = napping ? 1.4 : Math.sin(t * (b.purr > 0 ? 6 : walking ? 3 : 1.3)) * 0.5;
-      tail.current.rotation.x = walking ? 0.6 : napping ? -0.9 : 0.2;
-    }
+    const m = motion.current;
+    m.clip = b.phase === "hop" ? "stand" : b.phase;
+    m.speed = speed;
+    m.content = b.purr > 0;
+    m.nod = b.purr > 0 ? -0.2 + (reducedMotion ? 0 : Math.sin(t * 9) * 0.03) : 0;
+    m.look = b.phase === "sit" && b.purr === 0 && !reducedMotion ? Math.sin(t * 0.4) * 0.5 : 0;
   });
 
   return (
     <group ref={root} onClick={pet} {...handlers}>
-      <CatBody legs={legs} tail={tail} head={head} body={body} />
+      <CatModel coat={coat} motion={motion} />
       {/* Easier to click than the cat itself */}
       <mesh position={[0, 0.18, 0]}>
         <boxGeometry args={[0.35, 0.36, 0.6]} />

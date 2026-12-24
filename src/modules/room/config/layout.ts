@@ -10,8 +10,8 @@ import type { PlacedItem } from "../model/types";
  *   +Z → toward the viewer (back wall at z = -6, left wall at x = -6; the front is open)
  *
  * Zones: wardrobe and gaming desk on the back wall, chess nook by the window
- * (back right), anime posters over the bed (left wall), music wall (right wall),
- * gym in the front-left corner.
+ * (back right), anime posters over the bed (left wall), music wall and projects
+ * bookshelf (right wall), door (right wall, near the front), gym in the front-left corner.
  *
  * Add an object: register it in `modules/assets/registry.ts`, then add an
  * entry here. Rotation is in radians (Math.PI = 180°).
@@ -26,6 +26,7 @@ const SEAT_X = -0.05; // in front of the keyboard, within easy reach of the mous
 // Chess nook in front of the window: a small table, you on the left, an empty chair opposite.
 const chess = { x: 3.1, z: -4.5 };
 const CHESS_SEAT = 0.68; // table centre → armchair seat centre
+const CHESS_SIT = 0.57; // …and where your character sits: forward on it, so he reaches the far side
 
 // Gym: rubber floor in the front-left corner, rack on the left wall, bench, deadlift platform.
 const gym = { x: -3.6, z: 3.8 };
@@ -115,7 +116,8 @@ export const roomLayout: PlacedItem[] = [
     label: "Wardrobe — change your outfit",
     position: [-4.4, 0, -WALL + 0.31],
     // You stand in front of the open wardrobe, facing out, so you can see your outfit.
-    station: { position: [0, 0, 1.0], facing: 0, exitDistance: 0.3 },
+    // (To one side, so you don't hide what's inside. Leaving, you step forward, away from the doors.)
+    station: { position: [-0.55, 0, 1.0], facing: 0, lookAt: [0, 1.2, 0], exitDistance: -0.7 },
   },
 
   // --- Chess nook ------------------------------------------------------------
@@ -123,12 +125,24 @@ export const roomLayout: PlacedItem[] = [
   {
     id: "chess",
     asset: "chessSet",
-    label: "Chess — click to play",
+    label: "Chess — click to play me",
     position: [chess.x, CAFE_TABLE_HEIGHT, chess.z],
     // Black faces your armchair (to the left of the table).
     rotation: [0, Math.PI / 2, 0],
-    viewpoint: { camera: [0.55, 0.85, 1.25], target: [0, 0.05, -0.3] },
-    station: { position: [0, 0, -CHESS_SEAT], facing: 0, posture: "seated", exitDistance: 0.7 },
+    // He sits here; you sit opposite (the camera: ui/chess/ChessSeat.tsx) and get up beside your own chair.
+    station: {
+      position: [0, 0, -CHESS_SIT],
+      facing: 0,
+      posture: "seated",
+      exit: [-0.75, 0, 1.15],
+      floor: 0.02, // the table's round base plate
+      // Hands on the edge of the table while he waits.
+      hands: {
+        left: [0.15, 0.04, -0.375],
+        right: [-0.15, 0.04, -0.375],
+        aims: { left: { fingers: [-0.8, -0.12, 0.6], palm: [0, -1, 0] }, right: { fingers: [0.8, -0.12, 0.6], palm: [0, -1, 0] } },
+      },
+    },
   },
   { id: "chess-chair", asset: "armchair", position: [chess.x - CHESS_SEAT, 0, chess.z], rotation: [0, Math.PI / 2, 0] },
   { id: "chess-chair-2", asset: "armchair", position: [chess.x + CHESS_SEAT, 0, chess.z], rotation: [0, -Math.PI / 2, 0] },
@@ -157,11 +171,13 @@ export const roomLayout: PlacedItem[] = [
     station: { position: [0, 0, 0.32], facing: 0, posture: "seated", lookAt: [0, 1.0, 1.6], exitDistance: 0.45 },
     viewpoint: { camera: [1.55, 1.4, 2.1], target: [0, 0.85, 0.32] },
   },
+  // Plate tree in the strip between the platform and the front of the room, at its far end.
+  { id: "plate-tree", asset: "plateTree", label: "Plate tree", position: [-1.95, 0.01, 5.45] },
   {
     id: "deadlift",
     asset: "deadliftPlatform",
     label: "Deadlift platform — click to lift",
-    position: [-2.7, 0.01, gym.z + 0.55],
+    position: [-2.7, 0.01, gym.z - 0.05], // set back to leave room for the plate tree in front of it
     // The deadlift game (see config/deadlift.ts): you stand on the platform behind the bar.
     station: { position: [0, 0, 0.09], facing: 0, elevation: 0.05, lookAt: [0, 0.6, 0.15], exitDistance: 0.6 },
     // Side-on three-quarter view of the whole lift, bar to head (the classic way to judge a deadlift).
@@ -179,9 +195,8 @@ export const roomLayout: PlacedItem[] = [
   { id: "curtains", asset: "curtains", position: [3.1, 0, -WALL + 0.12] },
   { id: "chess-rug", asset: "roundRug", position: [chess.x, 0.003, chess.z] },
   { id: "floor-lamp", asset: "floorLamp", position: [0.45, 0, -WALL + 0.35] },
-  // Plants in the window corner and by the music wall.
-  // Projects bookshelf on the right wall, in the corner by the front wall (books: room/ui/ProjectBooks.tsx)
-  { id: "bookshelf", asset: "bookshelf", label: "Bookshelf — my projects", position: [WALL - 0.02, 0, 3.6], rotation: [0, -Math.PI / 2, 0] },
-  { id: "plant-corner", asset: "snakePlant", position: [WALL - 0.35, 0, -WALL + 0.35] },
-  { id: "plant-music", asset: "aloePlant", position: [WALL - 0.3, 0, 1.95], rotation: [0, -Math.PI / 2, 0] },
+  // Projects bookshelf on the right wall, between the music wall and the window corner (books: room/ui/ProjectBooks.tsx)
+  { id: "bookshelf", asset: "bookshelf", label: "Bookshelf — my projects", position: [WALL - 0.02, 0, -3.4], rotation: [0, -Math.PI / 2, 0] },
+  // The way in: right wall, near the front.
+  { id: "door", asset: "door", position: [WALL - 0.002, 0, 3.6], rotation: [0, -Math.PI / 2, 0] },
 ];

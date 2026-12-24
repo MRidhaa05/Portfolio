@@ -1,2 +1,2 @@
 export { siteConfig } from "./site";
-export { creditLine, MODEL_CREDITS, type ModelCredit } from "./credits";
+export { creditLine, LICENSES, MODEL_CREDITS, type ModelCredit } from "./credits";

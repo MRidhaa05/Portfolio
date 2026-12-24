@@ -4,6 +4,7 @@ import { useProgress } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
 import { useEffect } from "react";
 import * as THREE from "three";
+import { useRenderQuality } from "@/shared/three";
 
 /**
  * Prepares everything for the GPU as soon as loading finishes (and again after any
@@ -29,7 +30,15 @@ export function SceneWarmUp() {
           }
         });
         for (const texture of textures) gl.initTexture(texture);
-        void gl.compileAsync(scene, camera).catch(() => gl.compile(scene, camera));
+        // Compile the shader variant the frames will really use. With post effects on,
+        // everything is drawn into the effect composer's linear buffer, not straight to
+        // the (sRGB) screen — compiling for the screen built a second, unused program
+        // for every material and still left the real ones to compile mid-frame.
+        const previous = gl.outputColorSpace;
+        if (useRenderQuality.getState().level > 0) gl.outputColorSpace = THREE.LinearSRGBColorSpace;
+        const compiled = gl.compileAsync(scene, camera); // picks programs synchronously
+        gl.outputColorSpace = previous;
+        void compiled.catch(() => {});
       });
     };
     if (!useProgress.getState().active) warmUp();

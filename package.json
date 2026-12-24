@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run test",
     "smoke": "node scripts/smoke.mjs",
+    "screen": "node scripts/capture-screen.mjs",
     "prepare": "node scripts/git/setup.mjs"
   },
   "dependencies": {

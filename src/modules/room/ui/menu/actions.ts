@@ -1,4 +1,6 @@
 import { usePlayerStore } from "@/modules/player";
+import { WAKE_SPAWN } from "../../config/wake";
+import type { QuestDef } from "../../lib/progress";
 import { playMenuSound, type MenuSound } from "../../lib/menuSounds";
 import { useMenuStore } from "../../model/menu.store";
 import { useRoomStore } from "../../model/room.store";
@@ -43,6 +45,25 @@ export function travelToPage(href: string) {
   menuSound("confirm");
   if (document.pointerLockElement) document.exitPointerLock();
   useMenuStore.getState().travelTo(href);
+}
+
+/** Take a quest's Go button: to the item, or wherever the quest is done. */
+export function goToQuest(go: NonNullable<QuestDef["go"]>) {
+  const room = useRoomStore.getState();
+  if (go.to === "item") return travelToItem(go.id);
+  if (go.to === "overview") {
+    closeSystemMenu(false);
+    useRoomStore.setState({ mode: "overview", focusedId: null, avatarReach: null });
+    return;
+  }
+  // On foot: beside the bed, or wherever you already are. Asleep, you wake up first.
+  if (go.to === "walk" && room.mode === "firstPerson") return closeSystemMenu();
+  closeSystemMenu(false);
+  room.enterFirstPerson();
+  if (!room.awake) return;
+  if (go.to === "bed") useRoomStore.setState({ playerSpawn: WAKE_SPAWN, spawnCount: room.spawnCount + 1 });
+  // Capture the mouse once you're there (still inside this click's user gesture).
+  window.setTimeout(() => usePlayerStore.getState().requestLock(), 60);
 }
 
 /** "Log out": go back to bed. Walking around again plays the wake-up intro. */

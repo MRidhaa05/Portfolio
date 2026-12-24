@@ -3,22 +3,11 @@
 :root {
   --background: #f6f4f0;
   --foreground: #171717;
-  /* shadcn/ui-style design tokens (used by components in src/shared/ui) */
-  --muted-foreground: #6b6660;
-  --card: #ffffff;
-  --card-foreground: #171717;
-  --border: #e4ded6;
-  --ring: #8a9a7b;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-border: var(--border);
-  --color-ring: var(--ring);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -42,7 +31,7 @@ body {
   animation-name: enter-fade;
 }
 
-/* System menu (room): drop-in buttons, sliding panels, opening ping, travel flash. */
+/* System menu and chess table, 2D and 3D (room): drop-in buttons, sliding panels, opening ping, travel flash. */
 @keyframes sao-drop {
   from {
     opacity: 0;
@@ -123,7 +112,97 @@ body {
 .sao-travel-line {
   animation: sao-travel-line 760ms ease-in both;
 }
+/* System windows (quests, messages): glowing corner brackets, and unfolding from a line. */
+.sys-window::before,
+.sys-window::after {
+  content: "";
+  position: absolute;
+  inset-inline: -5px;
+  height: 14px;
+  pointer-events: none;
+  border: 2px solid #9fe2ff;
+  filter: drop-shadow(0 0 5px #4fc3ff);
+  mask: linear-gradient(90deg, #000 0 22px, transparent 22px calc(100% - 22px), #000 calc(100% - 22px));
+}
+.sys-window::before {
+  top: -5px;
+  border-bottom: 0;
+}
+.sys-window::after {
+  bottom: -5px;
+  border-top: 0;
+}
+@keyframes sys-open {
+  0% {
+    opacity: 0;
+    transform: scale(0.6, 0.02);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1, 0.02);
+  }
+}
+.sys-open {
+  animation: sys-open 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+/*
+ * Scrollbars that match their window: `sys-scroll` for the dark blue system windows, `sao-scroll`
+ * for the other panels (set `--thumb` for another resting colour). The bar is 10px wide to grab,
+ * but drawn 6px wide: the transparent borders are cut off by `background-clip`.
+ */
+.sys-scroll::-webkit-scrollbar,
+.sao-scroll::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.sys-scroll::-webkit-scrollbar-button,
+.sao-scroll::-webkit-scrollbar-button {
+  display: none;
+}
+.sys-scroll::-webkit-scrollbar-track,
+.sys-scroll::-webkit-scrollbar-thumb,
+.sao-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 5px;
+  background-clip: padding-box;
+}
+.sys-scroll::-webkit-scrollbar-track {
+  background-color: rgba(111, 208, 255, 0.13);
+}
+.sys-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(79, 195, 255, 0.72);
+  box-shadow: inset 0 0 5px rgba(190, 236, 255, 0.75);
+}
+.sys-scroll::-webkit-scrollbar-thumb:hover,
+.sys-scroll::-webkit-scrollbar-thumb:active {
+  background-color: #8fdcff;
+  box-shadow: inset 0 0 5px #fff;
+}
+.sao-scroll::-webkit-scrollbar-track,
+.sao-scroll::-webkit-scrollbar-corner,
+.sys-scroll::-webkit-scrollbar-corner {
+  background: transparent;
+}
+.sao-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--thumb, rgba(90, 90, 98, 0.42));
+}
+.sao-scroll::-webkit-scrollbar-thumb:hover,
+.sao-scroll::-webkit-scrollbar-thumb:active {
+  background-color: #f29100;
+}
+/* Firefox. (Kept from the others, where these two would switch the rules above off.) */
+@supports not selector(::-webkit-scrollbar) {
+  .sys-scroll,
+  .sao-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--thumb, rgba(90, 90, 98, 0.5)) transparent;
+  }
+  .sys-scroll {
+    scrollbar-color: #4fc3ff rgba(111, 208, 255, 0.13);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .sys-open,
   .sao-drop,
   .sao-slide-right,
   .sao-slide-left,

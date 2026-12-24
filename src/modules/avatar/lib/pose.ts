@@ -1,6 +1,8 @@
 import type { VRM, VRMHumanBoneName } from "@pixiv/three-vrm";
 import * as THREE from "three";
 import type { AvatarHandAim, AvatarHands, AvatarMotion, AvatarPosture, AvatarReach, AvatarView } from "../model/types";
+import { TUCKED } from "../config/grip";
+import { Gesture, pinchPose } from "./gesture";
 import { legAngles, strideLength, type LegAngles } from "./gait";
 
 /**
@@ -11,8 +13,8 @@ import { legAngles, strideLength, type LegAngles } from "./gait";
  *  - walk / run / jump cycles for the legs, hips and torso;
  *  - arms driven by springs joint by joint (shoulder → elbow → wrist →
  *    fingers), so each part swings, lags and settles like a real limb;
- *  - two-bone IK so the right hand can reach for and carry objects
- *    (e.g. chess pieces), with the upper body leaning in to reach.
+ *  - two-bone IK so the right hand can pick things up between its fingertips and carry
+ *    them (e.g. chess pieces; see gesture.ts), with the upper body leaning in to reach.
  * Clothes and hair are simulated separately by the VRM's spring bones.
  */
 
@@ -34,13 +36,15 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 const FINGERS = ["Index", "Middle", "Ring", "Little"] as const;
 
+/** The joints of the two fingers that stay folded while picking something up, and the room they like (metres). */
+const TUCKED_JOINTS = ["rightRingIntermediate", "rightRingDistal", "rightLittleIntermediate", "rightLittleDistal"] as const;
+const FINGER_ROOM = 0.012;
+
 /** Sitting at a desk (radians / fractions). */
 const SEATED = {
   /** Hips drop by this fraction of the thigh length (thighs end up level). */
   drop: 0.95,
   hip: 1.5,
-  knee: 1.5,
-  ankle: 0.05,
   lean: 0.14,
   // Arms resting with the hands on the thighs (at a desk, IK puts them on the keyboard and mouse).
   armForward: -0.32,
@@ -176,6 +180,8 @@ class ArmRig {
 export interface AnimatorInput {
   view: AvatarView;
   posture: AvatarPosture;
+  /** Height of what the feet rest on while seated (world metres), e.g. a rug. */
+  floor?: number;
   motion: AvatarMotion | null;
   reach: AvatarReach | null;
   /** World points for the wrists to rest on (e.g. keyboard and mouse while seated, or the bar). */
@@ -186,6 +192,8 @@ export interface AnimatorInput {
   liftGrip?: { left: AvatarHandAim; right: AvatarHandAim } | null;
   /** Filled in with the shoulder joints' world positions while lifting. */
   shoulders?: { left: [number, number, number]; right: [number, number, number] } | null;
+  /** World point to look at (null = straight ahead). */
+  gaze?: THREE.Vector3 | null;
   time: number;
   dt: number;
 }
@@ -220,6 +228,15 @@ function crouchLegs(amount: number, a: number, b: number) {
   };
 }
 
+/** Joint angles that make a leg (thigh `a`, shin `b`) `less` shorter, with the foot flat right below the hip. */
+function shorterLeg(less: number, a: number, b: number) {
+  const span = a + b - Math.max(0, less);
+  const angle = (near: number, far: number) => Math.acos(clamp((near * near + span * span - far * far) / (2 * near * span), -1, 1));
+  const hip = angle(a, b);
+  const ankle = angle(b, a);
+  return { hip, knee: hip + ankle, ankle };
+}
+
 export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
   // VRM 0.x rigs face -Z and are turned 180° on load, which mirrors X and Z rotations.
   const mirror = vrm.meta.metaVersion === "0" ? -1 : 1;
@@ -233,11 +250,16 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
   const hipsRestX = hips?.position.x ?? 0;
   const hipsRestZ = hips?.position.z ?? 0;
   const arms: Record<Side, ArmRig> = { left: new ArmRig(), right: new ArmRig() };
-  const s = { lift: 0, crouch: 0, handsOn: 0, seat: 0, stride: 0, air: 0, rising: 0, gait: 0, gaitPhase: 0, lean: 0, reachLean: 0, idlePhase: Math.random() * 10 };
+  const s = { lift: 0, crouch: 0, handsOn: 0, seat: 0, stride: 0, air: 0, rising: 0, gait: 0, gaitPhase: 0, lean: 0, reachLean: 0, gaze: 0, gazeYaw: 0, gazePitch: 0, shoulder: 0, idlePhase: Math.random() * 10 };
   // Segment lengths (rig units), so a crouch bends hips, knees and ankles in proportion
   // and the feet stay on the floor.
   const thighLength = bone("leftLowerLeg")?.position.length() ?? 0.4;
   const shinLength = bone("leftFoot")?.position.length() ?? 0.4;
+  // The same two bones as they really lie (they aren't quite straight below each other).
+  const thighBone = bone("leftLowerLeg")?.position.clone() ?? new THREE.Vector3(0, -0.4, 0);
+  const shinBone = bone("leftFoot")?.position.clone() ?? new THREE.Vector3(0, -0.4, 0);
+  const shinTilt = Math.atan2(shinBone.z * mirror, -shinBone.y);
+  const hipWidth = Math.abs(bone("leftUpperLeg")?.position.x ?? 0.09); // from the middle
   const legs: Record<Side, LegAngles> = { left: { hip: 0, knee: 0, ankle: 0 }, right: { hip: 0, knee: 0, ankle: 0 } };
   const body = new BodyDynamics();
 
@@ -342,31 +364,12 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
   const fW = new THREE.Vector3();
   const nW = new THREE.Vector3();
   const cW = new THREE.Vector3();
-  const pinch = new THREE.Vector3();
-
   /** Gives `node` the world rotation `q`, blended by `weight`. */
   function setWorldRotation(node: THREE.Object3D, q: THREE.Quaternion, weight: number) {
     node.parent!.getWorldQuaternion(qc).invert();
     qb.copy(qc).multiply(q);
     node.quaternion.slerp(qb, weight);
     node.updateWorldMatrix(false, true);
-  }
-
-  /**
-   * Hand pose for picking something up from above: fingers angled down towards the
-   * object, palm facing down and back, thumb towards the body.
-   */
-  function graspRotation(shoulder: THREE.Vector3, target: THREE.Vector3, out: THREE.Quaternion) {
-    const axes = handAxes.right;
-    if (!axes) return false;
-    const toward = v1.subVectors(target, shoulder).setY(0);
-    if (toward.lengthSq() < 1e-6) return false;
-    toward.normalize();
-    fW.copy(toward).multiplyScalar(0.5).addScaledVector(UP, -0.87).normalize();
-    nW.copy(toward).multiplyScalar(-0.87).addScaledVector(UP, -0.5).normalize();
-    cW.crossVectors(fW, nW);
-    out.setFromRotationMatrix(basisM.makeBasis(fW, nW, cW)).multiply(axes.inverse);
-    return true;
   }
 
   /** Hand gripping a bar overhand, arm hanging: fingers down (a little forward), palm towards the body. */
@@ -403,48 +406,135 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
     return true;
   }
 
-  /** World point between the thumb and index fingertips (where a pinched object sits). */
-  function pinchPoint(out: THREE.Vector3) {
-    const index = bone("rightIndexDistal");
-    const indexMid = bone("rightIndexIntermediate");
-    const thumb = bone("rightThumbDistal");
-    const thumbMid = bone("rightThumbProximal");
-    if (!index || !indexMid || !thumb || !thumbMid) return false;
-    // Fingertips lie a little beyond the last joint, along the last segment.
-    index.getWorldPosition(v1);
-    indexMid.getWorldPosition(v2);
-    v1.addScaledVector(v2.sub(v1), -0.7);
-    thumb.getWorldPosition(v2);
-    thumbMid.getWorldPosition(v3);
-    v2.addScaledVector(v3.sub(v2), -0.6);
-    out.addVectors(v1, v2).multiplyScalar(0.5);
-    return true;
+  // --- Picking things up -------------------------------------------------
+  let gesture: Gesture | null = null;
+  /** Which way the hand points (radians about the vertical), eased from one thing to the next. */
+  let heading: number | null = null;
+  /** How far it is turned from that to spare a neighbour (kept, if it can be, while holding something). */
+  let turned = 0;
+  /** Where the tucked-away fingers are, seen from the pinch point with the hand pointing along +Z. */
+  let tucked: THREE.Vector3[] = [];
+  const HAND_X = new THREE.Vector3(-1, 0, 0); // the fingers' direction in the hand's own space
+  const across = new THREE.Vector3(1, 0, 0);
+  const held = new THREE.Vector3();
+  const wristGoal = new THREE.Vector3();
+  const homeAt = new THREE.Vector3();
+  const localUp = new THREE.Vector3();
+  const localAhead = new THREE.Vector3();
+  const localSide = new THREE.Vector3();
+  const localAcross = new THREE.Vector3();
+  const worldBasis = new THREE.Matrix4();
+  const localBasis = new THREE.Matrix4();
+  const handScale = new THREE.Vector3();
+
+  /** Thumb, index and middle fingertips `half` × 2 apart; the other two tucked away. */
+  function pinchFingers(half: number, weight: number) {
+    const shape = pinchPose(half);
+    const turn = (name: string, x: number, y: number, z: number) => {
+      const node = bone(`right${name}` as VRMHumanBoneName);
+      node?.quaternion.slerp(qTarget.setFromEuler(euler.set(x * mirror, y, z * mirror, "XYZ")), weight);
+    };
+    const [tx, ty, tz, t2, t3] = shape.thumb;
+    turn("ThumbMetacarpal", tx, ty, tz);
+    turn("ThumbProximal", 0, t2, 0);
+    turn("ThumbDistal", 0, t3, 0);
+    for (const [name, [a, b, c, spread]] of [["Index", shape.index], ["Middle", shape.middle]] as const) {
+      turn(`${name}Proximal`, 0, spread, a);
+      turn(`${name}Intermediate`, 0, 0, b);
+      turn(`${name}Distal`, 0, 0, c);
+    }
+    for (const [name, [a, b, c]] of [["Ring", TUCKED.ring], ["Little", TUCKED.little]] as const) {
+      turn(`${name}Proximal`, 0, 0, a);
+      turn(`${name}Intermediate`, 0, 0, b);
+      turn(`${name}Distal`, 0, 0, c);
+    }
+    return shape;
+  }
+
+  /** Where the fingertips meet for this hand shape, with the hand where it is now. */
+  function pinchPoint(hand: THREE.Object3D, centre: number[], out: THREE.Vector3) {
+    return hand.localToWorld(out.set(centre[0] * mirror, centre[1], centre[2] * mirror));
   }
 
   /**
-   * Pinch grip: index and middle finger meet the thumb, ring and little finger tuck in.
-   * `amount` 0 = open hand ready to grab, 1 = holding.
+   * Arm and hand for the gesture: the hand hangs over the thing at the angle the grip was
+   * solved for (so its axis stays upright), turned to point the way the arm comes from.
+   * Something flat is taken across its thin side.
    */
-  function pinchHand(amount: number) {
-    const flex = 1; // right hand
-    const curl = (open: number, closed: number) => open + (closed - open) * amount;
-    const shape: Record<(typeof FINGERS)[number], [number, number, number]> = {
-      Index: [curl(0.15, 0.5), curl(0.15, 0.55), curl(0.1, 0.35)],
-      Middle: [curl(0.2, 0.6), curl(0.2, 0.65), curl(0.1, 0.4)],
-      Ring: [curl(0.35, 0.95), curl(0.4, 1.1), curl(0.3, 0.7)],
-      Little: [curl(0.45, 1.05), curl(0.5, 1.2), curl(0.35, 0.8)],
-    };
-    for (let i = 0; i < FINGERS.length; i++) {
-      const f = FINGERS[i];
-      const [a, b, c] = shape[f];
-      set(`right${f}Proximal` as VRMHumanBoneName, 0, -HAND.together[i], flex * a);
-      set(`right${f}Intermediate` as VRMHumanBoneName, 0, 0, flex * b);
-      set(`right${f}Distal` as VRMHumanBoneName, 0, 0, flex * c);
+  function reachWith(g: Gesture, dt: number) {
+    const upper = bone("rightUpperArm");
+    const hand = bone("rightHand");
+    if (!upper || !hand) return;
+    const shape = pinchFingers(g.half, g.weight);
+    hips?.updateWorldMatrix(true, true);
+    upper.getWorldPosition(S);
+
+    localUp.set(shape.up[0] * mirror, shape.up[1], shape.up[2] * mirror).normalize();
+    localAhead.copy(HAND_X).multiplyScalar(mirror).addScaledVector(localUp, -localUp.dot(HAND_X) * mirror).normalize();
+    localSide.crossVectors(localAhead, localUp);
+    localAcross.set(shape.across[0] * mirror, shape.across[1], shape.across[2] * mirror);
+    /** Angle from the way the hand points to the way it squeezes. */
+    const squeeze = Math.atan2(-localAcross.dot(localSide), localAcross.dot(localAhead));
+
+    let want = Math.atan2(g.goal.x - S.x, g.goal.z - S.z);
+    heading ??= want; // it leaves the table straight, and turns on the way
+    const thin = g.phase === "home" || g.phase === "rise" ? undefined : g.step?.thin;
+    if (thin) {
+      let off = Math.atan2(thin[0], thin[1]) - (want + squeeze);
+      off -= Math.round(off / Math.PI) * Math.PI; // either way round is fine
+      want += clamp(off, -1.15, 1.15);
     }
-    // Thumb swings under the palm to oppose the index finger.
-    set("rightThumbMetacarpal", curl(0.3, 0.6), -curl(0.25, 0.5), 0);
-    set("rightThumbProximal", curl(0.1, 0.3), -0.15, curl(0.05, 0.2));
-    set("rightThumbDistal", curl(0.1, 0.35), -0.1, curl(0.05, 0.15));
+    // Turned a little either way if that keeps the ring and little fingers off a neighbour.
+    const room = g.step?.room;
+    if (g.phase === "open" || g.phase === "rise") want = heading; // straight out again
+    else if (!thin && room && tucked.length) {
+      let best = -Infinity;
+      let turn = 0;
+      for (let i = 0; i <= 14; i++) {
+        const off = (i % 2 ? -1 : 1) * Math.ceil(i / 2) * 0.12;
+        let least = 1;
+        for (const p of tucked) {
+          v1.copy(p).applyAxisAngle(UP, want + off).add(g.goal);
+          least = Math.min(least, room(v1.x, v1.y, v1.z));
+        }
+        const score = Math.min(least, FINGER_ROOM) - (g.engaged ? Math.abs(off - turned) * 0.012 : Math.abs(off) * 0.004);
+        if (score > best) [best, turn] = [score, off];
+      }
+      turned = turn;
+      want += turn;
+    }
+    // Never turn while the fingers are around something flat.
+    if (!(g.engaged && g.step?.thin)) {
+      const off = want - heading;
+      heading += (off - Math.round(off / (2 * Math.PI)) * 2 * Math.PI) * (1 - Math.exp(-9 * dt));
+    }
+
+    fW.set(Math.sin(heading), 0, Math.cos(heading));
+    worldBasis.makeBasis(fW, UP, nW.crossVectors(fW, UP));
+    localBasis.makeBasis(localAhead, localUp, localSide);
+    handWorld.setFromRotationMatrix(worldBasis.multiply(localBasis.transpose()));
+    across.copy(localAcross).applyQuaternion(handWorld).setY(0).normalize();
+
+    // Put the wrist where the fingertips land on the point. A second pass takes out what
+    // the first one's rounding (and the turn of the hand) leaves.
+    hand.getWorldScale(handScale);
+    wristGoal.set(shape.centre[0] * mirror, shape.centre[1], shape.centre[2] * mirror).multiplyScalar(handScale.x).applyQuaternion(handWorld).negate().add(g.point);
+    // (Near its rest the elbow hangs below the edge of the table, in front of it.)
+    const elbowFloor = wristGoal.y - 0.03 - (1 - g.weight) * 0.3;
+    for (let pass = 0; pass < 2; pass++) {
+      solveArm("right", pass ? 1 : g.weight, wristGoal, elbowFloor);
+      setWorldRotation(hand, handWorld, pass ? 1 : g.weight);
+      if (g.weight < 1) break;
+      wristGoal.add(g.point).sub(pinchPoint(hand, shape.centre, held));
+    }
+    if (g.weight === 1 && !tucked.length) {
+      pinchPoint(hand, shape.centre, held);
+      tucked = TUCKED_JOINTS.flatMap((name) => {
+        const node = bone(name);
+        return node ? [node.getWorldPosition(new THREE.Vector3()).sub(held).applyAxisAngle(UP, -heading!)] : [];
+      });
+    }
+    if (g.holding) g.step?.hold(pinchPoint(hand, shape.centre, held));
   }
 
   let armLengthCache = 0;
@@ -459,34 +549,6 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
     return armLengthCache;
   }
 
-  /**
-   * Where we are in a reach gesture: `weight` blends the arm from its normal pose to
-   * the IK pose, `hover` lifts the hand above the grip point (coming in from above,
-   * lifting off after letting go) and `grip` closes the fingers.
-   */
-  function reachState(r: AvatarReach | null) {
-    const out = { weight: 0, hover: 0, grip: 0 };
-    if (!r) return out;
-    const t = performance.now() / 1000 - r.start;
-    const { reachTime, carryTime, releaseTime } = r;
-    if (t < 0 || t > reachTime + carryTime + releaseTime) return out;
-    if (t < reachTime) {
-      const p = t / reachTime;
-      out.weight = smoothstep(p, 0, 0.6);
-      out.hover = 1 - smoothstep(p, 0.35, 1); // descend onto the piece
-      out.grip = smoothstep(p, 0.75, 1);
-    } else if (t < reachTime + carryTime) {
-      out.weight = 1;
-      out.grip = 1;
-    } else {
-      const p = (t - reachTime - carryTime) / releaseTime;
-      out.grip = 1 - smoothstep(p, 0, 0.25); // let go…
-      out.hover = smoothstep(p, 0.1, 0.5); // …lift the hand off…
-      out.weight = 1 - smoothstep(p, 0.35, 1); // …and bring the arm home
-    }
-    return out;
-  }
-
   /** Rotate `node` (in world space) so the direction `from → current` points along `desired`. */
   function aim(node: THREE.Object3D, current: THREE.Vector3, desired: THREE.Vector3, weight: number) {
     if (current.lengthSq() < 1e-8 || desired.lengthSq() < 1e-8) return;
@@ -499,8 +561,11 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
     node.updateWorldMatrix(false, true);
   }
 
-  /** Analytic two-bone IK for an arm: wrist to `W`, elbow pointing down/back/out. */
-  function solveArm(side: Side, weight: number, W: THREE.Vector3) {
+  /**
+   * Analytic two-bone IK for an arm: wrist to `W`, elbow pointing down/back/out, but not
+   * below `floor` (reaching over a table, it swings out to the side instead).
+   */
+  function solveArm(side: Side, weight: number, W: THREE.Vector3, floor = -Infinity) {
     const upper = bone(`${side}UpperArm`);
     const lower = bone(`${side}LowerArm`);
     const hand = bone(`${side}Hand`);
@@ -524,6 +589,17 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
     const poleOnPlane = pole.addScaledVector(u, -pole.dot(u)).normalize();
     const cosA = clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1);
     const A = Math.acos(cosA);
+    const lowest = S.y + u.y * a * Math.cos(A) + poleOnPlane.y * a * Math.sin(A);
+    if (lowest < floor) {
+      // Swing the elbow round the shoulder–wrist line, outwards, until it's high enough.
+      const swing = new THREE.Vector3().crossVectors(u, poleOnPlane);
+      if (swing.dot(out) < 0) swing.negate();
+      const [down, aside] = [poleOnPlane.y, swing.y];
+      const need = (floor - S.y - u.y * a * Math.cos(A)) / Math.max(a * Math.sin(A), 1e-4);
+      const reachable = Math.hypot(down, aside);
+      const turn = Math.atan2(aside, down) - Math.acos(clamp(need / Math.max(reachable, 1e-4), -1, 1));
+      poleOnPlane.multiplyScalar(Math.cos(turn)).addScaledVector(swing, Math.sin(turn));
+    }
     const upperDir = u.clone().multiplyScalar(Math.cos(A)).addScaledVector(poleOnPlane, Math.sin(A));
 
     aim(upper, v1.subVectors(E, S), upperDir, weight);
@@ -533,7 +609,7 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
   }
 
   return {
-    update({ view, posture, motion, reach, hands, lift = null, liftGrip = null, shoulders = null, time, dt }) {
+    update({ view, posture, motion, reach, hands, lift = null, liftGrip = null, shoulders = null, gaze = null, floor = 0, time, dt }) {
       if (dt <= 0) return;
       const firstPerson = view === "firstPerson";
 
@@ -580,19 +656,39 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
       const liftDepth = lift ?? 0;
       const crouch = clamp(Math.max(s.crouch * 0.8 + landingDip * 0.9, liftDepth * LIFT.crouch), 0, 1);
 
-      // Reach gesture (e.g. moving a chess piece).
-      const grasp = reachState(reach);
-      const reachW = grasp.weight;
+      // Picking something up: where the fingertips should be this frame.
+      if (reach && reach !== gesture?.reach) {
+        const hand = bone("rightHand");
+        if (hand) {
+          vrm.scene.updateWorldMatrix(true, true);
+          gesture = new Gesture(reach, pinchPoint(hand, pinchPose(0.014).centre, held).clone(), (out) => out.copy(homeAt), gesture);
+          if (gesture.weight === 0) heading = null;
+        }
+      } else if (!reach) {
+        // Called off: bring the hand home, or just drop it if he has got up.
+        if (hands?.aims) gesture?.release();
+        else gesture = null;
+      }
+      gesture?.update(dt, across);
+      const reaching = gesture && gesture.phase !== "over" ? gesture : null;
       let leanTarget = 0; // keeps bending further while the hand can't get there
       const shoulder = bone("rightUpperArm");
-      if (reach && reachW > 0 && shoulder && reach.target(T)) {
-        T.y += grasp.hover * 0.07; // come in from above / lift off
-        // Bend forward just enough that the hand can get there.
-        const beyond = shoulder.getWorldPosition(v1).distanceTo(T) - armLength() * 0.85;
-        leanTarget = clamp(s.reachLean + beyond * 1.5, 0.1, 0.75);
+      if (reaching && reaching.phase !== "home" && shoulder) {
+        // Bend forward just enough that the wrist (above and behind the fingertips) can get
+        // there, and stay down until the hand has come back from wherever it is now.
+        shoulder.getWorldPosition(v1);
+        let far = 0;
+        for (const p of [reaching.goal, reaching.point]) {
+          v2.subVectors(p, v1).setY(0).normalize();
+          T.copy(p).addScaledVector(v2, -0.045);
+          T.y += 0.09;
+          far = Math.max(far, v1.distanceTo(T));
+        }
+        leanTarget = clamp(s.reachLean + (far - armLength() * 0.88) * 2.4, 0.06, 1.05);
       }
+      s.shoulder = damp(s.shoulder, reaching && reaching.phase !== "home" ? clamp(leanTarget * 0.55, 0, 0.35) : 0, 5, dt);
       if (lift !== null) leanTarget = liftDepth * LIFT.hinge - (1 - liftDepth) * 0.04; // a touch of lean-back at lockout
-      s.reachLean = damp(s.reachLean, leanTarget, lift !== null ? 12 : 5, dt);
+      s.reachLean = damp(s.reachLean, leanTarget, lift !== null ? 12 : reaching ? 7 : 4, dt);
 
       // --- Pelvis: the gait's 3D motion of the hips -------------------------
       // Rotates forward with the swinging leg, drops on the swing side, shifts over the
@@ -610,24 +706,35 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
       // heels — the torso then leans forward to keep the weight over the feet.
       const squat = crouchLegs(crouch, thighLength, shinLength);
       const weightShift = Math.sin(t * 0.35) * 0.015;
-      const contrapposto = 0.045 * idle; // weight on the right leg, left hip drops
+      // Standing at ease: weight on the right leg, the left hip drops and that knee gives, by
+      // just enough to keep both feet flat on the floor.
+      // (Not while lying in bed.)
+      const uprightness = smoothstep(v1.set(0, 1, 0).applyQuaternion(vrm.scene.getWorldQuaternion(qa)).y, 0.5, 0.9);
+      const standing = uprightness * idle * (1 - seat) * (1 - s.air) * (1 - smoothstep(crouch, 0, 0.12));
+      const contrapposto = 0.045 * idle * (1 - 2 * standing);
+      const hipRoll = (contrapposto + weightShift) * idle;
+      const hipLift = { left: hipWidth * Math.sin(hipRoll), right: -hipWidth * Math.sin(hipRoll) };
+      const highHip = Math.max(hipLift.left, hipLift.right);
+      const GIVE = 0.0006; // no knee is ever locked straight
       // Reaching forward bends mostly at the hip joints (back stays fairly straight).
       const hipBend = s.reachLean * 0.5;
       if (hips) {
-        hips.position.y = damp(hips.position.y, hipsRestY + rise * ground - s.air * 0.02 - s.reachLean * 0.03 - squat.drop - seat * thighLength * SEATED.drop, 20, dt);
-        hips.position.z = damp(hips.position.z, hipsRestZ - squat.back * mirror, 20, dt);
+        hips.position.y = damp(hips.position.y, hipsRestY + rise * ground - s.air * 0.02 - s.reachLean * 0.03 - squat.drop - seat * thighLength * SEATED.drop - (highHip + GIVE) * standing, 20, dt);
+        hips.position.z = damp(hips.position.z, hipsRestZ + (s.reachLean * 0.07 * seat - squat.back) * mirror, 20, dt);
         hips.position.x = damp(hips.position.x, hipsRestX + (sway + contrapposto * -0.15) * mirror, 10, dt);
       }
-      pose("hips", hipBend + 0.06 * run * moving, pelvisYaw, pelvisRoll + (contrapposto + weightShift) * idle, dt, 12);
+      pose("hips", hipBend + 0.06 * run * moving, pelvisYaw, pelvisRoll + hipRoll, dt, 12);
 
       // --- Legs: gait curves, blended with the standing pose and the jump -----
       for (const side of ["left", "right"] as const) {
         const leg = legAngles(side === "left" ? phaseL : phaseL + 0.5, run, legs[side]);
         // Standing: straight legs, the free (left) leg slightly bent and turned out.
         const relaxed = side === "left" ? 1 : 0;
-        let hip = leg.hip * moving + relaxed * 0.08 * idle;
-        let knee = leg.knee * moving + (0.04 + relaxed * 0.14) * idle;
-        let ankle = leg.ankle * moving + relaxed * 0.06 * idle;
+        const stand = shorterLeg(highHip - hipLift[side] + GIVE, thighLength, shinLength);
+        const rest = idle - standing;
+        let hip = leg.hip * moving + relaxed * 0.08 * rest + stand.hip * standing;
+        let knee = leg.knee * moving + (0.04 + relaxed * 0.14) * rest + stand.knee * standing;
+        let ankle = leg.ankle * moving + relaxed * 0.06 * rest + stand.ankle * standing;
         // In the air: push-off (one knee drives up, the other leg trails with pointed
         // toes) while rising, then both legs reach down to catch the landing.
         if (s.air > 0.01) {
@@ -645,10 +752,19 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
           knee += (airKnee - knee) * s.air;
           ankle += (airAnkle - ankle) * s.air;
         }
-        // Seated: thighs level on the seat, shins down to the floor, feet flat.
-        hip += (SEATED.hip - hip) * seat;
-        knee += (SEATED.knee - knee) * seat;
-        ankle += (SEATED.ankle - ankle) * seat;
+        // Seated: thighs level on the seat, and the shins as far forward as it takes for the
+        // feet to stand flat on the floor instead of in it.
+        if (seat > 0.001) {
+          vrm.scene.getWorldPosition(v1);
+          const ground = (floor - v1.y) / vrm.scene.getWorldScale(v2).y;
+          // Heights above where the ankle is when standing.
+          const hipHeight = -thighBone.y - shinBone.y - thighLength * SEATED.drop - s.reachLean * 0.03 + hipLift[side];
+          const kneeHeight = hipHeight + thighBone.y * Math.cos(SEATED.hip) + thighBone.z * mirror * Math.sin(SEATED.hip);
+          const forward = uprightness * clamp(Math.acos(clamp((kneeHeight - ground) / shinLength, 0, 1)) - shinTilt, 0, 0.7);
+          hip += (SEATED.hip - hip) * seat;
+          knee += (SEATED.hip - forward - knee) * seat;
+          ankle += (-forward - ankle) * seat;
+        }
         hip += squat.hip;
         knee += squat.knee;
         ankle += squat.ankle;
@@ -657,7 +773,8 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
         ankle = clamp(ankle, -0.8, 0.55);
         hip = clamp(hip, -0.5, 2.0);
         const outward = (side === "left" ? 1 : -1) * 0.03 * idle;
-        pose(`${side}UpperLeg`, -hip - hipBend, 0, outward, dt, 18);
+        const upright = hipRoll * standing; // the legs don't tip over with the hips
+        pose(`${side}UpperLeg`, -hip - hipBend, 0, outward - upright, dt, 18);
         pose(`${side}LowerLeg`, knee, 0, 0, dt, 18);
         pose(`${side}Foot`, -ankle, 0, -outward, dt, 18);
       }
@@ -668,15 +785,32 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
       // How far the shoulders are tipped forward in total (arms hang with gravity, so they compensate).
       const torsoPitch = hipBend + lean * 0.95 + torso + 0.04 * stride + 0.1 * run;
       // The thorax turns against the pelvis (shoulders counter the hips) and levels it.
-      pose("spine", 0.04 * stride + 0.06 * run + lean * 0.45 + torso * 0.5, -pelvisYaw * 0.55, -pelvisRoll * 0.6 - (contrapposto + weightShift) * idle * 0.7 + torsoSide * 0.5, dt, 12);
+      pose("spine", 0.04 * stride + 0.06 * run + lean * 0.45 + torso * 0.5, -pelvisYaw * 0.55, -pelvisRoll * 0.6 - hipRoll * 0.7 + torsoSide * 0.5, dt, 12);
       pose("chest", breathe * 0.015 + lean * 0.3 + torso * 0.3, -pelvisYaw * 0.45, -pelvisRoll * 0.3 + torsoSide * 0.3, dt, 12);
       pose("upperChest", breathe * 0.01 + lean * 0.2 + torso * 0.2, -pelvisYaw * 0.3, torsoSide * 0.2, dt, 12);
       if (!firstPerson) {
         // The bent spine already tips the head down; tilt it a bit more to look at the hand.
         // Bending over tips the head down a lot; lift it a bit so he looks at the board, not the floor.
         const lookDown = 0.2 * Math.min(1, s.reachLean * 3) - s.reachLean * 0.45;
-        pose("neck", -0.05 * run + lookDown * 0.4, pelvisYaw * 0.3, pelvisRoll * 0.2, dt, 7); // keeps the head steady
-        pose("head", Math.sin(t * 0.33) * 0.03 * idle + lookDown * 0.6 + headLag, Math.sin(t * 0.21) * 0.1 * idle, (0.035 + Math.sin(t * 0.27) * 0.02) * idle, dt, 5);
+        // Looking at something: turn towards it, as far as a neck goes. While picking
+        // something up he watches that.
+        const at = reaching ? reaching.goal : gaze;
+        const chest = bone("upperChest") ?? bone("chest");
+        const headBone = bone("head");
+        s.gaze = damp(s.gaze, at ? 1 : 0, 4, dt);
+        if (at && chest && headBone) {
+          headBone.getWorldPosition(v1);
+          v2.subVectors(at, v1).applyQuaternion(chest.getWorldQuaternion(qa).invert());
+          v2.x *= mirror;
+          v2.z *= mirror;
+          s.gazeYaw = damp(s.gazeYaw, clamp(Math.atan2(v2.x, v2.z), -1, 1), 5, dt);
+          // The eyes do the last part of looking down.
+          s.gazePitch = damp(s.gazePitch, clamp(Math.atan2(-v2.y, Math.hypot(v2.x, v2.z)) * 0.8, -0.55, 0.75), 5, dt);
+        }
+        const g = s.gaze;
+        const still = 1 - g * 0.7;
+        pose("neck", -0.05 * run + lookDown * 0.4 * (1 - g) + s.gazePitch * 0.4 * g, pelvisYaw * 0.3 + s.gazeYaw * 0.4 * g, pelvisRoll * 0.2, dt, 7); // keeps the head steady
+        pose("head", Math.sin(t * 0.33) * 0.03 * idle * still + lookDown * 0.6 * (1 - g) + s.gazePitch * 0.6 * g + headLag, Math.sin(t * 0.21) * 0.1 * idle * still + s.gazeYaw * 0.6 * g, (0.035 + Math.sin(t * 0.27) * 0.02) * idle, dt, 5);
       }
 
       // --- Arms: a chain of springs (shoulder → elbow → wrist → fingers) ----
@@ -713,7 +847,7 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
         const wrist = rig.wrist.step(0, 35, 6, dt, rig.elbow.v * 1.1 + rig.swing.v * 0.9 + body.accForward * 0.6);
         const curl = rig.curl.step(1 + 0.9 * run - 0.35 * s.air, 30, 9, dt);
 
-        set(`${side}Shoulder`, 0, 0, -dir * (0.04 + breathe * 0.01) + dir * swing * 0.04);
+        set(`${side}Shoulder`, 0, side === "right" ? s.shoulder : 0, -dir * (0.04 + breathe * 0.01) + dir * swing * 0.04);
         // (In T-pose, a small Y turn towards -dir brings the arm in front of the body.)
         set(`${side}UpperArm`, swing, -dir * 0.05, -dir * spread, "XZY");
         set(`${side}LowerArm`, dir * SEATED.forearmTwist * seat, -dir * elbow, 0);
@@ -763,6 +897,16 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
             continue;
           }
           // A touch of movement, like typing / nudging the mouse.
+          const aim = hands.aims?.[side];
+          if (aim) {
+            T2.set(target[0], target[1] + breathe * 0.001, target[2]);
+            solveArm(side, s.handsOn, T2);
+            if (aimedRotation(side, aim, handWorld)) setWorldRotation(hand, handWorld, s.handsOn);
+            fingers(side, 1.1);
+            // Where the hand goes home to after picking something up.
+            if (side === "right") pinchPoint(hand, pinchPose(0.014).centre, homeAt);
+            continue;
+          }
           const jiggle = side === "left" ? Math.sin(t * 7.3) * 0.004 : Math.sin(t * 1.7) * 0.01;
           T2.set(target[0], target[1], target[2] + jiggle);
           solveArm(side, s.handsOn, T2);
@@ -771,30 +915,8 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
         }
       }
 
-      // --- Reach: thumb and index fingertips go to the grip point ------------
-      // Hand shape and angle first, then IK puts the wrist wherever it needs to be so
-      // the pinch (not the wrist) lands on the object.
-      const upper = bone("rightUpperArm");
-      const hand = bone("rightHand");
-      if (reachW > 0 && reach && upper && hand) {
-        pinchHand(grasp.grip);
-        hips?.updateWorldMatrix(true, true);
-        upper.getWorldPosition(S);
-        if (graspRotation(S, T, handWorld)) {
-          // Measure where the pinch sits relative to the wrist with the hand in its grasp angle…
-          qa.copy(hand.quaternion);
-          setWorldRotation(hand, handWorld, 1);
-          const measured = pinchPoint(pinch);
-          hand.getWorldPosition(H);
-          hand.quaternion.copy(qa);
-          if (measured) {
-            // …then aim the wrist so that point lands on the target, and turn the hand.
-            const wrist = pinch.sub(H).negate().add(T); // T - (pinch - wrist)
-            solveArm("right", reachW, wrist);
-            setWorldRotation(hand, handWorld, reachW);
-          }
-        }
-      }
+      // --- Picking something up: fingertips first, the arm follows -------------
+      if (reaching) reachWith(reaching, dt);
     },
   };
 }

@@ -3,15 +3,14 @@
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useDisposable } from "@/shared/three";
-import { FlatScreen } from "../../../lib/FlatScreen";
 import { Model } from "../../../lib/Model";
 import { preloadModel, tint } from "../../../lib/models";
 import type { AssetProps } from "../../../model/types";
 import { DESK, MOUSE, WALL_TV } from "../lib/dimensions";
-import { createTvTexture } from "../lib/tvTexture";
 import { DESK_MAT, DeskMat } from "./DeskMat";
 import { GamingMouse } from "./GamingMouse";
 import { DeskExtras } from "./DeskExtras";
+import { DeskTv } from "./DeskTv";
 import { PortfolioMonitor } from "./PortfolioMonitor";
 
 // --- The "Standing Desk" model from the Office Pack -------------------------------
@@ -30,7 +29,7 @@ const HIDDEN = (name: string) =>
   // The dual-monitor arm (and its keyboard tray): replaced by one monitor on a stand
   // (PortfolioMonitor). three.js loads "Dual Monitors…" as "Dual_Monitors…".
   /^Dual[ _]Monitors/.test(name) ||
-  /^(Office[ _]Phone|Mug[ _]With|Notebook)/.test(name) || // replaced by the gamepad on its stand and the diary (DeskExtras)
+  /^(Office[ _]Phone|Mug[ _]With|Notebook)/.test(name) || // replaced by the PS5 controller on its stand (DeskExtras) and the notebook (room/ui/notebook)
   name.startsWith("Calendar") || // makes room for the PC…
   name.startsWith("Soda"); // …and keeps the view of it clear
 
@@ -67,8 +66,8 @@ preloadModel(FILE);
 const KEYBOARD = { x: -0.07, z: 0.13 } as const;
 const KEYBOARD_FILE = "keyboard-skiller.glb";
 preloadModel(KEYBOARD_FILE);
-/** Desk mat centre: from just left of the keyboard to just past the mouse. */
-const MAT_X = 0.09;
+/** Desk mat centre: it reaches from beside the notebook to just past the mouse. */
+const MAT_X = 0;
 
 /**
  * Standing desk (downloaded model) in sit mode, with one 27″ monitor showing your
@@ -77,8 +76,7 @@ const MAT_X = 0.09;
  * monitor enters the portfolio.
  */
 export function Desk({ active = false, onAction }: AssetProps) {
-  const tvMap = useDisposable(createTvTexture);
-  // RGB glow shared by the mouse and the desk mat's edge, slowly cycling the rainbow.
+  // RGB glow of the mouse, slowly cycling the rainbow.
   const rgb = useDisposable(() => new THREE.MeshBasicMaterial({ toneMapped: false }));
   useFrame(({ clock }) => rgb.color.setHSL((clock.elapsedTime * 0.08) % 1, 0.9, 0.55));
 
@@ -99,21 +97,16 @@ export function Desk({ active = false, onAction }: AssetProps) {
 
       {/* The monitor with your portfolio on it */}
       <PortfolioMonitor active={active} onAction={onAction} />
-      <DeskExtras active={active} />
+      <DeskExtras />
 
-      {/* 55″ flat-screen TV on the wall above */}
+      {/* 55″ gaming TV and its soundbar on the wall above */}
       <group position={[tx, ty, tz - 0.005]}>
-        <FlatScreen width={WALL_TV.width} height={WALL_TV.height}>
-          <mesh position-z={0.0004}>
-            <planeGeometry args={[WALL_TV.width, WALL_TV.height]} />
-            <meshBasicMaterial map={tvMap} toneMapped={false} color="#d8d8d8" />
-          </mesh>
-        </FlatScreen>
+        <DeskTv />
       </group>
 
       {/* One long desk mat under the keyboard and mouse */}
       <group position={[MAT_X, deskTop, MOUSE.z]}>
-        <DeskMat glow={rgb} />
+        <DeskMat back={-DESK.depth / 2 - MOUSE.z} />
       </group>
 
       {/* Black RGB gaming mouse, right beside the keyboard */}

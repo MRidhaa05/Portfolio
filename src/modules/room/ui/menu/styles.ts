@@ -15,3 +15,19 @@ export const saoRoundActive =
 export const saoRow =
   "group flex h-[46px] w-full items-center gap-3 rounded-[4px] bg-linear-to-b from-white to-[#ececf0] px-3 text-left text-[13.5px] text-[#55555b] shadow-[0_1px_3px_rgba(0,0,0,0.18),inset_0_1px_0_#fff] ring-1 ring-black/[0.06] transition-colors duration-100 hover:from-[#ffc964] hover:to-[#f29100] hover:text-white focus-visible:from-[#ffc964] focus-visible:to-[#f29100] focus-visible:text-white focus-visible:outline-none";
 export const saoRowActive = "from-[#ffd88e]! to-[#ffae3d]! text-[#4a2f00]!";
+
+/** Small count on a round button (rewards or stat points waiting). */
+export const saoBadge =
+  "absolute -top-1 -right-1 grid h-[19px] min-w-[19px] place-items-center rounded-full bg-[#2aa9f5] px-1 text-[10.5px] font-bold text-white tabular-nums shadow-[0_0_10px_rgba(60,180,255,0.9)] ring-2 ring-white";
+
+/**
+ * The other look: dark, glowing blue "system" windows, for quests and for messages
+ * that pop up by themselves.
+ */
+export const sysWindow =
+  "sys-window relative rounded-[3px] border border-[#6fd0ff]/60 bg-[linear-gradient(160deg,rgba(9,30,58,0.94),rgba(4,13,30,0.95))] text-[#dff3ff] shadow-[0_0_0_1px_rgba(10,40,80,0.9),0_0_26px_rgba(50,160,255,0.45),inset_0_0_34px_rgba(60,160,255,0.16)] backdrop-blur-md";
+export const sysHeading =
+  "inline-flex items-center gap-2 border border-[#8fdcff]/70 bg-[#0d3a66]/50 px-3.5 py-1 text-[12px] font-bold tracking-[0.26em] text-white uppercase shadow-[0_0_14px_rgba(80,190,255,0.45)] [text-shadow:0_0_10px_rgba(130,215,255,0.9)]";
+export const sysButton =
+  "border border-[#7fd6ff]/60 bg-[#0f4676]/55 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-[#e6f7ff] transition-colors hover:bg-[#1c7fc4]/80 focus-visible:bg-[#1c7fc4]/80 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white";
+export const sysButtonOn = "border-white/80! bg-[#2aa9f5]! text-[#03172a]! shadow-[0_0_14px_rgba(80,190,255,0.8)] hover:bg-[#6cc9ff]!";

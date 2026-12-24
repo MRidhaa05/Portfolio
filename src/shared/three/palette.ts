@@ -5,8 +5,6 @@
  */
 export const palette = {
   wall: "#efe7dc",
-  /** Painted accent wall behind the desk and wardrobe (a muted sage, like the armchairs). */
-  accentWall: "#7f8f78",
   skirting: "#e4dccf",
   floorOak: "#cfae84",
   floorOakGrain: "#9c7650",

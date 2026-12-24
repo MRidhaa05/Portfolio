@@ -24,14 +24,16 @@ export function ButtonLink({
   variant = "ghost",
   className = "",
   children,
+  target,
 }: {
   href: string;
+  target?: string;
   variant?: Variant;
   className?: string;
   children: ReactNode;
 }) {
   return (
-    <Link href={href} className={`${base} ${variants[variant]} ${className}`}>
+    <Link href={href} target={target} className={`${base} ${variants[variant]} ${className}`}>
       {children}
     </Link>
   );

@@ -6,14 +6,12 @@ import * as THREE from "three";
 import { AVATAR, AVATAR_EYES } from "@/modules/avatar";
 import { useCameraFov } from "@/shared/three";
 import { stationEyeView, type StationPlacement } from "../lib/station";
-import { deadliftLive } from "../model/deadlift.store";
 import { dumbbellLiftRef } from "../model/dumbbell.store";
-import { useRoomStore } from "../model/room.store";
+import { notebookFocus } from "../model/notebookPose";
 
 const eyes = new THREE.Vector3();
 const head = new THREE.Vector3();
 const look = new THREE.Vector3();
-const piece = new THREE.Vector3();
 const goal = new THREE.Quaternion();
 const euler = new THREE.Euler();
 
@@ -33,22 +31,21 @@ const LOOK_DOWN = 1.5; // …and down, nearly to your feet
 /** While lifting, how much the view follows your hands (and the weights in them). */
 const WATCH_HANDS = 0.85;
 /**
- * Lifting views. Dumbbells: a wider view aimed a little ahead of your hands, so the
- * weights by your sides and in front of you are in view. Deadlift: the eye moves back
- * over your shoulders so you look straight down your arms at the bar and your grip.
+ * Lifting view (dumbbells): a wider view aimed a little ahead of your hands, so the
+ * weights by your sides and in front of you are in view. (The deadlift is always
+ * watched in third person — see usesEyeView in lib/station.ts.)
  */
 const LIFTS = {
   // Dumbbells: the eye stays out in front of the face (moving it back would put it inside
   // the shirt collar), and the wide view takes in the dumbbells by your hips.
   dumbbells: { fov: 86, ahead: 0.2, maxPitch: 1.4, back: -EYE_FORWARD - 0.08 },
-  deadlift: { fov: 78, ahead: 0, maxPitch: 1.55, back: 0.06 },
 } as const;
 const hands = new THREE.Vector3();
 
 /**
- * First-person view while using an item (e.g. playing chess after walking up to it):
- * the camera rides in your avatar's head, so when it leans over the board to move a
- * piece you lean with it and see your own hand. It looks at the item (or, while
+ * First-person view while using an item (e.g. the computer after walking up to it):
+ * the camera rides in your avatar's head, so when it leans in
+ * you lean with it and see your own hands. It looks at the item (or, while
  * lifting, at your hands and the weights in them); move the mouse or drag to look around.
  */
 export function StationEyeCamera({ station }: { station: StationPlacement }) {
@@ -99,10 +96,9 @@ export function StationEyeCamera({ station }: { station: StationPlacement }) {
     if (!from) return;
     if (from.time < 0) from.time = clock.elapsedTime;
 
-    const { focusedId } = useRoomStore.getState();
-    const lift = dumbbellLiftRef.current ?? (focusedId === "deadlift" ? deadliftLive.lift : null);
+    const lift = dumbbellLiftRef.current;
     const lifting = !!lift && lift.hands.left[1] > 0.05;
-    const LIFT = dumbbellLiftRef.current ? LIFTS.dumbbells : LIFTS.deadlift;
+    const LIFT = LIFTS.dumbbells;
     const forwardX = Math.sin(station.facing);
     const forwardZ = Math.cos(station.facing);
     // Ease the lifting view in and out.
@@ -136,16 +132,10 @@ export function StationEyeCamera({ station }: { station: StationPlacement }) {
     eyes.x -= forwardX * back;
     eyes.z -= forwardZ * back;
 
-    // Look at the item; while your hand is moving something, watch that instead.
+    // Look at the item (or the notebook in his hands).
     look.set(station.focus[0], station.focus[1] + 0.02, station.focus[2]);
-    const reach = useRoomStore.getState().avatarReach;
-    if (reach) {
-      const t = performance.now() / 1000 - reach.start;
-      const end = reach.reachTime + reach.carryTime + reach.releaseTime;
-      const watch = THREE.MathUtils.smoothstep(t, -0.1, 0.25) * (1 - THREE.MathUtils.smoothstep(t, end - 0.4, end));
-      if (watch > 0 && reach.target(piece)) look.lerp(piece, watch * 0.75);
-    }
-    // Lifting (dumbbells, deadlift): watch your hands (a little ahead of them, so dumbbells
+    if (notebookFocus.current) look.copy(notebookFocus.current);
+    // Lifting dumbbells: watch your hands (a little ahead of them, so dumbbells
     // hanging by your sides are in view too), so you see yourself holding the weights.
     if (lift && lifting) {
       hands.set(...(lift.hands.left as [number, number, number])).add(look.set(...(lift.hands.right as [number, number, number]))).multiplyScalar(0.5);
