@@ -23,7 +23,7 @@ https://creativecommons.org/licenses/by/3.0/ (unless the row says otherwise).
 | desk-lamp.glb | Light Desk by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized |
 | nightstand.glb | Night Stand by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized, recoloured |
 | curtains.glb | Curtains Double by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | split into two panels, recoloured |
-| rug-round.glb | Rug Round by Kenney [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized, recoloured |
+| armchair.glb | "Modern Arm Chair 01" by Vibrant Nordic [CC0](https://creativecommons.org/publicdomain/zero/1.0/) via Poly Haven (https://polyhaven.com/a/modern_arm_chair_01) | resized, simplified, leather and wood recoloured, textures packed into one |
 
 Note: the closet file used here is "Closet" (poly.pizza/m/5uOaA1DxHrq), not "Closet and
 hangers" (poly.pizza/m/9FKvokOUSIp) — same author and licence, different model.
@@ -34,3 +34,5 @@ hangers" (poly.pizza/m/9FKvokOUSIp) — same author and licence, different model
 - mouse-g502.glb — "Logitech G502 gaming mouse", Blend Swap #81100, CC0 1.0.
 - monitor-wide.glb — "Wide Monitor Model 1" by Hexalore, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Blend Swap (https://www.blendswap.com/blend/28838). Changes: converted to glTF, resized, own picture on the screen.
 - keyboard-skiller.glb — "Sharkoon Skiller Mech Keyboard (illuminated)" by Wind Kanter, CC0 1.0, via Blend Swap (https://www.blendswap.com/blend/25350).
+
+## Pictures

@@ -88,17 +88,6 @@ export const curtainsAsset: AssetDefinition = {
   Component: Curtains,
 };
 
-export const roundRugAsset = decor({
-  name: "Round rug",
-  description: "Round two-tone rug.",
-  file: "rug-round.glb",
-  credit: "rugRound",
-  fit: { width: 2.0, depth: 2.0, height: 0.008, uniform: false }, // (the model is 2 cm thick: feet would sink in)
-  size: [2.0, 0.01, 2.0],
-  solid: false,
-  restyle: (m) => tint(m, m.name === "carpetDarker" ? "#2b3550" : "#3d4a68", 1, 0),
-});
-
 export const gymMatAsset = decor({
   name: "Exercise mat",
   description: "Exercise mat for stretching and core work.",

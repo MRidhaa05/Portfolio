@@ -173,7 +173,7 @@ export const roomLayout: PlacedItem[] = [
   { id: "mirror", asset: "mirror", position: [-WALL + MIRROR_CORNER, 0.012, WALL - MIRROR_CORNER], rotation: [0, (3 * Math.PI) / 4, 0] },
   // Curtains either side of the window, a rug under the chess nook, a reading lamp.
   { id: "curtains", asset: "curtains", position: [3.1, 0, -WALL + 0.12] },
-  { id: "chess-rug", asset: "roundRug", position: [chess.x, 0.003, chess.z] },
+  { id: "chess-rug", asset: "chessRug", position: [chess.x, 0.003, chess.z] },
   { id: "floor-lamp", asset: "floorLamp", position: [0.45, 0, -WALL + 0.35] },
   // Bookshelf on the right wall, between the music wall and the window corner (books: room/content/bookshelf.ts)
   { id: "bookshelf", asset: "bookshelf", label: "Bookshelf — me, my projects and my favourites", position: [WALL - 0.02, 0, -3.4], rotation: [0, -Math.PI / 2, 0] },
