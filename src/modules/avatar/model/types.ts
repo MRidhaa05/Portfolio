@@ -48,6 +48,8 @@ export interface AvatarHands {
   right?: readonly [number, number, number];
   /** Resting quietly at these angles (e.g. folded on a table) instead of working a keyboard. */
   aims?: { left: AvatarHandAim; right: AvatarHandAim };
+  /** Holding something while standing or walking (otherwise the hands only rest there when seated). */
+  carrying?: boolean;
 }
 
 /** Standing (walking, jumping…) or sitting on a chair. */

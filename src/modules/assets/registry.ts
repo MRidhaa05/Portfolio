@@ -19,8 +19,10 @@ import { officeChairAsset } from "./catalog/office-chair";
 import { mediaConsoleAsset } from "./catalog/media-console";
 import { pictureFrameAsset } from "./catalog/picture-frame";
 import { wallSpeakerAsset } from "./catalog/wall-speaker";
+import { wallShelvesAsset } from "./catalog/wall-shelves";
 import { wallTvAsset } from "./catalog/wall-tv";
 import { wardrobeAsset } from "./catalog/wardrobe";
+import { prayerMatAsset } from "./catalog/prayer-mat";
 import { sideTableAsset } from "./catalog/side-table";
 import type { AssetDefinition } from "./model/types";
 
@@ -58,6 +60,8 @@ export const assetRegistry = {
   chessRug: chessRugAsset,
   gymMat: gymMatAsset,
   mediaConsole: mediaConsoleAsset,
+  prayerMat: prayerMatAsset,
+  wallShelves: wallShelvesAsset,
 } satisfies Record<string, AssetDefinition>;
 
 export type AssetId = keyof typeof assetRegistry;

@@ -93,6 +93,24 @@ export const MODEL_CREDITS: ModelCredit[] = [
   },
   { id: "quaternius", title: "Light Floor, Light Desk, Night Stand and Curtains Double", author: "Quaternius", license: "CC0", ...office, changes: "resized, recoloured, curtains split into two panels" },
   { id: "armchair", title: "Modern Arm Chair 01", author: "Vibrant Nordic", license: "CC0", source: "Poly Haven", url: "https://polyhaven.com/a/modern_arm_chair_01", changes: "resized, simplified, leather and wood recoloured, textures packed into one" },
+  {
+    id: "prayerRug",
+    title: "Carpet with Triple-Arch Design",
+    license: "CC0",
+    source: "The Metropolitan Museum of Art",
+    url: "https://www.metmuseum.org/art/collection/search/447509",
+    note: "Ottoman court rug, about 1575–90. The James F. Ballard Collection, Gift of James F. Ballard, 1922 (22.100.51).",
+    changes: "photograph straightened, worn patches filled in, colours restored, used on a folding mat built in code",
+  },
+  {
+    id: "prayerRugSenneh",
+    title: "\"Senneh\" Prayer Rug",
+    license: "CC0",
+    source: "The Metropolitan Museum of Art",
+    url: "https://www.metmuseum.org/art/collection/search/452193",
+    note: "Northwestern Iran, late 18th to early 19th century. Gift of Joseph V. McMullan, 1970 (1970.302.8).",
+    changes: "photograph straightened, stained right half replaced by the left half mirrored, colours restored, used on a folding mat built in code",
+  },
 ];
 
 /** Short credit for a model, for the popup when you aim at or hover over it, e.g. "Bed by CMHT Oculus · CC BY 3.0 via Poly Pizza". */

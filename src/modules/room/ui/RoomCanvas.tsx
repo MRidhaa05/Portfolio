@@ -9,9 +9,12 @@ import { FLOOR_BOUNDS, OVERVIEW, OVERVIEW_FOV, PLAYER_SPAWN } from "../config/ro
 import { useMeasuredVersion } from "../lib/bounds";
 import { bedTaskInteractables, BED_TASK } from "../lib/bedTasks";
 import { buildColliders, buildInteractables } from "../lib/colliders";
+import { handleMatTask, matInteractables } from "../lib/matTasks";
 import { effects } from "../lib/progress";
 import { currentStats, useProgressStore } from "../model/progress.store";
 import { useBedStore } from "../model/bed.store";
+import { useMatDesignStore } from "../model/matDesign.store";
+import { matHands, usePrayerMatStore } from "../model/prayerMat.store";
 import { LayoutCheck } from "./LayoutCheck";
 import { useRoomStore } from "../model/room.store";
 import { AvatarStandIn } from "./AvatarStandIn";
@@ -28,6 +31,8 @@ import { PlacedItem } from "./PlacedItem";
 import { PortfolioBeacon } from "./PortfolioBeacon";
 import { DeskNotebook } from "./notebook/DeskNotebook";
 import { NotebookFraming } from "./notebook/NotebookFraming";
+import { PrayerMatCarry } from "./prayer-mat/PrayerMatCarry";
+import { RoomPrayerMat } from "./prayer-mat/RoomPrayerMat";
 import { AmbientSound } from "./AmbientSound";
 import { ShelfBooks } from "./bookshelf/ShelfBooks";
 import { RoomEffects } from "./RoomEffects";
@@ -60,10 +65,15 @@ export default function RoomCanvas() {
   const bedSpread = useBedStore((s) => s.spread);
   const bedTucked = useBedStore((s) => s.tucked);
   const awake = useRoomStore((s) => s.awake);
-  const interactables = useMemo(
-    () => (awake ? [...bedTaskInteractables({ spread: bedSpread, tucked: bedTucked }), ...itemInteractables] : itemInteractables),
-    [awake, bedSpread, bedTucked, itemInteractables],
-  );
+  const matPhase = usePrayerMatStore((s) => s.phase);
+  const matSpot = usePrayerMatStore((s) => s.spot);
+  const design = useMatDesignStore((s) => s.design);
+  const interactables = useMemo(() => {
+    const mat = matInteractables(matPhase, matSpot, design);
+    if (matPhase === "carried") return mat; // your hands are full
+    const bed = awake ? bedTaskInteractables({ spread: bedSpread, tucked: bedTucked }) : [];
+    return [...bed, ...mat, ...itemInteractables];
+  }, [awake, bedSpread, bedTucked, matPhase, matSpot, design, itemInteractables]);
 
   // Agility and Sense, from your level, outfit and title.
   const level = useProgressStore((s) => s.level);
@@ -75,6 +85,7 @@ export default function RoomCanvas() {
   // Using something while walking around keeps you in first person (seen through your eyes).
   const handleInteract = useCallback(
     (id: string) => {
+      if (handleMatTask(id)) return;
       const bed = useBedStore.getState();
       if (id === BED_TASK.straighten) bed.straighten();
       else if (id.startsWith(BED_TASK.corner)) bed.tuck(Number(id.slice(BED_TASK.corner.length)));
@@ -110,6 +121,7 @@ export default function RoomCanvas() {
         <RoomCat />
         <ShelfBooks />
         <DeskNotebook />
+        <RoomPrayerMat />
         <DeadliftGame />
         <DumbbellGame />
         <PortfolioBeacon />
@@ -144,7 +156,9 @@ export default function RoomCanvas() {
           colliders={colliders}
           interactables={interactables}
           onInteract={handleInteract}
+          hands={matHands}
         />
+        <PrayerMatCarry key={`mat-${spawnCount}`} />
         </>
       )}
       </Suspense>

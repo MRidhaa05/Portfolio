@@ -46,6 +46,9 @@ const speakers = [-1, 1].map((side) => ({
 // Bed: headboard against the left wall. You wake up here.
 export const BED_PLACE = { x: -WALL + BED.length / 2 + 0.02, z: -1.0 };
 
+/** The shelf on the right of the bed as you look at it, clear of the nightstand. The folded prayer mat is kept on it (config/prayerMat.ts). */
+export const BED_SHELVES = { x: -WALL + 0.002, z: -3.6 };
+
 export const roomLayout: PlacedItem[] = [
   { id: "bed", asset: "bed", position: [BED_PLACE.x, 0, BED_PLACE.z] },
   {
@@ -177,6 +180,7 @@ export const roomLayout: PlacedItem[] = [
   { id: "floor-lamp", asset: "floorLamp", position: [0.45, 0, -WALL + 0.35] },
   // Bookshelf on the right wall, between the music wall and the window corner (books: room/content/bookshelf.ts)
   { id: "bookshelf", asset: "bookshelf", label: "Bookshelf — me, my projects and my favourites", position: [WALL - 0.02, 0, -3.4], rotation: [0, -Math.PI / 2, 0] },
+  { id: "bed-shelves", asset: "wallShelves", position: [BED_SHELVES.x, 0, BED_SHELVES.z], rotation: [0, Math.PI / 2, 0] },
   // The way in: right wall, near the front.
   { id: "door", asset: "door", position: [WALL - 0.002, 0, 3.6], rotation: [0, -Math.PI / 2, 0] },
 ];

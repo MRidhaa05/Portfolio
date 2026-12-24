@@ -4,7 +4,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { PointerLockControls } from "three/addons/controls/PointerLockControls.js";
-import { strideLength } from "@/modules/avatar";
+import { strideLength, type AvatarHands } from "@/modules/avatar";
 import { useCameraFov, useReducedMotion } from "@/shared/three";
 import { PLAYER } from "../config/player";
 import { clampToBounds, groundHeightAt, resolveHorizontal } from "../lib/collision";
@@ -26,6 +26,8 @@ export interface FirstPersonControllerProps {
   extraReach?: number;
   /** Show your avatar's body under the camera (needs public/models/avatar.vrm). Default true. */
   avatar?: boolean;
+  /** Where your avatar's hands hold something it carries (world space; mutate it as you move). */
+  hands?: AvatarHands;
 }
 
 const { damp } = THREE.MathUtils;
@@ -79,6 +81,7 @@ export function FirstPersonController({
   avatar = true,
   speed: speedFactor = 1,
   extraReach = 0,
+  hands,
 }: FirstPersonControllerProps) {
   useCameraFov(PLAYER.fov);
   const getThree = useThree((s) => s.get);
@@ -226,5 +229,5 @@ export function FirstPersonController({
     avatarUpdate.current?.(camera, b);
   });
 
-  return avatar ? <FirstPersonAvatar updateRef={avatarUpdate} /> : null;
+  return avatar ? <FirstPersonAvatar updateRef={avatarUpdate} hands={hands} /> : null;
 }

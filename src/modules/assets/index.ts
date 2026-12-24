@@ -6,6 +6,8 @@ export { assetRegistry, assetIds, getAsset, isAssetId, type AssetId } from "./re
 export { Asset } from "./ui/Asset";
 export { SIDE_TABLE_HEIGHT } from "./catalog/side-table";
 export { createBook, SHELF, type UvRect } from "./catalog/bookshelf";
+export { FOLDED, MAT_DESIGNS, matDesign, PRAYER_MAT, PrayerMat, type MatDesignId } from "./catalog/prayer-mat";
+export { WALL_SHELVES } from "./catalog/wall-shelves";
 export { CAFE_TABLE_HEIGHT } from "./catalog/cafe-table";
 export { WALL_SPEAKER } from "./catalog/wall-speaker";
 export { MUSIC_TV } from "./catalog/wall-tv";

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { AVATAR, Avatar, type AvatarMotion } from "@/modules/avatar";
+import { AVATAR, Avatar, type AvatarHands, type AvatarMotion } from "@/modules/avatar";
 import { PLAYER } from "../config/player";
 import type { PlayerBody } from "../model/types";
 
@@ -17,7 +17,7 @@ const forward = new THREE.Vector3();
  * Driven by the controller through `updateRef`, so it moves in the same frame
  * as the camera (no lag).
  */
-export function FirstPersonAvatar({ updateRef }: { updateRef: RefObject<AvatarUpdate | null> }) {
+export function FirstPersonAvatar({ updateRef, hands }: { updateRef: RefObject<AvatarUpdate | null>; hands?: AvatarHands }) {
   const root = useRef<THREE.Group>(null);
   const motion = useRef<AvatarMotion>({ walkPhase: 0, stride: 0, pitch: 0, grounded: true });
 
@@ -57,7 +57,7 @@ export function FirstPersonAvatar({ updateRef }: { updateRef: RefObject<AvatarUp
 
   return (
     <group ref={root}>
-      <Avatar view="firstPerson" motion={motion} />
+      <Avatar view="firstPerson" motion={motion} hands={hands} />
     </group>
   );
 }

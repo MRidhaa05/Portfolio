@@ -36,3 +36,6 @@ hangers" (poly.pizza/m/9FKvokOUSIp) — same author and licence, different model
 - keyboard-skiller.glb — "Sharkoon Skiller Mech Keyboard (illuminated)" by Wind Kanter, CC0 1.0, via Blend Swap (https://www.blendswap.com/blend/25350).
 
 ## Pictures
+- /textures/prayer-rug.webp (the prayer mat) — "Carpet with Triple-Arch Design", Ottoman, about 1575–90, The Metropolitan Museum of Art, 22.100.51, [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (https://www.metmuseum.org/art/collection/search/447509). Changes: photograph straightened, worn patches filled in, colours restored.
+- /textures/prayer-mats/senneh.webp (another design of the prayer mat) — "'Senneh' Prayer Rug", northwestern Iran, late 18th to early 19th century, The Metropolitan Museum of Art, 1970.302.8, [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (https://www.metmuseum.org/art/collection/search/452193). Changes: photograph straightened, stained right half replaced by the left half mirrored, colours restored.
+- The other pictures in /textures/prayer-mats/ were drawn for this room.

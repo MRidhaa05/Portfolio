@@ -1,10 +1,11 @@
 "use client";
 
-import { CAT_COATS } from "@/modules/assets";
+import { CAT_COATS, MAT_DESIGNS } from "@/modules/assets";
 import { TIME_OF_DAY, TIMES_OF_DAY } from "../../config/timeOfDay";
 import { TRAVEL_SPOTS } from "../../content/menu";
 import { useCatStore } from "../../model/cat.store";
 import { useEnvironmentStore } from "../../model/environment.store";
+import { useMatDesignStore } from "../../model/matDesign.store";
 import { useMenuStore, type MenuCategory } from "../../model/menu.store";
 import { useRoomStore } from "../../model/room.store";
 import { closeSystemMenu, travelToItem, travelToPage } from "./actions";
@@ -34,6 +35,7 @@ export const CATEGORIES: { id: MenuCategory; label: string; icon: IconName; hint
   { id: "quests", label: "Quests", icon: "quest", hint: "Daily and side quests." },
   { id: "equipment", label: "Equipment", icon: "equipment", hint: "Change what I'm wearing." },
   { id: "cat", label: "Cat", icon: "cat", hint: "Choose the cat's colour." },
+  { id: "mat", label: "Prayer mat", icon: "mat", hint: "Choose the prayer mat's design." },
   { id: "travel", label: "Travel", icon: "travel", hint: "Jump to any spot in the room." },
   { id: "time", label: "Environment", icon: "time", hint: "Set the time of day in the room." },
   { id: "music", label: "Music", icon: "music", hint: "Put something on the music TV." },
@@ -55,6 +57,8 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
   const mode = useRoomStore((s) => s.mode);
   const coat = useCatStore((s) => s.coat);
   const setCoat = useCatStore((s) => s.setCoat);
+  const design = useMatDesignStore((s) => s.design);
+  const setDesign = useMatDesignStore((s) => s.setDesign);
 
   switch (category) {
     case "portfolio":
@@ -73,6 +77,16 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
         active: c.id === coat,
         swatches: [...c.swatches],
         onSelect: () => setCoat(c.id),
+      }));
+    case "mat":
+      return MAT_DESIGNS.map((d) => ({
+        id: d.id,
+        label: d.name,
+        icon: "mat" as const,
+        hint: d.description,
+        active: d.id === design,
+        swatches: [...d.swatches],
+        onSelect: () => setDesign(d.id),
       }));
     case "time":
       return [

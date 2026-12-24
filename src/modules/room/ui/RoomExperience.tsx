@@ -10,6 +10,8 @@ import { BookReader } from "./bookshelf/BookReader";
 import { ChessOverlay } from "./chess/ChessOverlay";
 import { DeadliftHud } from "./DeadliftHud";
 import { NotebookHud } from "./notebook/NotebookHud";
+import { MatDesignHint } from "./prayer-mat/MatDesignHint";
+import { QiblaCompass } from "./prayer-mat/QiblaCompass";
 import { DumbbellHud } from "./DumbbellHud";
 import { QuestTracker } from "./QuestTracker";
 import { RoomHud } from "./RoomHud";
@@ -57,6 +59,8 @@ export function RoomExperience() {
       <DumbbellHud />
       <NotebookHud />
       <BookReader />
+      <QiblaCompass />
+      <MatDesignHint />
       <WardrobeOverlay />
       <ChessOverlay />
       <SystemMenu />

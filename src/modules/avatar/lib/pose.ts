@@ -857,7 +857,7 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
       }
 
       // --- Hands resting on things (keyboard and mouse at the desk) -----------
-      s.handsOn = damp(s.handsOn, hands ? Math.max(smoothstep(seat, 0.4, 0.9), s.lift) : 0, lift !== null ? 10 : 4, dt);
+      s.handsOn = damp(s.handsOn, hands ? Math.max(smoothstep(seat, 0.4, 0.9), s.lift, hands.carrying ? 1 : 0) : 0, lift !== null ? 10 : 4, dt);
       if (shoulders && lift !== null) {
         hips?.updateWorldMatrix(true, true);
         for (const side of ["left", "right"] as const) {
