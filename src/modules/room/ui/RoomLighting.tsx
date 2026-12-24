@@ -4,7 +4,9 @@ import { Environment, Lightformer } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { lampSwitch } from "@/modules/assets";
 import { useReducedMotion } from "@/shared/three";
+import { CEILING, DOWNLIGHT_BEAMS } from "../config/ceiling";
 import { roomLayout } from "../config/layout";
 import { ROOM } from "../config/room";
 import { ambience, stepAmbience } from "../lib/ambience";
@@ -17,7 +19,7 @@ const BLEND_RATE = 1.6;
  * Daylight that follows the time of day (set from the system menu): the sun — or
  * the moon at night — shines in through the window and casts a light patch on the
  * floor, plus a sky fill, an interior key light, reflections from local
- * light-formers, and lamps that switch on in the evening. Everything blends
+ * light-formers, and lamps that switch on at night. Everything blends
  * smoothly (see `lib/ambience.ts`); no external HDR downloads.
  */
 export function RoomLighting() {
@@ -103,13 +105,13 @@ interface LampLight {
   intensity: number;
   distance: number;
   color: string;
-  /** Lamps come on at sunset; ceiling lights only at night. */
-  group: "lamps" | "ceiling";
+  /** What switches it on: lamps and ceiling lights at night, the monitor from sunset. */
+  group: "lamps" | "ceiling" | "screen";
 }
 
 /**
  * Warm lights that switch on as it gets dark: the floor lamp and the bedside lamp
- * (found in the layout), and the two ceiling lights. Always mounted (at 0 during the
+ * (found in the layout), and the ceiling lights. Always mounted (at 0 during the
  * day) so changing the time never recompiles shaders.
  */
 function EveningLights() {
@@ -120,19 +122,25 @@ function EveningLights() {
     };
     const list: LampLight[] = [];
     const floorLamp = at("floor-lamp", 1.45);
-    if (floorLamp) list.push({ position: floorLamp, intensity: 5, distance: 7, color: "#ffc98a", group: "lamps" });
+    if (floorLamp) list.push({ position: floorLamp, intensity: 4.2, distance: 7, color: "#ffc98a", group: "lamps" });
     const bedside = at("nightstand", 0.9);
-    if (bedside) list.push({ position: bedside, intensity: 2.6, distance: 4.5, color: "#ffcf96", group: "lamps" });
+    if (bedside) list.push({ position: bedside, intensity: 2.2, distance: 4.5, color: "#ffcf96", group: "lamps" });
     // The monitor's cool glow on the desk and the wall behind it (its centre, a little in front).
     const monitor = at("desk", 1.1);
-    if (monitor) list.push({ position: [monitor[0] - 0.06, monitor[1], monitor[2] + 0.1], intensity: 1.6, distance: 2.6, color: "#b9d4ff", group: "lamps" });
-    list.push({ position: [0, ROOM.height - 0.25, -0.5], intensity: 9, distance: 11, color: "#ffe6c4", group: "ceiling" });
-    list.push({ position: [-4.2, ROOM.height - 0.25, -1], intensity: 4.5, distance: 7, color: "#ffe2bc", group: "ceiling" });
+    if (monitor) list.push({ position: [monitor[0] - 0.06, monitor[1], monitor[2] + 0.1], intensity: 1.6, distance: 2.6, color: "#b9d4ff", group: "screen" });
+    // The ring in the middle of the ceiling fills the whole room.
+    list.push({ position: [0, CEILING.ring.height - 0.2, 0], intensity: 9, distance: 12, color: "#ffe6c4", group: "ceiling" });
     return list;
   }, []);
   const refs = useRef<(THREE.PointLight | null)[]>([]);
+  const beams = useRef<(THREE.SpotLight | null)[]>([]);
 
   useFrame(() => {
+    lampSwitch.level = ambience.lamps; // the lamps' shades
+    DOWNLIGHT_BEAMS.forEach((beam, i) => {
+      const spot = beams.current[i];
+      if (spot) spot.intensity = beam.intensity * ambience.ceiling;
+    });
     lights.forEach((light, i) => {
       const point = refs.current[i];
       if (point) point.intensity = light.intensity * ambience[light.group];
@@ -153,6 +161,24 @@ function EveningLights() {
           decay={2}
           color={light.color}
         />
+      ))}
+      {/* Straight down: a spot light's target is the origin of its own group, on the floor. */}
+      {DOWNLIGHT_BEAMS.map(({ position }, i) => (
+        <group key={i} position={position}>
+          <spotLight
+            ref={(el) => {
+              beams.current[i] = el;
+              if (el?.parent) el.parent.add(el.target);
+            }}
+            position={[0, ROOM.height - CEILING.drop, 0]}
+            intensity={0}
+            angle={1.05}
+            penumbra={1}
+            distance={7}
+            decay={2}
+            color="#ffdfb4"
+          />
+        </group>
       ))}
     </>
   );

@@ -4,10 +4,10 @@ import { useFrame } from "@react-three/fiber";
 import { useRef, type ReactNode } from "react";
 import type * as THREE from "three";
 import { palette, useDisposable } from "@/shared/three";
-import { ambience } from "../lib/ambience";
 import { roomLayout } from "../config/layout";
 import { ROOM } from "../config/room";
 import { createPlankTexture } from "../lib/floorTexture";
+import { Ceiling } from "./Ceiling";
 
 const { width, depth, height, wallThickness: t, floorThickness, window: win } = ROOM;
 const halfW = width / 2;
@@ -208,14 +208,9 @@ function WindowFrame({ x, y, z, width, height }: { x: number; y: number; z: numb
  * when you're inside (waking up, walking around, close-ups).
  */
 export function RoomInterior() {
-  const ceiling = useRef<THREE.MeshStandardMaterial>(null);
-  const lamps = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const roof = useRef<THREE.Group>(null);
   const front = useRef<THREE.Group>(null);
   useFrame(({ camera }, delta) => {
-    // Darker ceiling at night; the ceiling lights glow brighter when they're "on".
-    if (ceiling.current) ceiling.current.emissiveIntensity = ambience.ceilingGlow;
-    for (const lamp of lamps.current) if (lamp) lamp.emissiveIntensity = 0.5 + ambience.ceiling * 1.4;
     // Like the other walls: see-through while the camera is outside, solid inside.
     fadeWall(roof.current, camera.position.y > height, delta, FADED_ROOF);
     fadeWall(front.current, camera.position.z > halfD, delta);
@@ -223,29 +218,7 @@ export function RoomInterior() {
   return (
     <group>
       <group ref={roof}>
-        <mesh position={[0, height + t / 2, -t / 2]} receiveShadow>
-          <boxGeometry args={[width + t * 2, t, depth + t]} />
-          {/* Lit mostly by itself: the room's lights all shine down, so it would look muddy. */}
-          <meshStandardMaterial ref={ceiling} color="#f4f1ec" roughness={1} emissive="#e9e4dc" emissiveIntensity={0.7} transparent />
-        </mesh>
-
-      {/* Flush round ceiling light over the middle of the room, and one over the bed */}
-      {[[0, -0.5], [-4.2, -1.0]].map(([x, z], i) => (
-        <group key={x} position={[x, height - 0.02, z]}>
-          <mesh>
-            <cylinderGeometry args={[0.26, 0.28, 0.04, 40]} />
-            <meshStandardMaterial
-              ref={(el) => {
-                lamps.current[i] = el;
-              }}
-              color="#fffaf0"
-              emissive="#fff3dc"
-              emissiveIntensity={1.4}
-              transparent
-            />
-          </mesh>
-        </group>
-      ))}
+        <Ceiling />
       </group>
       {/* Front wall (the side the overview looks in from) */}
       <group ref={front}>
