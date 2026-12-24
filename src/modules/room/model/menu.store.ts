@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 /** The system menu's main buttons, top to bottom. */
-export type MenuCategory = "status" | "quests" | "equipment" | "cat" | "portfolio" | "travel" | "time" | "music" | "settings";
+export type MenuCategory = "status" | "quests" | "equipment" | "cat" | "mat" | "portfolio" | "travel" | "time" | "music" | "settings";
 export type MenuConfirm = "logout" | "reset";
 
 /** `closing` plays the fade-out before the menu unmounts. */

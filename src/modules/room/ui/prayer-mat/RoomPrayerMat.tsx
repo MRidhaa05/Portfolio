@@ -2,11 +2,12 @@
 
 import { Html } from "@react-three/drei";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { FOLDED, PRAYER_MAT, PrayerMat } from "@/modules/assets";
-import { useReducedMotion } from "@/shared/three";
+import { FOLDED, matDesign, PRAYER_MAT, PrayerMat } from "@/modules/assets";
+import { isTap, useHoverCursor, useReducedMotion } from "@/shared/three";
 import { MAT_HOME, MAT_TIME } from "../../config/prayerMat";
+import { useMatDesignStore } from "../../model/matDesign.store";
 import { matMotion } from "../../model/matMotion";
 import { usePrayerMatStore } from "../../model/prayerMat.store";
 import { useRoomStore } from "../../model/room.store";
@@ -28,7 +29,9 @@ export function RoomPrayerMat() {
   const open = useRef(0);
   const reduced = useReducedMotion();
   const walking = useRoomStore((s) => s.mode === "firstPerson");
-  const [peek, setPeek] = useState(false);
+  const looking = useRoomStore((s) => s.mode === "overview" && s.focusedId === null);
+  const design = useMatDesignStore((s) => s.design);
+  const { hovered, handlers } = useHoverCursor(looking);
 
   useEffect(() => {
     if (!walking) usePrayerMatStore.getState().letGo();
@@ -89,24 +92,22 @@ export function RoomPrayerMat() {
     if (useRoomStore.getState().mode !== "firstPerson") matMotion.step(delta);
   });
 
-  const peekHandlers = {
-    onPointerOver: (event: ThreeEvent<PointerEvent>) => {
-      event.stopPropagation();
-      setPeek(true);
-    },
-    onPointerOut: () => setPeek(false),
+  const changeDesign = (event: ThreeEvent<MouseEvent>) => {
+    if (!looking || !isTap(event)) return;
+    event.stopPropagation();
+    useMatDesignStore.getState().next();
   };
 
   return (
-    <group ref={group} name="prayer-mat" {...(walking ? {} : peekHandlers)}>
+    <group ref={group} name="prayer-mat" onClick={changeDesign} {...handlers}>
       <group position={middle}>
-        <PrayerMat open={open} />
+        <PrayerMat open={open} design={design} />
       </group>
-      {peek && !walking && (
+      {hovered && looking && (
         <Html position={[0, FOLDED.height + 0.1, 0]} center zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <div className="rounded-xl bg-neutral-900/85 px-3 py-1.5 text-center text-xs font-semibold whitespace-nowrap text-white shadow-lg">
-            Prayer mat
-            <p className="text-[11px] font-normal text-white/80">Walk around the room to pick it up</p>
+            Prayer mat: {matDesign(design).name}
+            <p className="text-[11px] font-normal text-white/80">Click to change the design</p>
           </div>
         </Html>
       )}

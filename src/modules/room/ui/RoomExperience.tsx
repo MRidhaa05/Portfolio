@@ -9,6 +9,7 @@ import { SystemMenu } from "./menu/SystemMenu";
 import { ChessOverlay } from "./chess/ChessOverlay";
 import { DeadliftHud } from "./DeadliftHud";
 import { NotebookHud } from "./notebook/NotebookHud";
+import { MatDesignHint } from "./prayer-mat/MatDesignHint";
 import { QiblaCompass } from "./prayer-mat/QiblaCompass";
 import { DumbbellHud } from "./DumbbellHud";
 import { QuestTracker } from "./QuestTracker";
@@ -57,6 +58,7 @@ export function RoomExperience() {
       <DumbbellHud />
       <NotebookHud />
       <QiblaCompass />
+      <MatDesignHint />
       <WardrobeOverlay />
       <ChessOverlay />
       <SystemMenu />

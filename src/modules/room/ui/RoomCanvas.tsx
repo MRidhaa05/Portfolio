@@ -13,6 +13,7 @@ import { handleMatTask, matInteractables } from "../lib/matTasks";
 import { effects } from "../lib/progress";
 import { currentStats, useProgressStore } from "../model/progress.store";
 import { useBedStore } from "../model/bed.store";
+import { useMatDesignStore } from "../model/matDesign.store";
 import { matHands, usePrayerMatStore } from "../model/prayerMat.store";
 import { LayoutCheck } from "./LayoutCheck";
 import { useRoomStore } from "../model/room.store";
@@ -66,12 +67,13 @@ export default function RoomCanvas() {
   const awake = useRoomStore((s) => s.awake);
   const matPhase = usePrayerMatStore((s) => s.phase);
   const matSpot = usePrayerMatStore((s) => s.spot);
+  const design = useMatDesignStore((s) => s.design);
   const interactables = useMemo(() => {
-    const mat = matInteractables(matPhase, matSpot);
+    const mat = matInteractables(matPhase, matSpot, design);
     if (matPhase === "carried") return mat; // your hands are full
     const bed = awake ? bedTaskInteractables({ spread: bedSpread, tucked: bedTucked }) : [];
     return [...bed, ...mat, ...itemInteractables];
-  }, [awake, bedSpread, bedTucked, matPhase, matSpot, itemInteractables]);
+  }, [awake, bedSpread, bedTucked, matPhase, matSpot, design, itemInteractables]);
 
   // Agility and Sense, from your level, outfit and title.
   const level = useProgressStore((s) => s.level);
