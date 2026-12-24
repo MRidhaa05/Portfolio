@@ -20,7 +20,7 @@ export function RoomHud() {
   const clearFocus = useRoomStore((s) => s.clearFocus);
   const enterFirstPerson = useRoomStore((s) => s.enterFirstPerson);
   const exitFirstPerson = useRoomStore((s) => s.exitFirstPerson);
-  const seatedInFirstPerson = useRoomStore((s) => s.focusView === "firstPerson");
+  const seatedInFirstPerson = useRoomStore((s) => s.focusView !== "thirdPerson");
   const menuOpen = useMenuStore((s) => s.phase !== "closed");
   // Light text on the dark night-time background.
   const night = useEnvironmentStore((s) => s.time === "night");

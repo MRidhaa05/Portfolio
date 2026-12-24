@@ -14,9 +14,10 @@ export type RoomMode = "overview" | "waking" | "firstPerson";
 /**
  * How a focused item is shown: `thirdPerson` = the orbit camera's close-up (you can
  * see your avatar); `firstPerson` = through your avatar's eyes (used when you walked
- * up to the item yourself).
+ * up to the item yourself); `pulledBack` = you walked up to it, then scrolled out of
+ * your own eyes to watch from behind (in the gym).
  */
-export type FocusView = "thirdPerson" | "firstPerson";
+export type FocusView = "thirdPerson" | "firstPerson" | "pulledBack";
 
 /**
  * Room UI state. Kept deliberately tiny — anything an individual asset needs
@@ -38,6 +39,8 @@ interface RoomState {
   spawnCount: number;
   focus: (id: string, view?: FocusView) => void;
   clearFocus: () => void;
+  /** Scroll out of your own eyes to watch from behind, or back into them. */
+  pullBack: (back: boolean) => void;
   /** False until you've woken up (you start asleep in bed). */
   awake: boolean;
   /** How far the duvet has been thrown off during the wake-up intro (0–1). */
@@ -68,10 +71,11 @@ export const useRoomStore = create<RoomState>()((set) => ({
   // Leaving a first-person focus puts you back on your feet, a step back from the item.
   clearFocus: () =>
     set((s) => {
-      const station = s.focusView === "firstPerson" ? stationOf(s.focusedId) : null;
+      const station = s.focusView !== "thirdPerson" ? stationOf(s.focusedId) : null;
       if (!station) return { focusedId: null, avatarReach: null };
       return { focusedId: null, avatarReach: null, mode: "firstPerson", playerSpawn: stationSpawn(station) };
     }),
+  pullBack: (back) => set((s) => (s.focusView === "thirdPerson" ? s : { focusView: back ? "pulledBack" : "firstPerson" })),
   awake: false,
   blanket: 0,
   wakeStart: 0,

@@ -6,8 +6,10 @@ import * as THREE from "three";
 import { AVATAR, AVATAR_EYES } from "@/modules/avatar";
 import { useCameraFov } from "@/shared/three";
 import { stationEyeView, type StationPlacement } from "../lib/station";
+import { isGym } from "../lib/gymCamera";
 import { dumbbellLiftRef } from "../model/dumbbell.store";
 import { notebookFocus } from "../model/notebookPose";
+import { useRoomStore } from "../model/room.store";
 
 const eyes = new THREE.Vector3();
 const head = new THREE.Vector3();
@@ -41,6 +43,8 @@ const LIFTS = {
   dumbbells: { fov: 86, ahead: 0.2, maxPitch: 1.4, back: -EYE_FORWARD - 0.08 },
 } as const;
 const hands = new THREE.Vector3();
+/** How far you scroll out (pixels) before the camera leaves your eyes. */
+const PULL_BACK = 40;
 
 /**
  * First-person view while using an item (e.g. the computer after walking up to it):
@@ -85,6 +89,22 @@ export function StationEyeCamera({ station }: { station: StationPlacement }) {
       window.removeEventListener("pointermove", onMove);
       dom.removeEventListener("dblclick", onReset);
     };
+  }, [gl, station]);
+
+  // In the gym, scrolling out pulls the camera back to watch from behind (CameraRig takes over).
+  useEffect(() => {
+    if (!isGym(useRoomStore.getState().focusedId)) return;
+    const dom = gl.domElement;
+    let out = 0;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      out = Math.max(0, out + e.deltaY * (e.deltaMode ? 30 : 1) * (e.ctrlKey ? 5 : 1));
+      if (out < PULL_BACK) return;
+      if (document.pointerLockElement) document.exitPointerLock(); // the mouse now drags the camera round
+      useRoomStore.getState().pullBack(true);
+    };
+    dom.addEventListener("wheel", onWheel, { passive: false });
+    return () => dom.removeEventListener("wheel", onWheel);
   }, [gl, station]);
 
   // A first-person field of view (wider than the overview's), so things at arm's
