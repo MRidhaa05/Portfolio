@@ -93,15 +93,6 @@ export const MODEL_CREDITS: ModelCredit[] = [
   },
   { id: "quaternius", title: "Light Floor, Light Desk, Night Stand and Curtains Double", author: "Quaternius", license: "CC0", ...office, changes: "resized, recoloured, curtains split into two panels" },
   { id: "armchair", title: "Modern Arm Chair 01", author: "Vibrant Nordic", license: "CC0", source: "Poly Haven", url: "https://polyhaven.com/a/modern_arm_chair_01", changes: "resized, simplified, leather and wood recoloured, textures packed into one" },
-  {
-    id: "chessRug",
-    title: "Silk Kashan Carpet",
-    license: "CC0",
-    source: "The Metropolitan Museum of Art",
-    url: "https://www.metmuseum.org/art/collection/search/446636",
-    note: "Iran, second half of the 16th century. Bequest of Benjamin Altman, 1913 (14.40.715).",
-    changes: "photograph straightened, colours strengthened, used on a rug built in code",
-  },
 ];
 
 /** Short credit for a model, for the popup when you aim at or hover over it, e.g. "Bed by CMHT Oculus · CC BY 3.0 via Poly Pizza". */

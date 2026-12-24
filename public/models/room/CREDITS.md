@@ -36,4 +36,3 @@ hangers" (poly.pizza/m/9FKvokOUSIp) — same author and licence, different model
 - keyboard-skiller.glb — "Sharkoon Skiller Mech Keyboard (illuminated)" by Wind Kanter, CC0 1.0, via Blend Swap (https://www.blendswap.com/blend/25350).
 
 ## Pictures
-- /textures/chess-rug.webp (the rug under the chess table) — "Silk Kashan Carpet", Iran, second half of the 16th century, The Metropolitan Museum of Art, 14.40.715, [CC0](https://creativecommons.org/publicdomain/zero/1.0/) (https://www.metmuseum.org/art/collection/search/446636). Changes: photograph straightened, colours strengthened.
