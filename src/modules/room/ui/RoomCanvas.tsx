@@ -29,7 +29,7 @@ import { PortfolioBeacon } from "./PortfolioBeacon";
 import { DeskNotebook } from "./notebook/DeskNotebook";
 import { NotebookFraming } from "./notebook/NotebookFraming";
 import { AmbientSound } from "./AmbientSound";
-import { ProjectBooks } from "./ProjectBooks";
+import { ShelfBooks } from "./bookshelf/ShelfBooks";
 import { RoomEffects } from "./RoomEffects";
 import { StepCounter } from "./StepCounter";
 import { SceneWarmUp } from "./SceneWarmUp";
@@ -108,7 +108,7 @@ export default function RoomCanvas() {
       </Suspense>
       <Suspense fallback={null}>
         <RoomCat />
-        <ProjectBooks />
+        <ShelfBooks />
         <DeskNotebook />
         <DeadliftGame />
         <DumbbellGame />
