@@ -3,15 +3,14 @@
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { useDisposable } from "@/shared/three";
-import { FlatScreen } from "../../../lib/FlatScreen";
 import { Model } from "../../../lib/Model";
 import { preloadModel, tint } from "../../../lib/models";
 import type { AssetProps } from "../../../model/types";
 import { DESK, MOUSE, WALL_TV } from "../lib/dimensions";
-import { createTvTexture } from "../lib/tvTexture";
 import { DESK_MAT, DeskMat } from "./DeskMat";
 import { GamingMouse } from "./GamingMouse";
 import { DeskExtras } from "./DeskExtras";
+import { DeskTv } from "./DeskTv";
 import { PortfolioMonitor } from "./PortfolioMonitor";
 
 // --- The "Standing Desk" model from the Office Pack -------------------------------
@@ -77,7 +76,6 @@ const MAT_X = 0.09;
  * monitor enters the portfolio.
  */
 export function Desk({ active = false, onAction }: AssetProps) {
-  const tvMap = useDisposable(createTvTexture);
   // RGB glow shared by the mouse and the desk mat's edge, slowly cycling the rainbow.
   const rgb = useDisposable(() => new THREE.MeshBasicMaterial({ toneMapped: false }));
   useFrame(({ clock }) => rgb.color.setHSL((clock.elapsedTime * 0.08) % 1, 0.9, 0.55));
@@ -101,14 +99,9 @@ export function Desk({ active = false, onAction }: AssetProps) {
       <PortfolioMonitor active={active} onAction={onAction} />
       <DeskExtras />
 
-      {/* 55″ flat-screen TV on the wall above */}
+      {/* 55″ gaming TV and its soundbar on the wall above */}
       <group position={[tx, ty, tz - 0.005]}>
-        <FlatScreen width={WALL_TV.width} height={WALL_TV.height}>
-          <mesh position-z={0.0004}>
-            <planeGeometry args={[WALL_TV.width, WALL_TV.height]} />
-            <meshBasicMaterial map={tvMap} toneMapped={false} color="#d8d8d8" />
-          </mesh>
-        </FlatScreen>
+        <DeskTv />
       </group>
 
       {/* One long desk mat under the keyboard and mouse */}
