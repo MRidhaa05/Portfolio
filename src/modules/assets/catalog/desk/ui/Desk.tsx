@@ -66,8 +66,8 @@ preloadModel(FILE);
 const KEYBOARD = { x: -0.07, z: 0.13 } as const;
 const KEYBOARD_FILE = "keyboard-skiller.glb";
 preloadModel(KEYBOARD_FILE);
-/** Desk mat centre: from just left of the keyboard to just past the mouse. */
-const MAT_X = 0.09;
+/** Desk mat centre: it reaches from beside the notebook to just past the mouse. */
+const MAT_X = 0;
 
 /**
  * Standing desk (downloaded model) in sit mode, with one 27″ monitor showing your
@@ -76,7 +76,7 @@ const MAT_X = 0.09;
  * monitor enters the portfolio.
  */
 export function Desk({ active = false, onAction }: AssetProps) {
-  // RGB glow shared by the mouse and the desk mat's edge, slowly cycling the rainbow.
+  // RGB glow of the mouse, slowly cycling the rainbow.
   const rgb = useDisposable(() => new THREE.MeshBasicMaterial({ toneMapped: false }));
   useFrame(({ clock }) => rgb.color.setHSL((clock.elapsedTime * 0.08) % 1, 0.9, 0.55));
 
@@ -106,7 +106,7 @@ export function Desk({ active = false, onAction }: AssetProps) {
 
       {/* One long desk mat under the keyboard and mouse */}
       <group position={[MAT_X, deskTop, MOUSE.z]}>
-        <DeskMat glow={rgb} />
+        <DeskMat back={-DESK.depth / 2 - MOUSE.z} />
       </group>
 
       {/* Black RGB gaming mouse, right beside the keyboard */}
