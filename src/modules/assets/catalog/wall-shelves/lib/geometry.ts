@@ -1,29 +1,29 @@
+import * as THREE from "three";
 import { createParts } from "../../../lib/parts";
 
-/** Metres. The heights are the tops of the boards, from the floor. */
-export const WALL_SHELVES = { width: 1.12, depth: 0.36, board: 0.03, heights: [1.24, 1.64] } as const;
+/** Metres. `height` is the top of the board, from the floor. */
+export const WALL_SHELVES = { width: 1.12, depth: 0.36, board: 0.036, height: 1.24 } as const;
 
-const { width, depth, board, heights } = WALL_SHELVES;
-const RAIL = { x: width / 2 - 0.16, width: 0.03, depth: 0.012, bottom: heights[0] - 0.16, top: heights[1] + 0.04 } as const;
-/** Air between the wall and the back of a board: the rails run through it. */
-const BACK = RAIL.depth + 0.002;
+const { width, depth, board, height } = WALL_SHELVES;
+const BRACKET = { x: width / 2 - 0.17, width: 0.026, steel: 0.008, drop: 0.17, arm: depth - 0.07 } as const;
 
-export function createBoards() {
+export function createBoard() {
   const parts = createParts(31);
-  for (const y of heights) parts.board([width, board, depth - BACK], [0, y - board / 2, BACK + (depth - BACK) / 2], 0.004);
+  parts.board([width, board, depth - 0.002], [0, height - board / 2, depth / 2 + 0.001], 0.006);
   return parts.merge();
 }
 
-/** Two steel rails on the wall, with an arm under every board. */
-export function createRails() {
+/** Two steel brackets under the board: a plate on the wall, an arm and a brace between them. */
+export function createBrackets() {
   const parts = createParts();
-  for (const x of [-RAIL.x, RAIL.x]) {
-    parts.box([RAIL.width, RAIL.top - RAIL.bottom, RAIL.depth], [x, (RAIL.top + RAIL.bottom) / 2, RAIL.depth / 2 + 0.001]);
-    for (const y of heights) {
-      const under = y - board;
-      parts.box([0.022, 0.014, depth - 0.05], [x, under - 0.007, BACK + (depth - 0.05) / 2]);
-      parts.box([0.022, 0.05, 0.012], [x, under - 0.035, BACK + 0.006]);
-    }
+  const under = height - board;
+  const { steel, drop, arm } = BRACKET;
+  const reach = { z: arm * 0.72, y: drop * 0.8 };
+  for (const x of [-BRACKET.x, BRACKET.x]) {
+    parts.box([BRACKET.width, drop, steel], [x, under - drop / 2, steel / 2 + 0.001]);
+    parts.box([BRACKET.width, steel, arm], [x, under - steel / 2, arm / 2 + 0.001]);
+    const brace = new THREE.BoxGeometry(0.012, steel, Math.hypot(reach.z, reach.y) - 0.006).rotateX(-Math.atan2(reach.y, reach.z));
+    parts.add(brace, [x, under - reach.y / 2 - steel / 2, reach.z / 2 + steel / 2]);
   }
   return parts.merge();
 }

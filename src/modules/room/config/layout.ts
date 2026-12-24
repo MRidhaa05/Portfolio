@@ -58,7 +58,7 @@ const covers: [number, number][] = [
 // Bed: headboard against the left wall, under the posters. You wake up here.
 export const BED_PLACE = { x: -WALL + BED.length / 2 + 0.02, z: -1.0 };
 
-/** Shelves on the right of the bed as you look at it, clear of the nightstand. The folded prayer mat is kept on the lower one (config/prayerMat.ts). */
+/** The shelf on the right of the bed as you look at it, clear of the nightstand. The folded prayer mat is kept on it (config/prayerMat.ts). */
 export const BED_SHELVES = { x: -WALL + 0.002, z: -3.6 };
 
 export const roomLayout: PlacedItem[] = [

@@ -1,163 +1,121 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { createCanvasTexture } from "@/shared/three";
+import { createParts } from "../../../lib/parts";
 import { WALL_SHELVES } from "./geometry";
+import { amberArea, BANDS, BOOKS, clothArea, COVER, PAGES, SILK, SIZE, spineArea, type Area } from "./picture";
 
-/**
- * What stands on the shelves: headphones, records, a kettlebell and chess pieces on top;
- * prayer beads and books beside the prayer mat. All one mesh: the picture holds a square of
- * each plain colour in its top row, and the cover of the front record below.
- */
-const COLOURS = {
-  black: "#1b1c20",
-  grey: "#4a4d55",
-  cyan: "#2fb6c4",
-  iron: "#2b2d31",
-  red: "#a8322d",
-  ivory: "#e9dcc3",
-  walnut: "#5d3b27",
-  paper: "#e8dfcb",
-  green: "#23513f",
-  navy: "#22345a",
-  ochre: "#bd8a3c",
-  plum: "#59304c",
-  amber: "#8a4a1e",
-  gold: "#c9a45a",
-} as const;
-type Colour = keyof typeof COLOURS;
+/** What stands beside the prayer mat: prayer beads on a brass tray, and bound books. */
+const TOP = WALL_SHELVES.height;
 
-const SIZE = 512;
-const names = Object.keys(COLOURS) as Colour[];
-const CELL = SIZE / 16;
-const COVER = { from: CELL * 2, size: SIZE - CELL * 2 } as const;
-
-export function createThingsTexture() {
-  return createCanvasTexture(SIZE, SIZE, (ctx) => {
-    names.forEach((name, i) => {
-      ctx.fillStyle = COLOURS[name];
-      ctx.fillRect(i * CELL, 0, CELL, CELL * 2);
-    });
-    // The record's cover: a low sun over the sea.
-    const { from, size } = COVER;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, from, size, size);
-    ctx.clip();
-    const sky = ctx.createLinearGradient(0, from, 0, from + size);
-    sky.addColorStop(0, "#1d1f45");
-    sky.addColorStop(0.6, "#c4506a");
-    sky.addColorStop(0.62, "#141735");
-    sky.addColorStop(1, "#241b48");
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, from, size, size);
-    const [cx, horizon] = [size / 2, from + size * 0.61];
-    ctx.fillStyle = "#f4b860";
-    ctx.beginPath();
-    ctx.arc(cx, horizon, size * 0.27, Math.PI, 0);
-    ctx.fill();
-    for (let i = 0; i < 7; i++) {
-      const w = size * (0.27 - i * 0.03);
-      ctx.fillRect(cx - w, horizon + 12 + i * 19, w * 2, 7);
-    }
-    ctx.restore();
-  });
+/** Maps a geometry's 0 to 1 texture coordinates onto part of the picture. */
+function paint(geometry: THREE.BufferGeometry, { x, y, w, h }: Area) {
+  const { uv } = geometry.attributes;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (x + 2 + uv.getX(i) * (w - 4)) / SIZE, 1 - (y + h - 2 - uv.getY(i) * (h - 4)) / SIZE);
+  return geometry;
 }
 
-type Triple = [number, number, number];
+// ---------------------------------------------------------------- books
 
-export function createThings() {
-  const parts: THREE.BufferGeometry[] = [];
-  const add = (geometry: THREE.BufferGeometry, colour: Colour) => {
-    const plain = geometry.index ? geometry.toNonIndexed() : geometry;
-    if (plain !== geometry) geometry.dispose();
-    const { uv } = plain.attributes;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, ((names.indexOf(colour) + 0.5) * CELL) / SIZE, 1 - CELL / SIZE);
-    parts.push(plain);
-    return plain;
-  };
-  const box = (size: Triple, at: Triple, colour: Colour) => add(new THREE.BoxGeometry(...size).translate(...at), colour);
-  const lathe = (profile: [number, number][], at: Triple, colour: Colour, segments = 24) =>
-    add(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), segments).translate(...at), colour);
-  const [low, top] = WALL_SHELVES.heights;
+const SHELF = { from: 0.29, front: 0.3, gap: 0.0012 } as const;
+/** Thickness of a cover, how far it stands out past the pages, and how far the spine curves out. */
+const COVERS = { board: 0.0028, square: 0.0035, round: 0.0085 } as const;
 
-  // --- Top: headphones hanging on their stand ---
-  {
-    const [x, z] = [-0.41, 0.19];
-    const turn = (g: THREE.BufferGeometry) => g.rotateY(0.35).translate(x, top, z);
-    const R = 0.082;
-    const middle = 0.178;
-    turn(add(new THREE.CylinderGeometry(0.058, 0.062, 0.012, 32).translate(0, 0.006, 0), "black"));
-    turn(add(new THREE.CylinderGeometry(0.007, 0.007, middle + R - 0.018, 12).translate(0, (middle + R - 0.018) / 2 + 0.01, 0), "grey"));
-    turn(add(new RoundedBoxGeometry(0.06, 0.012, 0.03, 1, 0.005).translate(0, middle + R - 0.017, 0), "grey"));
-    turn(add(new THREE.TorusGeometry(R, 0.0095, 8, 28, Math.PI).scale(1, 1, 1.9).translate(0, middle, 0), "black"));
+/** The upper face of a half cylinder is a slice of a disc, so it takes plain cloth instead of the spine's picture. */
+function spine(radius: number, height: number, bulge: number, side: Area, ends: Area) {
+  const g = new THREE.CylinderGeometry(radius, radius, height, 12, 1, false, -Math.PI / 2, Math.PI).scale(1, 1, bulge / radius).toNonIndexed();
+  const { uv, normal } = g.attributes;
+  for (let i = 0; i < uv.count; i++) {
+    const r = Math.abs(normal.getY(i)) > 0.5 ? ends : side;
+    uv.setXY(i, (r.x + 2 + uv.getX(i) * (r.w - 4)) / SIZE, 1 - (r.y + r.h - 2 - uv.getY(i) * (r.h - 4)) / SIZE);
+  }
+  return g;
+}
+
+export function createBooks() {
+  const parts = createParts();
+  let x: number = SHELF.from;
+  BOOKS.forEach(({ size: [w, h, d] }, i) => {
+    const cloth = clothArea(i);
+    const { board, square, round } = COVERS;
+    const joint = SHELF.front - round; // where the covers meet the spine
+    const centre = x + w / 2;
     for (const side of [-1, 1]) {
-      const cup = (r: number, w: number, at: number, colour: Colour) =>
-        turn(add(new THREE.CylinderGeometry(r, r, w, 24).rotateZ(Math.PI / 2).scale(1, 1.15, 1).translate(side * at, middle - 0.035, 0), colour));
-      cup(0.037, 0.022, R - 0.02, "grey");
-      cup(0.04, 0.024, R + 0.002, "black");
-      cup(0.031, 0.004, R + 0.0155, "cyan");
-      cup(0.026, 0.006, R + 0.0165, "black");
+      parts.add(paint(new THREE.BoxGeometry(board, h, d - round), cloth), [centre + side * (w / 2 - board / 2), TOP + h / 2, joint - (d - round) / 2]);
     }
+    if (i === 0) parts.add(paint(new THREE.PlaneGeometry(d - round, h).rotateY(-Math.PI / 2), COVER), [x - 0.0002, TOP + h / 2, joint - (d - round) / 2]);
+    parts.add(paint(new THREE.BoxGeometry(w - board * 2, h - square * 2, d - round - square), PAGES), [centre, TOP + h / 2, joint - (d - round - square) / 2]);
+    parts.add(spine(w / 2, h, round, spineArea(i), cloth), [centre, TOP + h / 2, joint]);
+    for (const at of BANDS) parts.add(spine(w / 2 + 0.0004, 0.0052, round + 0.0018, cloth, cloth), [centre, TOP + h * at, joint]);
+    x += w + SHELF.gap;
+  });
+  return parts.merge();
+}
+
+// ---------------------------------------------------------------- prayer beads
+
+const TRAY = { x: -0.4, z: 0.185, radius: 0.118, floor: 0.004 } as const;
+const BEAD = { count: 33, radius: 0.0078 } as const;
+
+/** The loop the beads lie in, slightly uneven like a string put down by hand. Starts at the back. */
+function loop() {
+  const points = Array.from({ length: 24 }, (_, i) => {
+    const a = (i / 24) * Math.PI * 2;
+    const r = 0.0835 * (1 + 0.05 * Math.sin(a * 2 + 0.7) + 0.025 * Math.sin(a * 3));
+    return new THREE.Vector3(TRAY.x + r * Math.sin(a), TOP + TRAY.floor + BEAD.radius, TRAY.z - r * 0.95 * Math.cos(a));
+  });
+  return new THREE.CatmullRomCurve3(points, true);
+}
+
+/** Amber beads and the silk tassel. */
+export function createBeads() {
+  const parts = createParts();
+  const curve = loop();
+  const up = new THREE.Vector3(0, 1, 0);
+  const place = (g: THREE.BufferGeometry, at: number) => {
+    const p = curve.getPointAt(at);
+    return parts.add(g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, curve.getTangentAt(at))), [p.x, p.y, p.z]);
+  };
+  // The gap left at the start is for the long bead that the tassel hangs from.
+  for (let i = 0; i < BEAD.count; i++) place(paint(new THREE.SphereGeometry(BEAD.radius, 12, 8).scale(1, 0.92, 1), amberArea(i * 5 + (i % 3))), (i + 1) / (BEAD.count + 1));
+
+  const start = curve.getPointAt(0);
+  const y = TOP + TRAY.floor;
+  const long = [[0, 0], [0.0045, 0.001], [0.0068, 0.008], [0.0052, 0.017], [0.0036, 0.023], [0.0046, 0.026], [0, 0.028]].map(([r, h]) => new THREE.Vector2(r, h));
+  parts.add(paint(new THREE.LatheGeometry(long, 14).rotateX(Math.PI / 2), amberArea(1)), [start.x, y + 0.0078, start.z]);
+  // Loose silk threads, fanning out over the tray.
+  for (let i = 0; i < 26; i++) {
+    const s = (i / 25) * 2 - 1;
+    const lift = 0.0014 + 0.0042 * (1 - s * s) * ((i * 7) % 5) / 4;
+    const from = new THREE.Vector3(start.x + s * 0.0028, y + 0.0062, start.z + 0.034);
+    const to = new THREE.Vector3(start.x + s * 0.015 + 0.004, y + lift, start.z + 0.088 - s * s * 0.004);
+    const middle = from.clone().lerp(to, 0.45).setX(start.x + s * 0.0095).setY(y + 0.0045 + lift / 2);
+    parts.add(paint(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from, middle, to), 4, 0.0009, 3), SILK));
   }
+  return parts.merge();
+}
 
-  // --- Top: records leaning against the wall, the best cover in front ---
-  {
-    const side = 0.3;
-    const lean = -0.17;
-    (["navy", "ochre", "red"] as const).forEach((colour, i) =>
-      add(new THREE.BoxGeometry(side, side, 0.004).translate(0, side / 2, 0).rotateX(lean).translate(-0.115 + i * 0.022, top + 0.001, 0.082 + i * 0.007), colour),
-    );
-    const sleeve = new THREE.Matrix4().makeRotationX(lean).setPosition(-0.045, top + 0.001, 0.104);
-    add(new THREE.BoxGeometry(side, side, 0.004).translate(0, side / 2, 0).applyMatrix4(sleeve), "ivory");
-    const cover = new THREE.PlaneGeometry(side, side).translate(0, side / 2, 0.0024).applyMatrix4(sleeve).toNonIndexed();
-    const { uv } = cover.attributes;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * COVER.size) / SIZE, (uv.getY(i) * COVER.size) / SIZE);
-    parts.push(cover);
+/** The tray, the beads' brass fittings and the bookend. */
+export function createBrass() {
+  const parts = createParts();
+  const { radius: R, floor } = TRAY;
+  const tray = [[0, 0.0005], [R - 0.012, 0.0005], [R - 0.003, 0.006], [R, 0.0135], [R - 0.0016, 0.0145], [R - 0.0045, 0.0085], [R - 0.0125, floor], [0, floor]].map(([r, h]) => new THREE.Vector2(r, h));
+  parts.add(new THREE.LatheGeometry(tray, 48), [TRAY.x, TOP, TRAY.z]);
+
+  // Small discs between each eleven beads, and the cap that holds the tassel.
+  const curve = loop();
+  const up = new THREE.Vector3(0, 1, 0);
+  for (const at of [11.5, 22.5]) {
+    const p = curve.getPointAt(at / (BEAD.count + 1));
+    const turn = new THREE.Quaternion().setFromUnitVectors(up, curve.getTangentAt(at / (BEAD.count + 1)));
+    parts.add(new THREE.CylinderGeometry(0.0068, 0.0068, 0.0024, 14).applyQuaternion(turn), [p.x, p.y, p.z]);
   }
+  const start = curve.getPointAt(0);
+  const cap = [[0, 0], [0.003, 0.0002], [0.0052, 0.003], [0.0044, 0.006], [0.0052, 0.009], [0, 0.0092]].map(([r, h]) => new THREE.Vector2(r, h));
+  parts.add(new THREE.LatheGeometry(cap, 14).rotateX(Math.PI / 2), [start.x, TOP + floor + 0.0065, start.z + 0.0265]);
 
-  // --- Top: a kettlebell ---
-  {
-    const at: Triple = [0.23, top, 0.2];
-    lathe([[0, 0], [0.045, 0], [0.066, 0.02], [0.076, 0.048], [0.074, 0.078], [0.058, 0.108], [0.034, 0.126], [0, 0.132]], at, "iron", 32);
-    lathe([[0.0762, 0.044], [0.0775, 0.05], [0.0775, 0.064], [0.0762, 0.07]], at, "red", 32);
-    const handle = new THREE.CatmullRomCurve3([[-0.036, 0.1], [-0.05, 0.135], [-0.042, 0.172], [0, 0.184], [0.042, 0.172], [0.05, 0.135], [0.036, 0.1]].map(([x, y]) => new THREE.Vector3(x, y, 0)));
-    add(new THREE.TubeGeometry(handle, 24, 0.0115, 10).rotateY(0.4).translate(...at), "iron");
-  }
-
-  // --- Top: a big queen and pawn ---
-  const foot: [number, number][] = [[0, 0], [0.031, 0], [0.031, 0.008], [0.026, 0.014], [0.027, 0.02], [0.018, 0.028]];
-  lathe([...foot, [0.012, 0.045], [0.0095, 0.09], [0.012, 0.108], [0.02, 0.112], [0.02, 0.117], [0.012, 0.121], [0.014, 0.135], [0.021, 0.155], [0.016, 0.153], [0.007, 0.16], [0.007, 0.164], [0.0085, 0.169], [0.006, 0.175], [0, 0.177]], [0.4, top, 0.16], "ivory");
-  lathe([...foot, [0.013, 0.036], [0.0095, 0.062], [0.017, 0.067], [0.017, 0.071], [0.01, 0.075], [0.0165, 0.086], [0.0175, 0.095], [0.0135, 0.106], [0, 0.112]], [0.475, top, 0.225], "walnut");
-
-  // --- Bottom: prayer beads in a loose loop, 33 with a tassel ---
-  {
-    const [x, z] = [-0.4, 0.2];
-    const y = low + 0.0068;
-    for (let i = 0; i < 33; i++) {
-      const a = (i / 33) * Math.PI * 2;
-      const r = 1 + 0.12 * Math.sin(a * 2 + 0.6) + 0.06 * Math.sin(a * 3);
-      const marker = i % 11 === 0;
-      add(new THREE.SphereGeometry(marker ? 0.0052 : 0.0068, 7, 4).translate(x + 0.082 * r * Math.sin(a), y, z - 0.058 * r * Math.cos(a)), marker ? "gold" : "amber");
-    }
-    const front = z + 0.07;
-    add(new THREE.CylinderGeometry(0.0035, 0.005, 0.022, 10).rotateX(Math.PI / 2).translate(x, y, front + 0.008), "gold");
-    add(new THREE.ConeGeometry(0.009, 0.045, 10).rotateX(-Math.PI / 2).scale(1, 0.6, 1).translate(x, y - 0.001, front + 0.038), "green");
-  }
-
-  // --- Bottom: a few books, spines out ---
-  let x = 0.31;
-  for (const [thick, height, deep, colour] of [[0.034, 0.232, 0.16, "green"], [0.026, 0.21, 0.15, "ochre"], [0.042, 0.24, 0.17, "navy"], [0.03, 0.2, 0.145, "plum"], [0.036, 0.222, 0.16, "red"]] as const) {
-    const front = 0.29;
-    const centre = x + thick / 2;
-    for (const s of [-1, 1]) box([0.003, height, deep], [centre + s * (thick / 2 - 0.0015), low + height / 2, front - deep / 2], colour);
-    box([thick, height, 0.004], [centre, low + height / 2, front - 0.002], colour);
-    box([thick - 0.006, height - 0.008, deep - 0.01], [centre, low + height / 2, front - deep / 2 - 0.001], "paper");
-    for (const at of [0.8, 0.74, 0.16]) box([thick * 0.98, 0.0028, 0.002], [centre, low + height * at, front + 0.0003], "gold");
-    x += thick + 0.0015;
-  }
-
-  const merged = mergeGeometries(parts);
-  parts.forEach((g) => g.dispose());
-  return merged;
+  // The bookend: a bent plate with a rounded top, its foot under the last books.
+  const end = BOOKS.reduce<number>((x, b) => x + b.size[0] + SHELF.gap, SHELF.from);
+  const shape = new THREE.Shape().moveTo(-0.05, 0).lineTo(0.05, 0).lineTo(0.05, 0.09).absarc(0, 0.09, 0.05, 0, Math.PI, false).closePath();
+  parts.add(new THREE.ExtrudeGeometry(shape, { depth: 0.0022, bevelEnabled: false, curveSegments: 18 }).rotateY(Math.PI / 2), [end, TOP, 0.215]);
+  parts.box([0.05, 0.0014, 0.1], [end + 0.025, TOP + 0.0007, 0.215], 0.0005);
+  return parts.merge();
 }

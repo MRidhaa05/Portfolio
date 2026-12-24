@@ -3,11 +3,11 @@ import { WALL_SHELVES } from "./lib/geometry";
 import { WallShelves } from "./ui/WallShelves";
 
 export const wallShelvesAsset: AssetDefinition = {
-  name: "Wall shelves",
+  name: "Wall shelf",
   category: "furniture",
-  description: "Two walnut shelves on black steel rails, with headphones, records, a kettlebell, chess pieces, prayer beads and books.",
-  size: [WALL_SHELVES.width, WALL_SHELVES.heights[1] + 0.32, WALL_SHELVES.depth],
-  viewpoint: { camera: [0.9, 1.6, 1.8], target: [0, 1.45, 0.1] },
+  description: "A walnut shelf on black steel brackets, with amber prayer beads on a brass tray and a row of bound books.",
+  size: [WALL_SHELVES.width, WALL_SHELVES.height + 0.26, WALL_SHELVES.depth],
+  viewpoint: { camera: [0.5, 1.6, 1.3], target: [0, 1.28, 0.15] },
   focusable: false,
   Component: WallShelves,
 };
