@@ -7,10 +7,10 @@ import {
   gymMatAsset,
   mirrorAsset,
   nightstandAsset,
-  roundRugAsset,
 } from "./catalog/decor";
 import { cafeTableAsset } from "./catalog/cafe-table";
 import { chessSetAsset } from "./catalog/chess";
+import { chessRugAsset } from "./catalog/chess-rug";
 import { deskAsset } from "./catalog/desk";
 import { doorAsset } from "./catalog/door";
 import { gamingPcAsset } from "./catalog/gaming-pc";
@@ -53,7 +53,7 @@ export const assetRegistry = {
   floorLamp: floorLampAsset,
   nightstand: nightstandAsset,
   curtains: curtainsAsset,
-  roundRug: roundRugAsset,
+  chessRug: chessRugAsset,
   gymMat: gymMatAsset,
   mediaConsole: mediaConsoleAsset,
 } satisfies Record<string, AssetDefinition>;
