@@ -49,6 +49,8 @@ await page
 await page.waitForTimeout(5000);
 const loadSeconds = ((Date.now() - t0) / 1000).toFixed(1);
 
+// Shadows are redrawn every 2nd frame and another pass runs every 3rd, so frames differ a lot
+// in cost: average over whole cycles of 6, or a slow browser's few frames give a random result.
 const sample = () =>
   page.evaluate(async () => {
     const gl = window.__gl;
@@ -57,7 +59,7 @@ const sample = () =>
     let frames = 0;
     const start = performance.now();
     await new Promise((done) => {
-      const tick = () => (++frames, performance.now() - start < 3000 ? requestAnimationFrame(tick) : done());
+      const tick = () => (++frames, frames % 6 || performance.now() - start < 3000 ? requestAnimationFrame(tick) : done());
       requestAnimationFrame(tick);
     });
     const { render, memory, programs } = gl.info;

@@ -39,7 +39,7 @@ export const MODEL_CREDITS: ModelCredit[] = [
     license: "CC BY 4.0",
     source: "Sketchfab",
     url: "https://sketchfab.com/3d-models/custom-gaming-pc-1a24273417534f69afa0f7c62b643ffc",
-    changes: "case recoloured black, power supply relabelled, desk left out, graphics card and fans replaced, resized, simplified, textures packed into one",
+    changes: "case recoloured black, power supply relabelled, desk left out, graphics card, fans, CPU cooler and memory replaced, resized, simplified, textures packed into one",
   },
   {
     id: "graphicsCard",

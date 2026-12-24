@@ -17,7 +17,7 @@ export const FANS: { at: Vec3; faces: "front" | "down" }[] = [
 /** Turns a second: slow enough that you can see the blades go round at 30 frames a second. */
 export const SPEED = 1.1;
 
-/** What a vertex belongs to (the shader's `part`). */
+/** What a vertex belongs to (the shader's `part`, see rgbMaterial.ts). */
 const PART = { blade: 0, hub: 1, ring: 2 } as const;
 
 const BLADES = 7;
@@ -81,54 +81,8 @@ export function createFanGeometry() {
   geometry.setAttribute("part", new THREE.Float32BufferAttribute(part, 1));
   geometry.setAttribute("shade", new THREE.Float32BufferAttribute(shade, 1));
   geometry.setIndex(index);
+  // Unused by the fans, but it keeps them on the same shader program as the board.
+  geometry.computeVertexNormals();
   geometry.computeBoundingSphere();
   return geometry;
-}
-
-const vertexShader = /* glsl */ `
-  attribute float part;
-  attribute float shade;
-  uniform float uTurn;
-  varying vec2 vAt;
-  varying float vPart;
-  varying float vShade;
-  void main() {
-    vec3 p = position;
-    if (part < 1.5) {
-      // Each fan starts from its own angle, so they aren't in step.
-      float a = uTurn + dot(instanceMatrix[3].xyz, vec3(31.0, 47.0, 13.0));
-      p.xy = mat2(cos(a), sin(a), -sin(a), cos(a)) * p.xy;
-    }
-    vAt = p.xy;
-    vPart = part;
-    vShade = shade;
-    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
-  }
-`;
-
-/* The rainbow belongs to the housing: the blades sweep through its colours. */
-const fragmentShader = /* glsl */ `
-  uniform float uHue;
-  varying vec2 vAt;
-  varying float vPart;
-  varying float vShade;
-  void main() {
-    float hue = atan(vAt.y, vAt.x) / 6.2831853 + uHue;
-    vec3 rainbow = clamp(abs(mod(hue * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
-    rainbow *= rainbow;
-    vec3 color = vPart > 1.5 ? mix(rainbow, vec3(1.0), 0.12) : mix(rainbow, vec3(1.0), 0.1) * vShade * 0.85;
-    if (vPart > 0.5 && vPart < 1.5) color = vec3(0.012) * vShade;
-    gl_FragColor = vec4(color, 1.0);
-    #include <colorspace_fragment>
-  }
-`;
-
-export function createFanMaterial() {
-  return new THREE.ShaderMaterial({
-    vertexShader,
-    fragmentShader,
-    side: THREE.DoubleSide,
-    toneMapped: false,
-    uniforms: { uTurn: { value: 0 }, uHue: { value: 0 } },
-  });
 }

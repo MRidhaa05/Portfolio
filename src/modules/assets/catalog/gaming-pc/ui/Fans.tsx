@@ -4,17 +4,15 @@ import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { useDisposable, useReducedMotion } from "@/shared/three";
-import { createFanGeometry, createFanMaterial, FANS, SPEED } from "../lib/fans";
-
-/** Times a second the colours travel round the rings. */
-const FLOW = 0.12;
+import { createFanGeometry, FANS, SPEED } from "../lib/fans";
+import { createRgbMaterial, FLOW } from "../lib/rgbMaterial";
 
 const place = new THREE.Object3D();
 
 /** The case's six RGB fans: spinning blades and light rings, in one draw call. */
 export function Fans() {
   const geometry = useDisposable(createFanGeometry);
-  const material = useDisposable(createFanMaterial);
+  const material = useDisposable(createRgbMaterial);
   const reduced = useReducedMotion();
   const mesh = useRef<THREE.InstancedMesh>(null);
 
