@@ -19,7 +19,7 @@ export function createPlinth() {
   return plinth.merge();
 }
 
-/** Bare metal: platter, spindle, tonearm, switches and hinges. */
+/** Bare metal: platter, spindle, tonearm and switches. */
 export function createTurntableMetal() {
   const metal = createParts();
   const { x, z } = R;
@@ -52,7 +52,6 @@ export function createTurntableMetal() {
   metal.add(new THREE.CylinderGeometry(0.015, 0.016, 0.012, 36), [KNOB.x, top + 0.006, KNOB.z]);
   for (const i of [1, 2]) metal.add(new THREE.CylinderGeometry(0.006, 0.0065, 0.005, 20), [KNOB.x, top + 0.0025, KNOB.z - 0.008 - i * 0.022]);
   metal.add(new THREE.CylinderGeometry(0.0016, 0.0016, 0.034, 8).rotateX(Math.PI / 2.6), [PIVOT.x + 0.026, top + 0.018, PIVOT.z + 0.03]);
-  for (const s of [-1, 1]) metal.box([0.03, 0.012, 0.014], [s * 0.14, top + 0.002, -D / 2 + 0.004]);
   return metal.merge();
 }
 
@@ -72,17 +71,6 @@ export function createTurntableBlack() {
   // Rest that holds the arm when nothing is playing.
   black.box([0.008, 0.034, 0.008], [PIVOT.x + 0.004, top + 0.017, PIVOT.z + 0.1]);
   return black.merge();
-}
-
-/** The clear dust cover, propped open at the back. */
-export function createDustCover() {
-  const cover = createParts();
-  const [w, h, d, t] = [W - 0.012, 0.05, D - 0.012, 0.003];
-  cover.box([w, t, d], [0, h - t / 2, d / 2], 0.001);
-  for (const s of [-1, 1]) cover.box([t, h - t, d], [s * (w / 2 - t / 2), (h - t) / 2, d / 2], 0.001);
-  for (const z of [t / 2, d - t / 2]) cover.box([w - t * 2, h - t, t], [0, (h - t) / 2, z], 0.001);
-  const open = THREE.MathUtils.degToRad(76);
-  return cover.merge().rotateX(-open).translate(0, top + 0.004, -D / 2 + 0.012);
 }
 
 /** The record. Its edge takes the texture's black corner, so the label doesn't show there. */
