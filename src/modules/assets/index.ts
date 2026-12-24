@@ -5,6 +5,7 @@
 export { assetRegistry, assetIds, getAsset, isAssetId, type AssetId } from "./registry";
 export { Asset } from "./ui/Asset";
 export { SIDE_TABLE_HEIGHT } from "./catalog/side-table";
+export { FOLDED, PRAYER_MAT, PrayerMat } from "./catalog/prayer-mat";
 export { SHELF } from "./catalog/bookshelf";
 export { CAFE_TABLE_HEIGHT } from "./catalog/cafe-table";
 export { MUSIC_TV } from "./catalog/wall-tv";

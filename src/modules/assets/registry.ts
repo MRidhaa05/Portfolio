@@ -20,6 +20,7 @@ import { mediaConsoleAsset } from "./catalog/media-console";
 import { pictureFrameAsset } from "./catalog/picture-frame";
 import { wallTvAsset } from "./catalog/wall-tv";
 import { wardrobeAsset } from "./catalog/wardrobe";
+import { prayerMatAsset } from "./catalog/prayer-mat";
 import { sideTableAsset } from "./catalog/side-table";
 import type { AssetDefinition } from "./model/types";
 
@@ -56,6 +57,7 @@ export const assetRegistry = {
   roundRug: roundRugAsset,
   gymMat: gymMatAsset,
   mediaConsole: mediaConsoleAsset,
+  prayerMat: prayerMatAsset,
 } satisfies Record<string, AssetDefinition>;
 
 export type AssetId = keyof typeof assetRegistry;
