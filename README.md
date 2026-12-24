@@ -63,7 +63,7 @@ The full guide, including the daily loop and one-time GitHub setup, is in
 | Walk/run speed, jump height, mouse feel | `src/modules/player/config/player.ts` |
 | Colours of the whole 3D scene | `src/shared/three/palette.ts` |
 | Outfits in the wardrobe | `src/modules/avatar/config/outfits.ts` |
-| Artists / playlists on the music TV (paste Spotify share links) | `src/modules/music/config/music.ts` |
+| Playlists on the music TV (paste Spotify share links) | `src/modules/music/config/music.ts` |
 | Anime posters | drop `poster-1.jpg` … `poster-3.jpg` into `public/posters/` |
 | Album covers around the music TV | drop `cover-1.jpg` … `cover-5.jpg` into `public/music/covers/` |
 | Wake-up intro timing, bed poses | `src/modules/room/config/wake.ts` |
@@ -72,8 +72,18 @@ The full guide, including the daily loop and one-time GitHub setup, is in
 
 Each channel in `src/modules/music/config/music.ts` has a `spotify` field. Paste a share link
 from Spotify (Share → Copy link) for a playlist, album, artist or track, e.g.
-`https://open.spotify.com/playlist/37i9dQZF1DX…`. The TV turns it into Spotify's embed player.
-Visitors signed in to Spotify in their browser hear full tracks; everyone else gets 30-second previews.
+`https://open.spotify.com/playlist/37i9dQZF1DX…`. The playlist has to be public. The TV
+plays it in Spotify's embed player, controlled through their iFrame API
+(`src/modules/music/lib/spotifyPlayer.ts`), so there is no Spotify app, key or secret to set up.
+Visitors signed in to Spotify in the same browser can hear full tracks; everyone else gets short previews.
+Spotify's player only lists the first 100 songs of a playlist, so the TV plays the full list in
+`src/modules/music/content/playlists.json` (Spotify track ids) song by song. That list
+isn't synced: when a playlist changes, update it (in Spotify, select all, copy, and paste the ids).
+
+Songs can also be picked by artist, on the TV (Artists) and in the menu (Music → Songs by artist).
+Those lists come from `src/modules/music/content/songs.json` (playlist → artist → title → Spotify track
+id). Titles and artists there are from MusicBrainz and Wikidata, both CC0, which know about a quarter
+of the songs; add the rest in the same shape.
 
 ### The wardrobe
 
