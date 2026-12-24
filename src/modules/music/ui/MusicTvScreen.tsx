@@ -9,6 +9,7 @@ import { trackLink } from "../lib/artists";
 import { spotifyLink } from "../lib/spotify";
 import { themeOf, useMusicStore } from "../model/music.store";
 import { ArtistList } from "./ArtistList";
+import { ScrollsList, wheelToList } from "./ScrollsList";
 import { SongList } from "./SongList";
 import { TvPicture } from "./TvPicture";
 import { SpotifyPlayer } from "./SpotifyPlayer";
@@ -96,6 +97,7 @@ export function MusicTvScreen({ width, height, interactive }: MusicTvScreenProps
       {ready && (
         <Html style={{ visibility: visible ? "visible" : "hidden" }} onOcclude={noop} transform distanceFactor={(PX_PER_M / 1000) * 0.4} position-z={0.002} zIndexRange={[5, 0]}>
           <div
+            onWheel={wheelToList}
             style={{
               width: width * PX_PER_M,
               height: height * PX_PER_M,
@@ -141,7 +143,7 @@ export function MusicTvScreen({ width, height, interactive }: MusicTvScreenProps
                 );
               })}
             </div>
-            <div className="flex min-w-0 flex-1 flex-col justify-center gap-6">
+            <ScrollsList open={`${tab} ${channel.id}`}>
               {link ? (
                 <>
                   <div className="min-h-0 flex-1">
@@ -162,7 +164,7 @@ export function MusicTvScreen({ width, height, interactive }: MusicTvScreenProps
                   </p>
                 </div>
               )}
-            </div>
+            </ScrollsList>
           </div>
         </Html>
       )}
