@@ -145,7 +145,7 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
           label: "Ambient sound",
           sub: ambient ? "On" : "Off",
           icon: ambient ? "sound" : "mute",
-          hint: "Room tone, the PC humming when you're near it, crickets at night.",
+          hint: "Quiet room tone, and the PC humming very softly when you're near it.",
           active: ambient,
           onSelect: () => setAmbient(!ambient),
         },
