@@ -101,6 +101,15 @@ export const MODEL_CREDITS: ModelCredit[] = [
     note: "Ottoman court rug, about 1575–90. The James F. Ballard Collection, Gift of James F. Ballard, 1922 (22.100.51).",
     changes: "photograph straightened, worn patches filled in, colours restored, used on a folding mat built in code",
   },
+  {
+    id: "prayerRugSenneh",
+    title: "\"Senneh\" Prayer Rug",
+    license: "CC0",
+    source: "The Metropolitan Museum of Art",
+    url: "https://www.metmuseum.org/art/collection/search/452193",
+    note: "Northwestern Iran, late 18th to early 19th century. Gift of Joseph V. McMullan, 1970 (1970.302.8).",
+    changes: "photograph straightened, stained right half replaced by the left half mirrored, colours restored, used on a folding mat built in code",
+  },
   { id: "rugRound", title: "Rug Round", author: "Kenney", license: "CC0", ...office, changes: "resized, recoloured" },
 ];
 

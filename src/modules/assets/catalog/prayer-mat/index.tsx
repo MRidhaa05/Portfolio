@@ -17,7 +17,7 @@ function StandalonePrayerMat({ active }: AssetProps) {
 export const prayerMatAsset: AssetDefinition = {
   name: "Prayer mat",
   category: "decor",
-  description: "Ottoman prayer rug with three arches and a hanging lamp. Folds up, and opens flat on the floor.",
+  description: "Prayer mat in six designs, two of them from museum rugs. Folds up, and opens flat on the floor.",
   size: [PRAYER_MAT.width, 0.05, PRAYER_MAT.length],
   viewpoint: { camera: [0.8, 1.9, 1.9], target: [0, 0, 0] },
   solid: false,
@@ -26,4 +26,5 @@ export const prayerMatAsset: AssetDefinition = {
 };
 
 export { FOLDED, PRAYER_MAT } from "./lib/fold";
+export { MAT_DESIGNS, matDesign, type MatDesignId } from "./lib/matDesigns";
 export { PrayerMat } from "./ui/PrayerMat";
