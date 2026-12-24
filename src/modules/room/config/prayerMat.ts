@@ -19,9 +19,9 @@ export const QIBLA = qiblaFrom(ROOM_PLACE);
 /** Facing it this closely counts (degrees); the mat is then laid exactly right. */
 export const QIBLA_TOLERANCE = 5;
 
-/** Folded on the middle shelf, its long side along the wall. */
+/** Folded on the lower shelf, its long side along the wall. */
 export const MAT_HOME: { position: Vec3; yaw: number } = {
-  position: [BED_SHELVES.x + WALL_SHELVES.depth / 2 + 0.006, WALL_SHELVES.heights[1], BED_SHELVES.z],
+  position: [BED_SHELVES.x + WALL_SHELVES.depth / 2 + 0.006, WALL_SHELVES.heights[0], BED_SHELVES.z],
   yaw: 0,
 };
 
