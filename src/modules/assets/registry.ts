@@ -18,6 +18,7 @@ import { deadliftPlatformAsset, dumbbellRackAsset, gymFloorAsset, plateTreeAsset
 import { officeChairAsset } from "./catalog/office-chair";
 import { mediaConsoleAsset } from "./catalog/media-console";
 import { pictureFrameAsset } from "./catalog/picture-frame";
+import { wallShelvesAsset } from "./catalog/wall-shelves";
 import { wallTvAsset } from "./catalog/wall-tv";
 import { wardrobeAsset } from "./catalog/wardrobe";
 import { prayerMatAsset } from "./catalog/prayer-mat";
@@ -58,6 +59,7 @@ export const assetRegistry = {
   gymMat: gymMatAsset,
   mediaConsole: mediaConsoleAsset,
   prayerMat: prayerMatAsset,
+  wallShelves: wallShelvesAsset,
 } satisfies Record<string, AssetDefinition>;
 
 export type AssetId = keyof typeof assetRegistry;
