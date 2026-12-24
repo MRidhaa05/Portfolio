@@ -39,6 +39,7 @@ export function StatusPanel() {
   const live = useEnvironmentStore((s) => s.live);
   const channelId = useMusicStore((s) => s.channelId);
   const playing = useMusicStore((s) => s.playing);
+  const song = useMusicStore((s) => s.song);
   const channel = MUSIC.find((c) => c.id === channelId);
   const preset = TIME_OF_DAY[time];
   const mix = useOutfitStore((s) => s.mix);
@@ -85,12 +86,12 @@ export function StatusPanel() {
       </div>
       <footer className="grid grid-cols-2 border-t border-black/[0.07] text-[11px] text-[#5a5a60]">
         <div className="flex items-center gap-2 px-4 py-2">
-          <MenuIcon name={time} className="h-4 w-4 shrink-0 text-[#f29100]" />
+          <MenuIcon name={time} className="h-4 w-4 shrink-0 text-[var(--menu-strong,#f29100)]" />
           <span className="truncate font-semibold">{live ? "Live" : preset.label}</span>
         </div>
         <div className="flex items-center gap-2 border-l border-black/[0.07] px-4 py-2">
-          <MenuIcon name="music" className="h-4 w-4 shrink-0 text-[#f29100]" />
-          <span className="truncate font-semibold">{playing && channel ? channel.name : "Nothing on"}</span>
+          <MenuIcon name="music" className="h-4 w-4 shrink-0 text-[var(--menu-strong,#f29100)]" />
+          <span className="truncate font-semibold">{playing && channel ? (song?.title ?? channel.name) : "Nothing on"}</span>
         </div>
       </footer>
     </section>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { menuColours, themeOf, useMusicStore } from "@/modules/music";
 import { useReducedMotion } from "@/shared/three";
 import { useMenuStore, type MenuCategory, type MenuConfirm } from "../../model/menu.store";
 import { QUESTS } from "../../content/quests";
@@ -43,6 +44,9 @@ function MenuOverlay({ closing }: { closing: boolean }) {
   const confirm = useMenuStore((s) => s.confirm);
   const select = useMenuStore((s) => s.select);
   const entries = useMenuEntries(category);
+  // While music plays, the menu wears its colours.
+  const accent = useMusicStore((s) => (s.playing ? themeOf(s).accent : null));
+  const colours = accent ? (menuColours(accent) as CSSProperties) : undefined;
   const [hovered, setHovered] = useState<string | null>(null);
   const column = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -66,6 +70,8 @@ function MenuOverlay({ closing }: { closing: boolean }) {
   const pick = (entry: MenuEntry) => {
     menuSound("select");
     entry.onSelect();
+    // A new list starts at its top.
+    if (entry.opens) requestAnimationFrame(() => focusIn(list.current, "first"));
   };
 
   const focusIn = (container: HTMLElement | null, index: number | "first") => {
@@ -109,6 +115,7 @@ function MenuOverlay({ closing }: { closing: boolean }) {
     <div
       role="dialog"
       aria-label="System menu"
+      style={colours}
       className={`absolute inset-0 z-30 transition-opacity duration-150 ${closing ? "pointer-events-none opacity-0" : "opacity-100"}`}
     >
       {/* Click anywhere else to close */}
@@ -148,7 +155,7 @@ function MenuOverlay({ closing }: { closing: boolean }) {
                   {!!badge[c.id] && <span className={saoBadge}>{badge[c.id]}</span>}
                 </button>
                 {active && (
-                  <span aria-hidden className="absolute top-1/2 left-full ml-2 h-0 w-0 -translate-y-1/2 border-y-[7px] border-l-[9px] border-y-transparent border-l-[#f29100] drop-shadow-[0_0_4px_rgba(255,160,30,0.8)]" />
+                  <span aria-hidden className="absolute top-1/2 left-full ml-2 h-0 w-0 -translate-y-1/2 border-y-[7px] border-l-[9px] border-y-transparent border-l-[var(--menu-strong,#f29100)] drop-shadow-[0_0_4px_var(--menu-light,rgba(255,160,30,0.8))]" />
                 )}
                 {!category && (
                   <span className="sao-slide-right pointer-events-none absolute top-1/2 left-full ml-4 -translate-y-1/2 rounded-[3px] bg-white/85 px-2.5 py-1 text-[11px] font-semibold tracking-[0.18em] whitespace-nowrap text-[#6a6a70] uppercase shadow-[0_1px_4px_rgba(0,0,0,0.2)]" style={{ animationDelay: `${120 + i * 45}ms` }}>
@@ -203,7 +210,7 @@ function EntryList({ entries, label, onPick, onHover }: { entries: MenuEntry[]; 
           role="menuitem"
           aria-current={entry.active || undefined}
           className={`${saoRow} sao-slide-right shrink-0 ${entry.active ? saoRowActive : ""}`}
-          style={{ animationDelay: `${40 + i * 25}ms` }}
+          style={{ animationDelay: `${40 + Math.min(i, 12) * 25}ms` }}
           onClick={() => onPick(entry)}
           onMouseEnter={() => {
             onHover(entry.id);
