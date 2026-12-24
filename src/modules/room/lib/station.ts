@@ -13,6 +13,8 @@ export interface StationPlacement {
   /** Point the station is used on, e.g. the centre of the chess board or the monitor. */
   focus: Vec3;
   posture: "standing" | "seated";
+  /** Height of what the feet rest on while seated. */
+  floor: number;
   exitDistance: number;
   /** Where you stand after leaving, when that isn't a step back from `position`. */
   exit: Vec3 | null;
@@ -51,6 +53,7 @@ export function stationOf(id: string | null): StationPlacement | null {
     facing: yaw + item.station.facing,
     focus: toWorld(item.station.lookAt ?? [0, 0, 0]),
     posture: item.station.posture ?? "standing",
+    floor: item.station.floor ?? 0,
     exitDistance: item.station.exitDistance ?? 0.3,
     exit: item.station.exit ? toWorld(item.station.exit) : null,
     hands: item.station.hands

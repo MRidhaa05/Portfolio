@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { PIECES } from "../config/clothes";
 import { CUSTOM_OUTFIT, OUTFITS } from "../config/outfits";
-import { outfitById, outfitIdOf, readLook, sameLook, shuffleLook } from "./look";
+import { isBarefoot, outfitById, outfitIdOf, readLook, sameLook, shoesOff, shuffleLook } from "./look";
 
 const [usual, wave] = OUTFITS;
 
@@ -23,6 +23,24 @@ describe("looks", () => {
     expect(readLook({ top: usual.look.top })).toBeNull();
     expect(readLook({ ...usual.look, top: { ...usual.look.top, design: "gone" } })).toBeNull();
     expect(readLook({ ...usual.look, top: { ...usual.look.top, color: "url(x)" } })).toBeNull();
+  });
+
+  it("keeps barefoot like any other choice, whatever colour the shoes were", () => {
+    const bare = shoesOff(wave.look);
+    expect(isBarefoot(bare)).toBe(true);
+    expect(readLook(JSON.parse(JSON.stringify(bare)))).toEqual(bare);
+    expect(outfitIdOf(bare)).toBe(CUSTOM_OUTFIT);
+    expect(sameLook(bare, { ...bare, shoes: { ...bare.shoes, color: "#123456", accent: "#654321" } })).toBe(true);
+    const lounge = OUTFITS.find((o) => isBarefoot(o.look))!;
+    expect(outfitIdOf({ ...lounge.look, shoes: { ...wave.look.shoes, design: "barefoot" } })).toBe(lounge.id);
+  });
+
+  it("takes the shoes off for show only", () => {
+    const before = JSON.stringify(wave.look);
+    const bare = shoesOff(wave.look);
+    expect(bare).toMatchObject({ top: wave.look.top, bottom: wave.look.bottom });
+    expect(JSON.stringify(wave.look)).toBe(before);
+    expect(shoesOff(bare)).toBe(bare);
   });
 
   it("falls back to your usual without a mix", () => {

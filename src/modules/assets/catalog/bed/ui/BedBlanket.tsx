@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import * as THREE from "three";
 import { createCanvasTexture, useDisposable } from "@/shared/three";
-import { Cloth, type ClothBox, type ClothCapsule } from "../lib/cloth";
+import { Cloth, layOver, type ClothBox, type ClothCapsule } from "../lib/cloth";
 import { DUVET, layDuvet, paintQuilt, SEGMENTS } from "./Bed";
 
 const NX = SEGMENTS.across + 1;
@@ -271,6 +271,7 @@ export function BedBlanket({ progress, bodies = [], making }: { progress: number
     sim.current = { cloth, done: 0, from: null, awake: true, still: 0, prepping: up ? "up" : "asleep", steps: 0 };
     tidy.current = null;
     layDuvet(start, up ? 1 : 0, 0.25);
+    if (!up) layOver(start, input.current.bodies);
     show(start);
   };
 

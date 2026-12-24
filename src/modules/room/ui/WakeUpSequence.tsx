@@ -75,7 +75,7 @@ export function WakeUpSequence() {
   return (
     <>
       <group ref={body}>
-        <Avatar view="firstPerson" posture={posture} />
+        <Avatar view="firstPerson" posture={posture} barefoot />
       </group>
     </>
   );

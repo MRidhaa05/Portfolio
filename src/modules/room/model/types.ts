@@ -39,6 +39,8 @@ export interface ItemStation {
   exitDistance?: number;
   /** How high the floor is where you stand (metres), e.g. on a lifting platform. */
   elevation?: number;
+  /** Height of what your feet rest on while seated there (metres), e.g. a rug. */
+  floor?: number;
   /** Where the wrists rest while using it (e.g. keyboard and mouse). */
   hands?: AvatarHands;
   /** Where you end up when you leave, if not behind the station: floor point (you face the item). */

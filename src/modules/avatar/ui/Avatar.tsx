@@ -17,6 +17,10 @@ export interface AvatarProps {
   posture?: AvatarPosture;
   /** Where to rest the hands (world space), e.g. on a keyboard and mouse. */
   hands?: AvatarHands | null;
+  /** Shoes off for now, whatever the outfit (in bed). */
+  barefoot?: boolean;
+  /** Height of what the feet rest on while seated (world metres), e.g. a rug. */
+  floor?: number;
   /** World point to look at, read every frame. */
   gaze?: RefObject<Vector3 | null>;
   /** A deadlift in progress (read every frame; see AvatarLift). */

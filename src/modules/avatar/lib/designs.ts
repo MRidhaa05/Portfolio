@@ -1,4 +1,4 @@
-import type { Piece, PieceStyle } from "../config/clothes";
+import { SKIN_COLOUR, type Piece, type PieceStyle } from "../config/clothes";
 import { mainColour } from "./look";
 
 /**
@@ -288,13 +288,37 @@ const TROUSERS = "M296 55 L728 55 L772 280 L748 962 L556 962 L513 330 L470 962 L
 const SHOE_UPPER = "M60 210 Q72 150 128 158 Q160 190 208 178 Q262 262 392 282 Q462 296 462 344 L60 344 Z";
 const SHOE_SOLE = "M46 338 L470 338 Q480 392 430 394 L74 394 Q44 392 46 338 Z";
 
+const FOOT = "M150 96 L262 96 Q262 196 318 242 Q376 288 432 312 Q474 332 468 366 Q462 394 420 394 L330 392 Q280 366 232 384 Q196 400 146 392 Q104 382 110 326 Q118 280 142 232 Q154 180 150 96 Z";
+
+function drawBareFoot(ctx: Ctx) {
+  const foot = new Path2D(FOOT);
+  ctx.fillStyle = SKIN_COLOUR;
+  ctx.fill(foot);
+  ctx.strokeStyle = shade(SKIN_COLOUR, -0.45);
+  ctx.lineWidth = 9;
+  ctx.stroke(foot);
+  // The big toe and its nail, and the ankle.
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(392, 350);
+  ctx.quadraticCurveTo(410, 372, 398, 392);
+  ctx.moveTo(182, 226);
+  ctx.quadraticCurveTo(204, 210, 220, 232);
+  ctx.stroke();
+  ctx.fillStyle = shade(SKIN_COLOUR, 0.5);
+  ctx.beginPath();
+  ctx.ellipse(446, 340, 17, 9, 0.7, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 /** A small picture of a piece, laid flat, filling a `size` × `size` canvas. */
 export function drawThumbnail(ctx: Ctx, piece: Piece, style: PieceStyle, size: number) {
   ctx.clearRect(0, 0, size, size);
   ctx.save();
   ctx.scale(size / (piece === "shoes" ? 512 : 1024), size / (piece === "shoes" ? 512 : 1024));
   ctx.lineJoin = "round";
-  if (piece === "shoes") {
+  if (style.design === "barefoot") drawBareFoot(ctx);
+  else if (piece === "shoes") {
     const upper = new Path2D(SHOE_UPPER);
     const sole = new Path2D(SHOE_SOLE);
     ctx.fillStyle = mainColour(piece, style);

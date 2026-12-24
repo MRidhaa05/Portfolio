@@ -26,6 +26,7 @@ export const OUTFITS: Outfit[] = [
   { id: "burgundy", name: "Raglan · Evening", description: "Bone tee with burgundy sleeves and dark jeans.", look: { top: { design: "raglan", color: "#e4d9c4", accent: "#9a3346" }, bottom: { design: "denim", color: "#33415c", accent: WHITE }, shoes: { design: "sole", color: "#202125", accent: WHITE } } },
   { id: "grey", name: "Training kit · Gym", description: "Grey training tee with side-stripe joggers.", look: { top: { design: "band", color: "#8d9096", accent: BLACK }, bottom: { design: "track", color: "#202125", accent: WHITE }, shoes: { design: "sole", color: "#202125", accent: "#e3b23c" } } },
   { id: "sky", name: "Tie-dye · Summer", description: "Sky-blue tie-dye tee with light-wash jeans.", look: { top: { design: "tiedye", color: "#6db3de", accent: WHITE }, bottom: { design: "denim", color: "#7d9cc0", accent: WHITE }, shoes: ownShoes } },
+  { id: "home", name: "Lounge · Barefoot", description: "Soft sand tee and grey joggers, no shoes.", look: { top: { design: "plain", color: "#c9b79a", accent: WHITE }, bottom: { design: "track", color: "#8d9096", accent: WHITE }, shoes: { design: "barefoot", color: null, accent: BLACK } } },
 ];
 
 /** The id of a mix of your own (not one of the outfits above). */

@@ -54,6 +54,7 @@ export const OUTFIT_BONUS: Record<string, StatBonus> = {
   burgundy: { sen: 1, agi: 2 },
   grey: { str: 3 },
   sky: { agi: 3 },
+  home: { vit: 2 },
   // Your own mix from the wardrobe.
   custom: { int: 1, agi: 1, sen: 1 },
 };

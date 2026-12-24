@@ -18,6 +18,19 @@ export interface ClothCapsule {
   r: number;
 }
 
+/** Lifts a ready-made shape over the capsules, sloping down around them (no simulation). */
+export function layOver(pos: Float32Array, capsules: ClothCapsule[], margin = 0.03) {
+  for (let k = 0; k < pos.length; k += 3) {
+    for (const { a, b, r } of capsules) {
+      const [dx, dz] = [b[0] - a[0], b[2] - a[2]];
+      const t = Math.min(1, Math.max(0, ((pos[k] - a[0]) * dx + (pos[k + 2] - a[2]) * dz) / Math.max(1e-6, dx * dx + dz * dz)));
+      const away = Math.hypot(pos[k] - a[0] - dx * t, pos[k + 2] - a[2] - dz * t);
+      const top = a[1] + (b[1] - a[1]) * t + r + margin;
+      pos[k + 1] = Math.max(pos[k + 1], top - Math.max(0, away - r) * 1.3);
+    }
+  }
+}
+
 const GRAVITY = -9.8;
 const DAMPING = 0.985;
 /** How thick the fabric is when it lies on something (metres). */

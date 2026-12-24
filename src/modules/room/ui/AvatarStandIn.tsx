@@ -64,6 +64,8 @@ export function AvatarStandIn() {
     >
       <Turning>
       <Avatar view={station && usesEyeView(focusedId, focusView) ? "firstPerson" : "thirdPerson"} reach={station ? reach : null}
+        barefoot={sleeping}
+        floor={station?.floor}
         posture={station?.posture ?? "standing"}
         hands={hasNotebook ? notebookHands : (station?.hands ?? null)}
         gaze={focusedId === "chess" ? gaze : hasNotebook ? notebookGaze : undefined}

@@ -1,11 +1,12 @@
 "use client";
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Object3D, type DirectionalLight, type Vector3 } from "three";
 import { AVATAR, AVATAR_EYES } from "../config/avatar";
 import { createAnimator } from "../lib/pose";
 import { dressAvatar } from "../lib/customize";
+import { shoesOff } from "../lib/look";
 import { useVrm } from "../lib/useVrm";
 import { useOutfitStore } from "../model/outfit.store";
 import type { AvatarHands, AvatarMotion, AvatarPosture, AvatarReach, AvatarView, AvatarLift } from "../model/types";
@@ -22,6 +23,10 @@ export interface VrmAvatarProps {
   lift?: RefObject<AvatarLift | null>;
   /** World point to look at, read every frame (null = straight ahead). */
   gaze?: RefObject<Vector3 | null>;
+  /** Shoes off for now, whatever the outfit (in bed). */
+  barefoot?: boolean;
+  /** Height of what the feet rest on while seated (world metres), e.g. a rug. */
+  floor?: number;
   /** Defaults to `AVATAR.vrmUrl`. */
   url?: string;
 }
@@ -31,7 +36,7 @@ export interface VrmAvatarProps {
  * physics (spring bones). In first person the head is hidden from the camera.
  * Origin = between the feet, facing +Z.
  */
-export function VrmAvatar({ view = "thirdPerson", posture = "standing", hands = null, motion, reach = null, lift, gaze, url }: VrmAvatarProps) {
+export function VrmAvatar({ view = "thirdPerson", posture = "standing", hands = null, motion, reach = null, lift, gaze, barefoot = false, floor = 0, url }: VrmAvatarProps) {
   const vrm = useVrm(url);
   const getThree = useThree((s) => s.get);
   const blink = useRef({ next: 2, t: -1 });
@@ -63,9 +68,10 @@ export function VrmAvatar({ view = "thirdPerson", posture = "standing", hands = 
     });
   }, [vrm, getThree, view]);
 
-  // Wardrobe: repaint the clothes whenever the look changes.
+  // Wardrobe: repaint the clothes whenever the look changes. Before the next frame is drawn,
+  // so the shoes never flash up in bed.
   const look = useOutfitStore((s) => s.look);
-  useEffect(() => dressAvatar(vrm, look), [vrm, look]);
+  useLayoutEffect(() => dressAvatar(vrm, barefoot ? shoesOff(look) : look), [vrm, look, barefoot]);
 
   // The eyes follow what he is looking at too.
   const [eyeTarget] = useState(() => new Object3D());
@@ -98,7 +104,7 @@ export function VrmAvatar({ view = "thirdPerson", posture = "standing", hands = 
   useFrame(({ clock }, delta) => {
     const time = clock.elapsedTime;
     const lifting = lift?.current ?? null;
-    animator.update({ view, posture, hands: lifting?.hands ?? hands, lift: lifting?.depth ?? null, liftGrip: lifting?.grip ?? null, shoulders: lifting?.shoulders ?? null, motion: motion?.current ?? null, reach, gaze: gaze?.current ?? null, time, dt: Math.min(delta, 0.1) });
+    animator.update({ view, posture, hands: lifting?.hands ?? hands, lift: lifting?.depth ?? null, liftGrip: lifting?.grip ?? null, shoulders: lifting?.shoulders ?? null, motion: motion?.current ?? null, reach, gaze: gaze?.current ?? null, floor, time, dt: Math.min(delta, 0.1) });
 
     if (gaze?.current) {
       eyeTarget.position.copy(gaze.current);

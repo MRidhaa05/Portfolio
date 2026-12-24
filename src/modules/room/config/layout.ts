@@ -135,6 +135,7 @@ export const roomLayout: PlacedItem[] = [
       facing: 0,
       posture: "seated",
       exit: [-0.75, 0, 1.15],
+      floor: 0.02, // the table's round base plate
       // Hands on the edge of the table while he waits.
       hands: {
         left: [0.15, 0.04, -0.375],

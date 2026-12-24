@@ -45,8 +45,6 @@ const SEATED = {
   /** Hips drop by this fraction of the thigh length (thighs end up level). */
   drop: 0.95,
   hip: 1.5,
-  knee: 1.5,
-  ankle: 0.05,
   lean: 0.14,
   // Arms resting with the hands on the thighs (at a desk, IK puts them on the keyboard and mouse).
   armForward: -0.32,
@@ -182,6 +180,8 @@ class ArmRig {
 export interface AnimatorInput {
   view: AvatarView;
   posture: AvatarPosture;
+  /** Height of what the feet rest on while seated (world metres), e.g. a rug. */
+  floor?: number;
   motion: AvatarMotion | null;
   reach: AvatarReach | null;
   /** World points for the wrists to rest on (e.g. keyboard and mouse while seated, or the bar). */
@@ -228,6 +228,15 @@ function crouchLegs(amount: number, a: number, b: number) {
   };
 }
 
+/** Joint angles that make a leg (thigh `a`, shin `b`) `less` shorter, with the foot flat right below the hip. */
+function shorterLeg(less: number, a: number, b: number) {
+  const span = a + b - Math.max(0, less);
+  const angle = (near: number, far: number) => Math.acos(clamp((near * near + span * span - far * far) / (2 * near * span), -1, 1));
+  const hip = angle(a, b);
+  const ankle = angle(b, a);
+  return { hip, knee: hip + ankle, ankle };
+}
+
 export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
   // VRM 0.x rigs face -Z and are turned 180° on load, which mirrors X and Z rotations.
   const mirror = vrm.meta.metaVersion === "0" ? -1 : 1;
@@ -246,6 +255,11 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
   // and the feet stay on the floor.
   const thighLength = bone("leftLowerLeg")?.position.length() ?? 0.4;
   const shinLength = bone("leftFoot")?.position.length() ?? 0.4;
+  // The same two bones as they really lie (they aren't quite straight below each other).
+  const thighBone = bone("leftLowerLeg")?.position.clone() ?? new THREE.Vector3(0, -0.4, 0);
+  const shinBone = bone("leftFoot")?.position.clone() ?? new THREE.Vector3(0, -0.4, 0);
+  const shinTilt = Math.atan2(shinBone.z * mirror, -shinBone.y);
+  const hipWidth = Math.abs(bone("leftUpperLeg")?.position.x ?? 0.09); // from the middle
   const legs: Record<Side, LegAngles> = { left: { hip: 0, knee: 0, ankle: 0 }, right: { hip: 0, knee: 0, ankle: 0 } };
   const body = new BodyDynamics();
 
@@ -595,7 +609,7 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
   }
 
   return {
-    update({ view, posture, motion, reach, hands, lift = null, liftGrip = null, shoulders = null, gaze = null, time, dt }) {
+    update({ view, posture, motion, reach, hands, lift = null, liftGrip = null, shoulders = null, gaze = null, floor = 0, time, dt }) {
       if (dt <= 0) return;
       const firstPerson = view === "firstPerson";
 
@@ -692,24 +706,35 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
       // heels — the torso then leans forward to keep the weight over the feet.
       const squat = crouchLegs(crouch, thighLength, shinLength);
       const weightShift = Math.sin(t * 0.35) * 0.015;
-      const contrapposto = 0.045 * idle; // weight on the right leg, left hip drops
+      // Standing at ease: weight on the right leg, the left hip drops and that knee gives, by
+      // just enough to keep both feet flat on the floor.
+      // (Not while lying in bed.)
+      const uprightness = smoothstep(v1.set(0, 1, 0).applyQuaternion(vrm.scene.getWorldQuaternion(qa)).y, 0.5, 0.9);
+      const standing = uprightness * idle * (1 - seat) * (1 - s.air) * (1 - smoothstep(crouch, 0, 0.12));
+      const contrapposto = 0.045 * idle * (1 - 2 * standing);
+      const hipRoll = (contrapposto + weightShift) * idle;
+      const hipLift = { left: hipWidth * Math.sin(hipRoll), right: -hipWidth * Math.sin(hipRoll) };
+      const highHip = Math.max(hipLift.left, hipLift.right);
+      const GIVE = 0.0006; // no knee is ever locked straight
       // Reaching forward bends mostly at the hip joints (back stays fairly straight).
       const hipBend = s.reachLean * 0.5;
       if (hips) {
-        hips.position.y = damp(hips.position.y, hipsRestY + rise * ground - s.air * 0.02 - s.reachLean * 0.03 - squat.drop - seat * thighLength * SEATED.drop, 20, dt);
+        hips.position.y = damp(hips.position.y, hipsRestY + rise * ground - s.air * 0.02 - s.reachLean * 0.03 - squat.drop - seat * thighLength * SEATED.drop - (highHip + GIVE) * standing, 20, dt);
         hips.position.z = damp(hips.position.z, hipsRestZ + (s.reachLean * 0.07 * seat - squat.back) * mirror, 20, dt);
         hips.position.x = damp(hips.position.x, hipsRestX + (sway + contrapposto * -0.15) * mirror, 10, dt);
       }
-      pose("hips", hipBend + 0.06 * run * moving, pelvisYaw, pelvisRoll + (contrapposto + weightShift) * idle, dt, 12);
+      pose("hips", hipBend + 0.06 * run * moving, pelvisYaw, pelvisRoll + hipRoll, dt, 12);
 
       // --- Legs: gait curves, blended with the standing pose and the jump -----
       for (const side of ["left", "right"] as const) {
         const leg = legAngles(side === "left" ? phaseL : phaseL + 0.5, run, legs[side]);
         // Standing: straight legs, the free (left) leg slightly bent and turned out.
         const relaxed = side === "left" ? 1 : 0;
-        let hip = leg.hip * moving + relaxed * 0.08 * idle;
-        let knee = leg.knee * moving + (0.04 + relaxed * 0.14) * idle;
-        let ankle = leg.ankle * moving + relaxed * 0.06 * idle;
+        const stand = shorterLeg(highHip - hipLift[side] + GIVE, thighLength, shinLength);
+        const rest = idle - standing;
+        let hip = leg.hip * moving + relaxed * 0.08 * rest + stand.hip * standing;
+        let knee = leg.knee * moving + (0.04 + relaxed * 0.14) * rest + stand.knee * standing;
+        let ankle = leg.ankle * moving + relaxed * 0.06 * rest + stand.ankle * standing;
         // In the air: push-off (one knee drives up, the other leg trails with pointed
         // toes) while rising, then both legs reach down to catch the landing.
         if (s.air > 0.01) {
@@ -727,10 +752,19 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
           knee += (airKnee - knee) * s.air;
           ankle += (airAnkle - ankle) * s.air;
         }
-        // Seated: thighs level on the seat, shins down to the floor, feet flat.
-        hip += (SEATED.hip - hip) * seat;
-        knee += (SEATED.knee - knee) * seat;
-        ankle += (SEATED.ankle - ankle) * seat;
+        // Seated: thighs level on the seat, and the shins as far forward as it takes for the
+        // feet to stand flat on the floor instead of in it.
+        if (seat > 0.001) {
+          vrm.scene.getWorldPosition(v1);
+          const ground = (floor - v1.y) / vrm.scene.getWorldScale(v2).y;
+          // Heights above where the ankle is when standing.
+          const hipHeight = -thighBone.y - shinBone.y - thighLength * SEATED.drop - s.reachLean * 0.03 + hipLift[side];
+          const kneeHeight = hipHeight + thighBone.y * Math.cos(SEATED.hip) + thighBone.z * mirror * Math.sin(SEATED.hip);
+          const forward = uprightness * clamp(Math.acos(clamp((kneeHeight - ground) / shinLength, 0, 1)) - shinTilt, 0, 0.7);
+          hip += (SEATED.hip - hip) * seat;
+          knee += (SEATED.hip - forward - knee) * seat;
+          ankle += (-forward - ankle) * seat;
+        }
         hip += squat.hip;
         knee += squat.knee;
         ankle += squat.ankle;
@@ -739,7 +773,8 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
         ankle = clamp(ankle, -0.8, 0.55);
         hip = clamp(hip, -0.5, 2.0);
         const outward = (side === "left" ? 1 : -1) * 0.03 * idle;
-        pose(`${side}UpperLeg`, -hip - hipBend, 0, outward, dt, 18);
+        const upright = hipRoll * standing; // the legs don't tip over with the hips
+        pose(`${side}UpperLeg`, -hip - hipBend, 0, outward - upright, dt, 18);
         pose(`${side}LowerLeg`, knee, 0, 0, dt, 18);
         pose(`${side}Foot`, -ankle, 0, -outward, dt, 18);
       }
@@ -750,7 +785,7 @@ export function createAnimator(vrm: VRM, pitchFollow: number): Animator {
       // How far the shoulders are tipped forward in total (arms hang with gravity, so they compensate).
       const torsoPitch = hipBend + lean * 0.95 + torso + 0.04 * stride + 0.1 * run;
       // The thorax turns against the pelvis (shoulders counter the hips) and levels it.
-      pose("spine", 0.04 * stride + 0.06 * run + lean * 0.45 + torso * 0.5, -pelvisYaw * 0.55, -pelvisRoll * 0.6 - (contrapposto + weightShift) * idle * 0.7 + torsoSide * 0.5, dt, 12);
+      pose("spine", 0.04 * stride + 0.06 * run + lean * 0.45 + torso * 0.5, -pelvisYaw * 0.55, -pelvisRoll * 0.6 - hipRoll * 0.7 + torsoSide * 0.5, dt, 12);
       pose("chest", breathe * 0.015 + lean * 0.3 + torso * 0.3, -pelvisYaw * 0.45, -pelvisRoll * 0.3 + torsoSide * 0.3, dt, 12);
       pose("upperChest", breathe * 0.01 + lean * 0.2 + torso * 0.2, -pelvisYaw * 0.3, torsoSide * 0.2, dt, 12);
       if (!firstPerson) {

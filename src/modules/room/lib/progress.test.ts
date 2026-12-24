@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { OUTFITS } from "@/modules/avatar";
 import { DAILY_BONUS, OUTFIT_BONUS, QUESTS, TITLES } from "../content/quests";
 import { claim, dayKey, effects, isClaimable, newProgress, POINTS_PER_LEVEL, record, spendPoint, startDay, STATS, totalStats, xpToNext, type Progress, type Rules } from "./progress";
 
@@ -88,6 +89,6 @@ describe("levels and stats", () => {
   it("only refers to titles that exist", () => {
     const ids = TITLES.map((t) => t.id);
     for (const q of QUESTS) if (q.unlocks) expect(ids).toContain(q.unlocks);
-    expect(Object.keys(OUTFIT_BONUS).length).toBeGreaterThan(0);
+    for (const { id } of OUTFITS) expect(OUTFIT_BONUS[id], id).toBeDefined();
   });
 });

@@ -149,8 +149,8 @@ function PieceEditor({ piece, style, onChange, onPickStart }: EditorProps) {
           );
         })}
       </div>
-      <Swatches label="Colour" value={color} options={SWATCHES[piece]} onPick={(c, live) => onChange({ color: c }, live)} onPickStart={onPickStart} />
-      {style.design !== "plain" && <Swatches label="Second colour" value={style.accent} options={ACCENTS} onPick={(c, live) => onChange({ accent: c }, live)} onPickStart={onPickStart} />}
+      {style.design !== "barefoot" && <Swatches label="Colour" value={color} options={SWATCHES[piece]} onPick={(c, live) => onChange({ color: c }, live)} onPickStart={onPickStart} />}
+      {style.design !== "plain" && style.design !== "barefoot" && <Swatches label="Second colour" value={style.accent} options={ACCENTS} onPick={(c, live) => onChange({ accent: c }, live)} onPickStart={onPickStart} />}
     </>
   );
 }

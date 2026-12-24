@@ -26,6 +26,7 @@ export const DESIGNS = {
     { id: "plain", name: "Plain" },
     { id: "sole", name: "Colour sole" },
     { id: "laces", name: "Laces" },
+    { id: "barefoot", name: "Barefoot" },
   ],
 } as const;
 
@@ -45,6 +46,9 @@ export type Look = { [P in Piece]: PieceStyle<P> };
 
 /** Your VRoid model's own clothes colours. */
 export const BASE_COLOURS: Record<Piece, string> = { top: "#1c1c1e", bottom: "#1d1d21", shoes: "#f1f1f1" };
+
+/** The colour of your model's skin (shown where a shoe colour would be when barefoot). */
+export const SKIN_COLOUR = "#e1b7a5";
 
 /** Swatches offered for each piece (any other colour can be picked too). */
 export const SWATCHES: Record<Piece, string[]> = {

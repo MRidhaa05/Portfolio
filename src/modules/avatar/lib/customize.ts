@@ -3,7 +3,8 @@ import * as THREE from "three";
 import { AVATAR } from "../config/avatar";
 import { PIECES, type Look, type Piece } from "../config/clothes";
 import { paintFabric } from "./fabric";
-import { mainColour } from "./look";
+import { showBareFeet } from "./feet";
+import { isBarefoot, mainColour } from "./look";
 
 interface ToonLike extends THREE.Material {
   map?: THREE.Texture | null;
@@ -142,11 +143,13 @@ const MATERIALS: Record<Piece, RegExp> = { top: /tops/i, bottom: /bottoms/i, sho
  * piece without a colour gets the model's own fabric back (the originals are kept).
  */
 export function dressAvatar(vrm: VRM, look: Look) {
+  const barefoot = isBarefoot(look);
+  showBareFeet(vrm, barefoot);
   vrm.scene.traverse((object) => {
     for (const base of materialsOf(object)) {
       const material = base as OutfitMaterial;
       const piece = PIECES.find((p) => MATERIALS[p].test(material.name));
-      if (!piece || material.isOutline) continue;
+      if (!piece || material.isOutline || (piece === "shoes" && barefoot)) continue;
       if (!("originalMap" in material.userData)) {
         material.userData.originalMap = material.map ?? null;
         material.userData.originalShadeMap = material.shadeMultiplyTexture ?? null;
