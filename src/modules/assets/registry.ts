@@ -2,14 +2,12 @@ import { armchairAsset } from "./catalog/armchair";
 import { bedAsset } from "./catalog/bed";
 import { bookshelfAsset } from "./catalog/bookshelf";
 import {
-  aloePlantAsset,
   curtainsAsset,
   floorLampAsset,
   gymMatAsset,
   mirrorAsset,
   nightstandAsset,
   roundRugAsset,
-  snakePlantAsset,
 } from "./catalog/decor";
 import { cafeTableAsset } from "./catalog/cafe-table";
 import { chessSetAsset } from "./catalog/chess";
@@ -52,8 +50,6 @@ export const assetRegistry = {
   wallTv: wallTvAsset,
   bed: bedAsset,
   mirror: mirrorAsset,
-  snakePlant: snakePlantAsset,
-  aloePlant: aloePlantAsset,
   floorLamp: floorLampAsset,
   nightstand: nightstandAsset,
   curtains: curtainsAsset,

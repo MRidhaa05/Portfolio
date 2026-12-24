@@ -91,8 +91,7 @@ export const MODEL_CREDITS: ModelCredit[] = [
     url: "https://sketchfab.com/3d-models/chonky-cat-trio-d9a2d94179384803af7456d633283496",
     changes: "one cat with the three coats, resized, simplified, re-rigged, animations added, textures made smaller",
   },
-  { id: "plantAloe", title: "Plant - White Pot", author: "Jakers_H", license: "CC BY 3.0", ...office, changes: "resized" },
-  { id: "quaternius", title: "Houseplant, Light Floor, Light Desk, Night Stand and Curtains Double", author: "Quaternius", license: "CC0", ...office, changes: "resized, recoloured, curtains split into two panels" },
+  { id: "quaternius", title: "Light Floor, Light Desk, Night Stand and Curtains Double", author: "Quaternius", license: "CC0", ...office, changes: "resized, recoloured, curtains split into two panels" },
   { id: "rugRound", title: "Rug Round", author: "Kenney", license: "CC0", ...office, changes: "resized, recoloured" },
 ];
 

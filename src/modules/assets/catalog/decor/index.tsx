@@ -47,23 +47,6 @@ const glow = (color: string, intensity: number): Restyle => (m) => {
   }
 };
 
-export const snakePlantAsset = decor({
-  name: "Snake plant",
-  description: "Tall snake plant in a black pot.",
-  file: "plant-snake.glb",
-  fit: { height: 1.0 },
-  size: [0.36, 1.0, 0.36],
-});
-
-export const aloePlantAsset = decor({
-  name: "Aloe plant",
-  description: "Aloe in a white square pot.",
-  file: "plant-aloe.glb",
-  credit: "plantAloe",
-  fit: { height: 0.85 },
-  size: [0.42, 0.85, 0.36],
-});
-
 export const floorLampAsset = decor({
   name: "Floor lamp",
   description: "Slim floor lamp with a warm shade.",

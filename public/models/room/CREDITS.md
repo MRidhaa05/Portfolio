@@ -19,8 +19,6 @@ https://creativecommons.org/licenses/by/3.0/ (unless the row says otherwise).
 | cat.glb, cat-calico.webp, cat-white.webp, cat-black.webp | "Chonky Cat Trio" by Kanna-Nakajima (https://sketchfab.com/Kanna-nakajima) [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) via Sketchfab (https://sketchfab.com/3d-models/chonky-cat-trio-d9a2d94179384803af7456d633283496) | one cat with the three coats, resized, simplified, re-rigged, animations added, textures shrunk to WebP |
 | standing-desk.glb | Standing Desk by dook [CC-BY] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | lowered to sitting height, parts hidden, recoloured |
 | chair.glb | Chair by CMHT Oculus [CC-BY] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized, recoloured |
-| plant-snake.glb | Houseplant by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized |
-| plant-aloe.glb | Plant - White Pot by Jakers_H [CC-BY] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized |
 | floor-lamp.glb | Light Floor by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized |
 | desk-lamp.glb | Light Desk by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized |
 | nightstand.glb | Night Stand by Quaternius [CC0] via Poly Pizza, The Office Pack (https://poly.pizza/bundle/The-Office-Pack-UGIy7YcQP9) | resized, recoloured |

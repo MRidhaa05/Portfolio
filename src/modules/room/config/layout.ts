@@ -199,7 +199,4 @@ export const roomLayout: PlacedItem[] = [
   { id: "bookshelf", asset: "bookshelf", label: "Bookshelf — my projects", position: [WALL - 0.02, 0, -3.4], rotation: [0, -Math.PI / 2, 0] },
   // The way in: right wall, near the front.
   { id: "door", asset: "door", position: [WALL - 0.002, 0, 3.6], rotation: [0, -Math.PI / 2, 0] },
-  // Plants in the window corner and by the music wall.
-  { id: "plant-corner", asset: "snakePlant", position: [WALL - 0.35, 0, -WALL + 0.35] },
-  { id: "plant-music", asset: "aloePlant", position: [WALL - 0.3, 0, 1.95], rotation: [0, -Math.PI / 2, 0] },
 ];
