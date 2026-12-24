@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 /** Metres; the picture has the same proportions. Thin, so feet don't sink in. */
-export const CHESS_RUG = { length: 2.7, width: 1.9, thickness: 0.008, corner: 0.03 } as const;
+export const CHESS_RUG = { length: 2.7, width: 1.9, thickness: 0.012, corner: 0.05 } as const;
 
 /** A thin slab with softly rounded corners, the picture laid over it from above. */
 export function createRugGeometry() {
