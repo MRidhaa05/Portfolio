@@ -8,12 +8,14 @@ import { DYNAMIC, useReducedMotion } from "@/shared/three";
 import { Model } from "../../../lib/Model";
 import { preloadModel } from "../../../lib/models";
 import { SPEED } from "../lib/fans";
-import { CASE, PC_MODEL } from "../lib/specs";
+import { BOARD_MODEL, CASE, PC_MODEL } from "../lib/specs";
+import { Board } from "./Board";
 import { Fans } from "./Fans";
 
 preloadModel(PC_MODEL);
+preloadModel(BOARD_MODEL);
 
-/** The lit memory and logos show their own colours, whatever the time of day. */
+/** The lit logos show their own colours, whatever the time of day. */
 const restyle = (m: THREE.Material, mesh: THREE.Mesh) => {
   if (m.name === "Build") return;
   mesh.castShadow = false;
@@ -56,6 +58,7 @@ export function GamingPc() {
     <group ref={tower}>
       <Model file={PC_MODEL} ground={false} prepare={prepare} restyle={restyle} />
       <Fans />
+      <Board />
 
       {/* External hard drive on top, with its activity light */}
       <group position={[-0.05, CASE.height, 0.12]}>
