@@ -1,8 +1,10 @@
 "use client";
 
+import { CAT_COATS } from "@/modules/assets";
 import { MUSIC, useMusicStore } from "@/modules/music";
 import { TIME_OF_DAY, TIMES_OF_DAY } from "../../config/timeOfDay";
 import { TRAVEL_SPOTS } from "../../content/menu";
+import { useCatStore } from "../../model/cat.store";
 import { useEnvironmentStore } from "../../model/environment.store";
 import { useMenuStore, type MenuCategory } from "../../model/menu.store";
 import { useRoomStore } from "../../model/room.store";
@@ -29,6 +31,7 @@ export const CATEGORIES: { id: MenuCategory; label: string; icon: IconName; hint
   { id: "status", label: "Status", icon: "user", hint: "Level, stats and titles." },
   { id: "quests", label: "Quests", icon: "quest", hint: "Daily and side quests." },
   { id: "equipment", label: "Equipment", icon: "equipment", hint: "Change what I'm wearing." },
+  { id: "cat", label: "Cat", icon: "cat", hint: "Choose the cat's colour." },
   { id: "travel", label: "Travel", icon: "travel", hint: "Jump to any spot in the room." },
   { id: "time", label: "Environment", icon: "time", hint: "Set the time of day in the room." },
   { id: "music", label: "Music", icon: "music", hint: "Put something on the music TV." },
@@ -50,6 +53,8 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
   const setSounds = useMenuStore((s) => s.setSounds);
   const setConfirm = useMenuStore((s) => s.setConfirm);
   const mode = useRoomStore((s) => s.mode);
+  const coat = useCatStore((s) => s.coat);
+  const setCoat = useCatStore((s) => s.setCoat);
 
   switch (category) {
     case "portfolio":
@@ -59,6 +64,16 @@ export function useMenuEntries(category: MenuCategory | null): MenuEntry[] {
         { id: "contact", label: "Contact", sub: "Get in touch", icon: "mail", hint: "Jump to my contact details.", onSelect: () => travelToPage("/portfolio#contact") },
         { id: "desk", label: "Sit at my computer", sub: "The long way", icon: "user", hint: "Teleport to my desk and use the computer yourself.", onSelect: () => travelToItem("desk") },
       ];
+    case "cat":
+      return CAT_COATS.map((c) => ({
+        id: c.id,
+        label: c.name,
+        icon: "cat" as const,
+        hint: `Make the cat ${c.name.toLowerCase()}.`,
+        active: c.id === coat,
+        swatches: [...c.swatches],
+        onSelect: () => setCoat(c.id),
+      }));
     case "time":
       return [
         ...TIMES_OF_DAY.map((id) => ({
