@@ -1,7 +1,7 @@
-import { SIDE_TABLE_HEIGHT } from "@/modules/assets";
+import { WALL_SHELVES } from "@/modules/assets";
 import type { Vec3 } from "@/shared/three";
 import { qiblaFrom } from "../lib/qibla";
-import { MAT_TABLE } from "./layout";
+import { BED_SHELVES } from "./layout";
 
 /** WHERE THE ROOM IS — change this and the qibla follows. */
 export const ROOM_PLACE = { name: "Cape Town", latitude: -33.9249, longitude: 18.4241 };
@@ -19,10 +19,10 @@ export const QIBLA = qiblaFrom(ROOM_PLACE);
 /** Facing it this closely counts (degrees); the mat is then laid exactly right. */
 export const QIBLA_TOLERANCE = 5;
 
-/** Folded on its table, turned a little. */
+/** Folded on the middle shelf, its long side along the wall. */
 export const MAT_HOME: { position: Vec3; yaw: number } = {
-  position: [MAT_TABLE.x, SIDE_TABLE_HEIGHT, MAT_TABLE.z],
-  yaw: Math.PI / 2 + 0.15,
+  position: [BED_SHELVES.x + WALL_SHELVES.depth / 2 + 0.006, WALL_SHELVES.heights[1], BED_SHELVES.z],
+  yaw: 0,
 };
 
 /** How it's held, from your eyes (metres): looking ahead, and looking down at the floor. */

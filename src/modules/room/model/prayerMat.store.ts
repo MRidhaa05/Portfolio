@@ -2,7 +2,7 @@ import type { AvatarHands } from "@/modules/avatar";
 import { create } from "zustand";
 
 /**
- * The prayer mat. `home`: folded on its table. `carried`: in your hands. `laid`: on the
+ * The prayer mat. `home`: folded on its shelf. `carried`: in your hands. `laid`: on the
  * floor (it opens once it's there). `folding`: being folded up, then it's carried again.
  */
 export type MatPhase = "home" | "carried" | "laid" | "folding";

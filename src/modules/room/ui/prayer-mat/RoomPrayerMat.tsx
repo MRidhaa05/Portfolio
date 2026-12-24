@@ -19,7 +19,7 @@ const goalTurn = new THREE.Quaternion();
 const middle: [number, number, number] = [-FOLDED.centre[0], 0, -FOLDED.centre[2]];
 
 /**
- * The prayer mat, wherever it is: on its table, on the floor, or in your hands. It moves
+ * The prayer mat, wherever it is: on its shelf, on the floor, or in your hands. It moves
  * between them folded, and opens and folds up on the floor. While you walk around,
  * `PrayerMatCarry` says where your hands are.
  */
