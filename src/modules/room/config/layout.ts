@@ -58,6 +58,9 @@ const covers: [number, number][] = [
 // Bed: headboard against the left wall, under the posters. You wake up here.
 export const BED_PLACE = { x: -WALL + BED.length / 2 + 0.02, z: -1.0 };
 
+/** Side table by the door, where the folded prayer mat is kept (the mat itself: config/prayerMat.ts). */
+export const MAT_TABLE = { x: WALL - 0.36, z: 2.3 };
+
 export const roomLayout: PlacedItem[] = [
   { id: "bed", asset: "bed", position: [BED_PLACE.x, 0, BED_PLACE.z] },
   ...posters,
@@ -197,6 +200,7 @@ export const roomLayout: PlacedItem[] = [
   { id: "floor-lamp", asset: "floorLamp", position: [0.45, 0, -WALL + 0.35] },
   // Projects bookshelf on the right wall, between the music wall and the window corner (books: room/ui/ProjectBooks.tsx)
   { id: "bookshelf", asset: "bookshelf", label: "Bookshelf — my projects", position: [WALL - 0.02, 0, -3.4], rotation: [0, -Math.PI / 2, 0] },
+  { id: "mat-table", asset: "sideTable", position: [MAT_TABLE.x, 0, MAT_TABLE.z] },
   // The way in: right wall, near the front.
   { id: "door", asset: "door", position: [WALL - 0.002, 0, 3.6], rotation: [0, -Math.PI / 2, 0] },
 ];
