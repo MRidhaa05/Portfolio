@@ -192,7 +192,7 @@ export function Moves() {
   if (!rows.length) return <p className="mt-3 text-[13px]">Click a piece to see where it can go, or drag it there.</p>;
   const last = line.length - 2;
   return (
-    <ol aria-label="Moves" tabIndex={0} className="mt-2.5 min-h-24 flex-1 overflow-y-auto rounded-[4px] bg-white/60 py-1 text-[13.5px] ring-1 ring-black/10">
+    <ol aria-label="Moves" tabIndex={0} className="mt-2.5 sao-scroll min-h-24 flex-1 overflow-y-auto rounded-[4px] bg-white/60 py-1 text-[13.5px] ring-1 ring-black/10">
       {rows.map(([w, b], i) => (
         <li key={i} ref={i === rows.length - 1 ? end : null} className="grid grid-cols-[2.6rem_1fr_1fr] px-2 py-0.5 tabular-nums odd:bg-black/[0.03]">
           <span>{i + 1}.</span>

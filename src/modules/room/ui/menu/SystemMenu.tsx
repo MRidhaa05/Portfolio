@@ -173,7 +173,7 @@ function MenuOverlay({ closing }: { closing: boolean }) {
                     <h3 className="text-[13px] font-semibold tracking-wide text-[#5a5a60]">{current.label}</h3>
                     <span className="h-px flex-1 bg-black/10" />
                   </div>
-                  <div className="min-h-0 flex-1 overflow-y-auto p-0.5">
+                  <div className="sao-scroll min-h-0 flex-1 overflow-y-auto p-0.5">
                     {category === "status" ? <StatsPanel /> : category === "equipment" ? <EquipmentPanel /> : <EntryList entries={entries} label={current.label} onPick={pick} onHover={setHovered} />}
                   </div>
                   {category !== "status" && category !== "equipment" && (

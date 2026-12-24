@@ -79,7 +79,7 @@ function WardrobePanel() {
         ))}
       </div>
 
-      <div key={tab} role="tabpanel" className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+      <div key={tab} role="tabpanel" className="sao-scroll min-h-0 flex-1 overflow-y-auto py-4 pr-2.5 pl-5 [--thumb:rgba(255,255,255,0.34)] [scrollbar-gutter:stable]">
         {tab === "outfits" ? (
           <ul className="grid grid-cols-2 gap-2">
             {outfits.map((outfit) => {

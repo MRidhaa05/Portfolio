@@ -64,7 +64,7 @@ export function QuestPanel() {
         ))}
       </div>
 
-      <ul className="mt-2 min-h-0 flex-1 divide-y divide-[#6fd0ff]/15 overflow-y-auto pr-1">
+      <ul className="mt-2 min-h-0 flex-1 divide-y divide-[#6fd0ff]/15 sys-scroll overflow-y-auto pr-1.5 [scrollbar-gutter:stable]">
         {quests.map((q) => (
           <QuestRow key={q.id} quest={q} />
         ))}

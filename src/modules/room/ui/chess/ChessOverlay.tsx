@@ -116,7 +116,7 @@ function ChessPanel() {
             </button>
           ))}
         </div>
-        <div role="tabpanel" className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-3.5">
+        <div role="tabpanel" className="flex min-h-0 flex-1 flex-col sao-scroll overflow-y-auto overscroll-contain p-3.5 pr-1 [scrollbar-gutter:stable]">
           {tab === "play" && <PlayTab sheet={sheet} />}
           {tab === "learn" && <LearnTab />}
           {tab === "watch" && <WatchTab />}

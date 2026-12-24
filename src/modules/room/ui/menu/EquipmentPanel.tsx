@@ -51,7 +51,7 @@ export function EquipmentPanel() {
                 }}
                 className={`flex h-full w-full flex-col gap-1.5 rounded-[4px] p-2.5 text-left ring-1 transition-colors focus-visible:outline-none ${on ? "bg-linear-to-b from-[#ffd88e] to-[#ffae3d] text-[#4a2f00] ring-[#e08300]/50" : trying === outfit.id ? "bg-[#fff1d6] text-[#4a4a50] ring-[#f29100]" : "bg-white/75 text-[#4a4a50] ring-black/[0.06]"}`}
               >
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1 [&>*]:h-auto! [&>*]:min-w-0 [&>*]:shrink!">
                   {PIECES.map((piece) => (
                     <GarmentThumb key={piece} piece={piece} style={outfit.look[piece]} size={38} />
                   ))}
